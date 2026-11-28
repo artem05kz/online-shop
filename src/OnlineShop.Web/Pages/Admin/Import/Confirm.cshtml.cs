@@ -10,9 +10,13 @@ namespace OnlineShop.Web.Pages.Admin.Import;
 /// (снятая галочка просто не попадает в форму) вместе с правками с предпросмотра.
 /// Поля правок называются «поле_ключ», ключ тот же, что у галочки.
 /// </summary>
+// 28.11.2026: все прайсы и остатки сразу дают больше 1024 полей формы (стандартный предел ASP.NET),
+// и сайт отвечал ошибкой 500. 50 000 полей хватит на тысячи строк.
+[RequestFormLimits(ValueCountLimit = 50_000)]
 public class ConfirmModel(ImportUploads uploads, ImportApplier applier, ILogger<ConfirmModel> logger) : PageModel
 {
-    [BindProperty] public string? PriceTempName { get; set; }
+    // Несколько прайсов за раз (28.11.2026): у каждого своё скрытое поле PriceTempName.
+    [BindProperty] public List<string> PriceTempName { get; set; } = [];
     [BindProperty] public string? StockTempName { get; set; }
     [BindProperty] public List<string> SelectedProducts { get; set; } = [];
     [BindProperty] public List<string> SelectedStock { get; set; } = [];
@@ -23,9 +27,9 @@ public class ConfirmModel(ImportUploads uploads, ImportApplier applier, ILogger<
 
     public async Task<IActionResult> OnPostAsync()
     {
-        var pricePath = uploads.Find(PriceTempName);
+        var pricePaths = PriceTempName.Select(uploads.Find).OfType<string>().Distinct().ToList();
         var stockPath = uploads.Find(StockTempName);
-        if (pricePath is null && stockPath is null)
+        if (pricePaths.Count == 0 && stockPath is null)
         {
             TempData.Flash("Файлы загрузки не найдены: возможно, их уже записали в базу. Загрузите заново.", FlashLevel.Error);
             return RedirectToPage("Index");
@@ -33,11 +37,11 @@ public class ConfirmModel(ImportUploads uploads, ImportApplier applier, ILogger<
 
         try
         {
-            if (pricePath is not null)
+            var selectedProducts = SelectedProducts.ToHashSet();
+            foreach (var pricePath in pricePaths)
             {
                 var result = OneCParser.ParsePriceList(pricePath);
-                var selected = SelectedProducts.ToHashSet();
-                result.Products.RemoveAll(p => !selected.Contains(p.Key));
+                result.Products.RemoveAll(p => !selectedProducts.Contains(p.Key));
                 foreach (var product in result.Products)
                 {
                     product.Brand = Edited($"brand_{product.Key}", product.Brand);
@@ -65,7 +69,7 @@ public class ConfirmModel(ImportUploads uploads, ImportApplier applier, ILogger<
         }
         finally
         {
-            uploads.Delete(pricePath);
+            pricePaths.ForEach(uploads.Delete);
             uploads.Delete(stockPath);
         }
 

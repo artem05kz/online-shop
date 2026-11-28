@@ -67,6 +67,13 @@ namespace OnlineShop.Web.Data.Migrations
                             ConcurrencyStamp = "5f0c7a52-3c1e-4d55-9a7b-1f6b2d1e8c01",
                             Name = "Manager",
                             NormalizedName = "MANAGER"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            ConcurrencyStamp = "8b1d2e44-6a0f-4c3b-9e57-2d7f4a9c1b02",
+                            Name = "WashAdmin",
+                            NormalizedName = "WASHADMIN"
                         });
                 });
 
@@ -554,7 +561,13 @@ namespace OnlineShop.Web.Data.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<long?>("DeliveryFee")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool>("IsPickup")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("PaymentMethod")
                         .HasColumnType("INTEGER");
 
                     b.Property<int?>("PickupStoreId")
@@ -649,6 +662,9 @@ namespace OnlineShop.Web.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsHit")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Name")
@@ -781,6 +797,10 @@ namespace OnlineShop.Web.Data.Migrations
                     b.Property<int?>("BoxQty")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("ImagePath")
+                        .HasMaxLength(255)
+                        .HasColumnType("TEXT");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("INTEGER");
 
@@ -819,9 +839,6 @@ namespace OnlineShop.Web.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<long?>("VolumeValue")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<long?>("WholesalePrice")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
@@ -1153,6 +1170,41 @@ namespace OnlineShop.Web.Data.Migrations
                     b.HasIndex("WashKey", "StartsAt");
 
                     b.ToTable("WashBookings");
+                });
+
+            modelBuilder.Entity("OnlineShop.Web.Models.WashClosedDay", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ClosedBy")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("WashKey")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WashKey", "Day")
+                        .IsUnique();
+
+                    b.ToTable("WashClosedDays");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>

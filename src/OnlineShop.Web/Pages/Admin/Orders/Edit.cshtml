@@ -11,9 +11,9 @@
     var next = OrderSteps.Button(order.Status, order.IsPickup);
     var flow = Order.StatusFlow.ToList();
     var current = flow.IndexOf(order.Status);
-    // Доставка по Актау — доплата до 7 000 ₸ (DeliveryPrices), как видит покупатель. В заказе она не хранится.
-    var cityDelivery = !order.IsPickup && DeliveryPrices.IsCity(order.City);
-    var fee = cityDelivery ? DeliveryPrices.CityFee(order.Total) : 0m;
+    // Доставка записана в заказе при оформлении (Order.DeliveryFee), сумма та же, что видел покупатель.
+    var cityDelivery = !order.IsPickup && order.DeliveryCost is not null;
+    var fee = order.DeliveryCost ?? 0m;
 }
 @*
     Карточка заказа (редизайн 24.11). Шапка: номер, статус, когда оформлен; «Печать» и «К списку».
@@ -76,7 +76,7 @@
             {
                 var product = item.Variant.Product;
                 <li>
-                    <img src="@Media.PhotoUrl(product, Media.Small)" alt="" width="64" height="64">
+                    <img src="@Media.PhotoUrl(product, item.Variant, Media.Small)" alt="" width="64" height="64">
                     <span class="od-item-text">
                         <a href="/admin/products/@product.Id">@item.ProductName</a>
                         <small>@(string.IsNullOrEmpty(item.PackLabel) ? "" : item.PackLabel + " · ")арт. @item.Article · @Format.Money(item.Price) × @item.Quantity шт.</small>
@@ -95,10 +95,12 @@
             {
                 <div><span>Доставка@(cityDelivery ? " по Актау" : "")</span><span>@(cityDelivery ? (fee == 0 ? "бесплатно" : Format.Money(fee)) : DeliveryPrices.Region + ", назвать при звонке")</span></div>
             }
-            <div class="od-total"><span>К оплате</span><span>@Format.Money(order.Total + fee)</span></div>
+            @* Способ оплаты, выбранный покупателем (28.11.2026). По счёту Kaspi счёт выставляет менеджер. *@
+            <div><span>Оплата</span><span>@order.PaymentMethod.LabelOrUnknown()</span></div>
+            <div class="od-total"><span>К оплате</span><span>@Format.Money(order.ToPay)</span></div>
             @if (cityDelivery && fee > 0)
             {
-                <p class="od-note">Минимальный заказ с доставкой по Актау — @DeliveryPrices.CityMinimumText: доставка — доплата до этой суммы.</p>
+                <p class="od-note">Доставка по Актау @DeliveryPrices.CityRule.</p>
             }
         </div>
     </section>
@@ -153,7 +155,7 @@
                     </label>
                 }
             </div>
-            <p class="hint">Обычно хватает кнопки следующего шага вверху. Здесь — чтобы вернуть заказ на шаг назад или отменить его.</p>
+            <p class="hint">Обычно хватает кнопки следующего шага вверху. А здесь можно вернуть заказ на шаг назад или отменить его.</p>
         </fieldset>
 
         <div class="od-form-cols">

@@ -29,14 +29,15 @@
     <a class="btn btn-ghost" href="/admin/wash/clients">@Icons.Get("users", 18) Клиенты</a>
     <a class="btn" href="/admin/wash/add?date=@Value(Model.Day)">@Icons.Get("plus", 18) Новая запись</a>
 </div>
-<p class="wash-lead">@Model.Wash.Name · @Model.Wash.Address · @Model.Wash.Opens.ToString("H:mm")–@Model.Wash.Closes.ToString("H:mm") · @Model.Wash.Boxes @Plural.Choose(Model.Wash.Boxes, "место", "места", "мест"). О новой записи бот пишет в Telegram: позвоните клиенту и нажмите «Подтвердить». <a href="@OnlineShop.Web.Controllers.WashController.PageUrl" target="_blank" rel="noopener">Страница записи для клиентов</a></p>
+<p class="wash-lead">@Model.Wash.Name · @Model.Wash.Address · @Model.Wash.Opens.ToString("H:mm")-@Model.Wash.Closes.ToString("H:mm") · @Model.Wash.Boxes @Plural.Choose(Model.Wash.Boxes, "место", "места", "мест"). О новой записи бот пишет в Telegram: позвоните клиенту и нажмите «Подтвердить». <a href="@OnlineShop.Web.Controllers.WashController.PageUrl" target="_blank" rel="noopener">Страница записи для клиентов</a></p>
 
 <nav class="wash-days" aria-label="День">
     @foreach (var day in Model.Days)
     {
         var info = Model.Info.GetValueOrDefault(day) ?? new(0, 0, 0);
-        <a class="wash-day@(day == Model.Day && !Model.IsWeek ? " is-on" : "")@(info.Waiting > 0 ? " has-wait" : "")" href="?date=@Value(day)">
-            <span class="wash-day-name">@Name(day)</span>
+        var dayClosed = Model.Closed.ContainsKey(day);
+        <a class="wash-day@(day == Model.Day && !Model.IsWeek ? " is-on" : "")@(info.Waiting > 0 ? " has-wait" : "")@(dayClosed ? " is-closed" : "")" href="?date=@Value(day)">
+            <span class="wash-day-name">@Name(day)@if (dayClosed) {<b class="wash-day-closed">закрыто</b>}</span>
             <span class="wash-day-date">@day.ToString("d MMMM", ru)</span>
             <span class="wash-day-count">
                 @(info.Count == 0 ? "записей нет" : $"{info.Count} {Plural.Choose(info.Count, "запись", "записи", "записей")}")
@@ -83,8 +84,8 @@
                         var b = block.Booking;
                         var width = 100.0 / block.Lanes;
                         <a class="wash-block is-@b.Status.Code()" href="?date=@Value(day)#b-@b.Id"
-                           style="top:@Top(b.StartsAt)px;height:@Math.Max(22, b.Minutes * hourPx / 60 - 3)px;left:calc(@(Math.Round(block.Lane * width, 3).ToString(CultureInfo.InvariantCulture))% + 3px);width:calc(@(Math.Round(width, 3).ToString(CultureInfo.InvariantCulture))% - 6px)"
-                           title="@b.StartsAt.ToString("H:mm")–@b.EndsAt.ToString("H:mm") · @b.Name · @b.ServiceName · @b.Status.Text()">
+                           style="top:@Top(b.StartsAt)px;height:@Math.Max(22, (b.Status == WashBookingStatus.NoShow ? 30 : b.Minutes) * hourPx / 60 - 3)px;left:calc(@(Math.Round(block.Lane * width, 3).ToString(CultureInfo.InvariantCulture))% + 3px);width:calc(@(Math.Round(width, 3).ToString(CultureInfo.InvariantCulture))% - 6px)"
+                           title="@b.StartsAt.ToString("H:mm")-@b.EndsAt.ToString("H:mm") · @b.Name · @b.ServiceName · @b.Status.Text()">
                             <b>@b.StartsAt.ToString("H:mm") @b.Name</b>
                             @if (b.Minutes >= 60)
                             {
@@ -107,10 +108,47 @@ else
 {
     <div class="wash-daybar">
         <a class="wash-arrow" href="?date=@Value(Model.Day.AddDays(-1))" aria-label="Предыдущий день">@Icons.Get("arrow-left", 18)</a>
-        <h2 class="wash-title">@(Model.Days.Contains(Model.Day) ? Name(Model.Day) + ", " : "")@Model.Day.ToString("d MMMM, dddd", ru)</h2>
+        <h2 class="wash-title">@(Model.Day == today || Model.Day == today.AddDays(1) ? Name(Model.Day) + ", " : "")@Model.Day.ToString("d MMMM, dddd", ru)</h2>
         <a class="wash-arrow" href="?date=@Value(Model.Day.AddDays(1))" aria-label="Следующий день">@Icons.Get("arrow-right", 18)</a>
         <span class="wash-daybar-hint">Нажмите на свободное время в колонке места, чтобы записать клиента.</span>
     </div>
+    @if (Model.DayClosed is { } closed)
+    {
+        <div class="wash-closed" role="status">
+            @Icons.Get("alert", 20)
+            <div>
+                <b>Запись с сайта на этот день закрыта: @closed.Reason</b>
+                <span>
+                    Клиенты видят причину на странице записи.@(closed.ClosedBy.Length > 0 ? $" Закрыл: {closed.ClosedBy}." : "")
+                    @if (Model.DayHolding > 0)
+                    {
+                        <text> Уже записано: @Model.DayHolding. Позвоните клиентам, чтобы перенести или отменить.</text>
+                    }
+                </span>
+            </div>
+            <form method="post" asp-page-handler="OpenDay" asp-route-date="@Value(Model.Day)">
+                <button class="btn" type="submit">Открыть запись</button>
+            </form>
+        </div>
+    }
+    else if (Model.Day >= today)
+    {
+        <details class="wash-close">
+            <summary>Закрыть запись на этот день</summary>
+            <form method="post" asp-page-handler="CloseDay" asp-route-date="@Value(Model.Day)">
+                <p>Непогода, ремонт или другие обстоятельства: с сайта на этот день больше не запишутся, клиенты увидят причину. Записи, которые уже есть, останутся.</p>
+                <div class="wash-close-reasons" role="radiogroup" aria-label="Причина">
+                    @foreach (var reason in WashClosedReasons.All)
+                    {
+                        <label class="wash-close-reason"><input type="radio" name="reason" value="@reason" checked="@(reason == WashClosedReasons.All[0])"><span>@(char.ToUpper(reason[0]) + reason[1..])</span></label>
+                    }
+                    <label class="wash-close-reason"><input type="radio" name="reason" value="other"><span>Другая причина</span></label>
+                    <input class="field" type="text" name="other" maxlength="120" placeholder="Своими словами, например «санитарный день»" aria-label="Другая причина">
+                </div>
+                <button class="btn" type="submit" data-confirm="Закрыть запись с сайта на этот день?">Закрыть запись</button>
+            </form>
+        </details>
+    }
     <section class="dash-card wash-cal" aria-label="Расписание дня по местам">
         <div class="wash-cal-head" style="--boxes:@Model.Wash.Boxes">
             <span></span>
@@ -145,15 +183,19 @@ else
                     }
                     @foreach (var b in list)
                     {
-                        @* Короткая запись (30 мин) — одной строкой «время имя»; от часа — имя ниже; от полутора часов — и услуга. *@
-                        <a class="wash-cblock is-@b.Status.Code()@(b.Minutes < 60 ? " is-short" : "")" href="/admin/wash/@b.Id" style="top:@Top(b.StartsAt)px;height:@Math.Max(28, b.Minutes * hourPx / 60 - 4)px"
-                           title="@b.StartsAt.ToString("H:mm")–@b.EndsAt.ToString("H:mm") · @b.Name · @b.ServiceName · @b.Status.Text()">
-                            <span class="wash-cblock-time">@b.StartsAt.ToString("H:mm")@(b.Minutes < 60 ? "" : "–" + b.EndsAt.ToString("H:mm"))@if (b.Minutes < 60) {<b>@b.Name</b>}@if (b.IsPaid) {<i title="Оплачено">₸</i>}</span>
-                            @if (b.Minutes >= 60)
+                        @* Короткая запись (30 мин) одной строкой «время имя»; от часа имя ниже; от полутора часов и услуга.
+                           «Не приехал» (26.11): время свободно, поэтому вместо карточки на всё время узкая полоска
+                           в начале, а остальное время можно нажать и записать нового клиента. *@
+                        var gone = b.Status == WashBookingStatus.NoShow;
+                        var compact = gone || b.Minutes < 60;
+                        <a class="wash-cblock is-@b.Status.Code()@(compact ? " is-short" : "")@(gone ? " is-gone" : "")" href="/admin/wash/@b.Id" style="top:@Top(b.StartsAt)px;height:@(compact ? Math.Max(28, (gone ? 30 : b.Minutes) * hourPx / 60 - 4) : b.Minutes * hourPx / 60 - 4)px"
+                           title="@b.StartsAt.ToString("H:mm")-@b.EndsAt.ToString("H:mm") · @b.Name · @b.ServiceName · @b.Status.Text()">
+                            <span class="wash-cblock-time">@b.StartsAt.ToString("H:mm")@(compact ? "" : "-" + b.EndsAt.ToString("H:mm"))@if (compact) {<b>@b.Name</b>}@if (b.IsPaid) {<i title="Оплачено">₸</i>}</span>
+                            @if (!compact && b.Minutes >= 60)
                             {
                                 <b>@b.Name</b>
                             }
-                            @if (b.Minutes >= 90)
+                            @if (!compact && b.Minutes >= 90)
                             {
                                 <small>@b.ServiceName@(b.Price is { } p ? " · " + Format.Money(p) : "")</small>
                             }
@@ -209,7 +251,7 @@ else
                         <small>@b.Minutes мин@(b.Box > 0 ? $" · место {b.Box}" : "")@(b.Comment.Length > 0 ? " · есть комментарий" : "")</small>
                     </div>
                     <div class="wash-card-money">
-                        <b>@(b.Price is { } price ? Format.Money(price) : "—")</b>
+                        <b>@(b.Price is { } price ? Format.Money(price) : "не указана")</b>
                         <small class="@(b.IsPaid ? "is-paid" : "")">@(b.IsPaid ? "оплачено" : b.Price is null ? "цена не указана" : "не оплачено")</small>
                     </div>
                     <div class="wash-card-actions">

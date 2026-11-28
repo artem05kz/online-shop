@@ -49,6 +49,10 @@ public class WashPageViewModel
     public required WashForm Form { get; init; }
     public required IReadOnlyList<DateOnly> Days { get; init; }
     public required IReadOnlyList<WashSlot> Slots { get; init; }
+
+    /// <summary>Закрытые дни мойки (26.11.2026): день и причина («непогода», «ремонт»).</summary>
+    public IReadOnlyDictionary<DateOnly, string> Closed { get; init; } = new Dictionary<DateOnly, string>();
+
     public CarWash? Wash => CarWashes.Find(Form.Wash);
     public WashService? Service => CarWashes.FindService(Form.Service);
 }

@@ -29,12 +29,18 @@ public static class MailTemplates
     {
         var html = new StringBuilder();
         var intro = order.IsPickup
-            ? $"Спасибо! Ваш заказ №{order.Id} принят. Мы позвоним, когда он будет готов к выдаче."
-            : $"Спасибо! Ваш заказ №{order.Id} принят. Менеджер позвонит, чтобы уточнить время доставки.";
+            ? $"Спасибо! Ваш заказ №{order.Id} принят. Сообщим, когда он будет готов к выдаче."
+            : $"Спасибо! Ваш заказ №{order.Id} принят. Если понадобится что-то уточнить, менеджер свяжется с вами.";
         var where = order.IsPickup
             ? $"Самовывоз из магазина: {order.City}, {order.StreetAndDetails}"
             : $"Доставка: {order.City}, {order.StreetAndDetails}";
-        var payment = order.IsPickup ? "Оплата наличными или картой в магазине." : "Оплата наличными или картой курьеру при получении.";
+        var payment = order.PaymentMethod switch
+        {
+            PaymentMethod.KaspiInvoice => "Оплата переводом по счёту Kaspi: менеджер выставит счёт.",
+            PaymentMethod.Card => order.IsPickup ? "Оплата картой в магазине." : "Оплата картой курьеру при получении.",
+            PaymentMethod.Cash => order.IsPickup ? "Оплата наличными в магазине." : "Оплата наличными курьеру при получении.",
+            _ => order.IsPickup ? "Оплата наличными или картой в магазине, или по счёту Kaspi." : "Оплата наличными или картой курьеру при получении, или по счёту Kaspi.",
+        };
         html.Append(P(intro));
         html.Append(ItemsTable(order));
         html.Append(P(where));
@@ -48,7 +54,8 @@ public static class MailTemplates
         {
             text.AppendLine($"{ItemName(item)}: {item.Quantity} × {Format.Money(item.Price)} = {Format.Money(item.Subtotal)}");
         }
-        text.AppendLine($"Итого: {Format.Money(order.Total)}");
+        text.AppendLine($"Доставка: {DeliveryPrices.Describe(order)}");
+        text.AppendLine($"К оплате: {Format.Money(order.ToPay)}");
         text.AppendLine();
         text.AppendLine(where);
         text.AppendLine(payment);
@@ -63,7 +70,7 @@ public static class MailTemplates
         {
             OrderStatus.Confirmed => "Менеджер подтвердил ваш заказ. Скоро он будет передан в доставку.",
             OrderStatus.Delivering when order.IsPickup => $"Заказ собран и ждёт вас в магазине: {order.City}, {order.StreetAndDetails}.",
-            OrderStatus.Delivering => "Заказ передан курьеру и едет к вам. Оплатить можно наличными или картой курьеру.",
+            OrderStatus.Delivering => "Заказ передан курьеру и едет к вам. Оплатить можно наличными или картой курьеру, или по счёту Kaspi.",
             OrderStatus.Completed => "Заказ выполнен. Спасибо за покупку!",
             OrderStatus.Canceled => "Заказ отменён. Если это ошибка, позвоните нам, и мы всё исправим.",
             _ => null,
@@ -74,7 +81,7 @@ public static class MailTemplates
         }
         var subject = $"Заказ №{order.Id}: {order.StatusText(order.Status).ToLowerInvariant()}";
         var html = P(line) + ItemsTable(order) + Button("Открыть заказ", orderUrl);
-        var text = $"{line}\n\nИтого: {Format.Money(order.Total)}\nЗаказ на сайте: {orderUrl}\n";
+        var text = $"{line}\n\nК оплате: {Format.Money(order.ToPay)}\nЗаказ на сайте: {orderUrl}\n";
         return Wrap(to, subject, html, text);
     }
 
@@ -124,8 +131,11 @@ public static class MailTemplates
                 .Append($"<td style=\"padding:4px 0;text-align:right;white-space:nowrap;\">{H(Format.Money(item.Subtotal))}</td>")
                 .Append("</tr>");
         }
-        rows.Append($"<tr><td colspan=\"2\" style=\"padding:8px 0;font-weight:bold;\">Итого</td>"
-            + $"<td style=\"padding:8px 0;text-align:right;font-weight:bold;white-space:nowrap;\">{H(Format.Money(order.Total))}</td></tr>");
+        var delivery = order.DeliveryCost is { } fee ? Format.Money(fee) : "";
+        rows.Append($"<tr><td colspan=\"2\" style=\"padding:4px 12px 4px 0;\">Доставка: {H(DeliveryPrices.Describe(order))}</td>"
+            + $"<td style=\"padding:4px 0;text-align:right;white-space:nowrap;\">{H(delivery)}</td></tr>");
+        rows.Append($"<tr><td colspan=\"2\" style=\"padding:8px 0;font-weight:bold;\">К оплате</td>"
+            + $"<td style=\"padding:8px 0;text-align:right;font-weight:bold;white-space:nowrap;\">{H(Format.Money(order.ToPay))}</td></tr>");
         return $"<table style=\"border-collapse:collapse;margin:12px 0;\">{rows}</table>";
     }
 

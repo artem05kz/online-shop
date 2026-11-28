@@ -124,13 +124,13 @@
         var colors = fromImage(img);
         var help = document.getElementById('slide-color-help');
         if (!colors) {
-            help.textContent = 'На рендере не нашлось яркого цвета — выберите фон сами, нажав на квадратик.';
+            help.textContent = 'На рендере не нашлось яркого цвета. Выберите фон сами, нажав на квадратик.';
             return;
         }
         bgInput.value = colors.bg;
         scriptInput.value = colors.script;
         touched.value = 'true';
-        help.textContent = 'Цвет взят с этикетки. Можно выбрать свой — нажмите на квадратик.';
+        help.textContent = 'Цвет взят с этикетки. Можно выбрать свой, нажав на квадратик.';
         paint();
     }
     var url = null;

@@ -34,8 +34,8 @@
 <div class="wc-kpis">
     <div class="is-main"><b>@c.Visits</b><span>@Plural.Choose(c.Visits, "раз помыли", "раза помыли", "раз помыли")</span></div>
     <div class="@(c.NoShows > 0 ? "is-bad" : "")"><b>@c.NoShows</b><span>не приехал</span></div>
-    <div><b>@(c.Paid > 0 ? Format.Money(c.Paid) : "—")</b><span>оплатил всего</span></div>
-    <div><b>@(c.AverageCheck > 0 ? Format.Money(Math.Round(c.AverageCheck)) : "—")</b><span>средний чек</span></div>
+    <div><b>@(c.Paid > 0 ? Format.Money(c.Paid) : "нет")</b><span>оплатил всего</span></div>
+    <div><b>@(c.AverageCheck > 0 ? Format.Money(Math.Round(c.AverageCheck)) : "нет")</b><span>средний чек</span></div>
     <div><b>@c.Cancelled</b><span>@Plural.Choose(c.Cancelled, "отмена", "отмены", "отмен")</span></div>
 </div>
 
@@ -47,7 +47,7 @@
                 <span class="wc-nextbox-mark">@Icons.Get("calendar", 22)</span>
                 <span>
                     <small>Следующая запись</small>
-                    <b>@next.StartsAt.ToString("dddd, d MMMM, H:mm", ru)–@next.EndsAt.ToString("H:mm")</b>
+                    <b>@next.StartsAt.ToString("dddd, d MMMM, H:mm", ru)-@next.EndsAt.ToString("H:mm")</b>
                     <small>@next.ServiceName@(next.Box > 0 ? $" · место {next.Box}" : "")</small>
                 </span>
                 <span class="a-status a-status-@next.Status.Code()">@next.Status.Text()</span>
@@ -65,8 +65,8 @@
                         <tr>
                             <td><a href="/admin/wash/@b.Id">@b.StartsAt.ToString("d MMM yyyy, H:mm", ru)</a></td>
                             <td>@b.ServiceName@(b.Car.Length > 0 && b.Car != c.Car ? $" · {b.Car}" : "")</td>
-                            <td>@(b.Price is { } p ? Format.Money(p) : "—")</td>
-                            <td>@(b.IsPaid ? WashPayments.Text(b.PaymentMethod) is { Length: > 0 } m ? m : "оплачено" : "—")</td>
+                            <td>@(b.Price is { } p ? Format.Money(p) : "не указана")</td>
+                            <td>@(b.IsPaid ? WashPayments.Text(b.PaymentMethod) is { Length: > 0 } m ? m : "оплачено" : "нет")</td>
                             <td><span class="a-status a-status-@b.Status.Code()">@b.Status.Text()</span></td>
                         </tr>
                     }

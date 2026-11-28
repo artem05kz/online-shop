@@ -4,8 +4,10 @@
     var title = ViewData["Title"] as string;
     var section = ViewData["AdminSection"] as string;
     var flash = TempData.TakeFlash();
-    var newOrders = await Db.Orders.CountAsync(o => o.Status == OrderStatus.New);
-    var pendingReviews = await Db.Reviews.CountAsync(r => r.Status == ReviewStatus.Pending);
+    // Администратор мойки (26.11) видит в панели только мойку: меню из одного раздела, без поиска заказов.
+    var manager = AdminAccess.IsManager(User);
+    var newOrders = manager ? await Db.Orders.CountAsync(o => o.Status == OrderStatus.New) : 0;
+    var pendingReviews = manager ? await Db.Reviews.CountAsync(r => r.Status == ReviewStatus.Pending) : 0;
     // Записи на мойку, которые ждут подтверждения (с сегодняшнего дня).
     var washDay = DateOnly.FromDateTime(WashSlots.Now()).ToDateTime(TimeOnly.MinValue);
     var washWaiting = await Db.WashBookings.CountAsync(b => b.Status == WashBookingStatus.New && b.StartsAt >= washDay);
@@ -32,7 +34,7 @@
 *@
 <div class="admin-shell">
     <aside class="admin-side">
-        <a class="admin-brand" href="/admin">
+        <a class="admin-brand" href="@AdminAccess.Home(User)">
             <img src="~/img/logo-sun.png" width="40" height="40" alt="">
             <span><b>IFOAM</b><small>Панель управления</small></span>
         </a>
@@ -45,6 +47,14 @@
             }
         </button>
         <nav class="admin-nav" id="admin-nav" aria-label="Разделы панели">
+            @if (!manager)
+            {
+                <a class="@Active("wash")" href="/admin/wash">@Icons.Get("car") <span>Записи на мойку</span>
+                    <span class="a-count" title="Ждут подтверждения" data-live="washWaiting" @(washWaiting > 0 ? "" : "hidden")>@washWaiting</span>
+                </a>
+            }
+            else
+            {
             <a class="@Active("home")" href="/admin">@Icons.Get("dashboard") <span>Главная</span></a>
             <a class="@Active("orders")" href="/admin/orders">@Icons.Get("orders") <span>Заказы</span>
                 <span class="a-count" title="Новых заказов" data-live="newOrders" @(newOrders > 0 ? "" : "hidden")>@newOrders</span>
@@ -70,10 +80,11 @@
             <a class="@Active("users")" href="/admin/users">@Icons.Get("users") <span>Покупатели</span></a>
             <a class="@Active("addresses")" href="/admin/addresses">@Icons.Get("truck") <span>Адреса доставки</span></a>
             <a class="@Active("telegram")" href="/admin/telegram">@Icons.Get("send") <span>Уведомления в Telegram</span></a>
+            }
         </nav>
         <div class="admin-me">
             <span class="admin-avatar" aria-hidden="true">@(userName.Length > 0 ? char.ToUpper(userName[0]) : '?')</span>
-            <span class="admin-me-name" title="Вы вошли как">@userName</span>
+            <span class="admin-me-name" title="Вы вошли как">@userName@if (!manager) {<small class="admin-me-role">администратор мойки</small>}</span>
             <form action="@ShopUrls.Logout" method="post">
                 @Html.AntiForgeryToken()
                 <button type="submit" title="Выйти">@Icons.Get("logout", 18)<span class="visually-hidden">Выйти</span></button>
@@ -83,10 +94,13 @@
 
     <div class="admin-body">
         <header class="admin-top">
-            <form class="admin-search" action="/admin/orders" method="get" role="search">
-                @Icons.Get("search", 18)
-                <input type="search" name="q" placeholder="Найти заказ: номер, телефон или имя" aria-label="Найти заказ">
-            </form>
+            @if (manager)
+            {
+                <form class="admin-search" action="/admin/orders" method="get" role="search">
+                    @Icons.Get("search", 18)
+                    <input type="search" name="q" placeholder="Найти заказ: номер, телефон или имя" aria-label="Найти заказ">
+                </form>
+            }
             <button type="button" class="admin-sound" id="admin-sound" aria-pressed="true" title="Звук при новом заказе или записи">
                 <i aria-hidden="true"></i><span class="on">Звук включён</span><span class="off">Звук выключен</span>
             </button>

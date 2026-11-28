@@ -104,6 +104,16 @@ public class Order
     public int? PickupStoreId { get; set; }
     public Store? PickupStore { get; set; }
 
+    /// <summary>
+    /// Доставка, записанная при оформлении (26.11.2026, issue #3): по Актау 500 ₸ или 0 (от 7 000 ₸),
+    /// самовывоз 0. Пусто: доставка по области (сумму называет менеджер) или заказ оформлен до этой правки.
+    /// </summary>
+    public decimal? DeliveryFee { get; set; }
+
+    /// <summary>Способ оплаты, выбранный при оформлении (28.11.2026). Пусто у заказов, оформленных раньше.</summary>
+    [Display(Name = "Оплата")]
+    public PaymentMethod? PaymentMethod { get; set; }
+
     [Display(Name = "Дата создания")]
     public DateTime CreatedAt { get; set; }
 
@@ -117,6 +127,18 @@ public class Order
 
     [NotMapped]
     public int TotalQuantity => Items.Sum(i => i.Quantity);
+
+    /// <summary>
+    /// Сколько стоит доставка этого заказа: самовывоз 0, записанная сумма, а у старых заказов по Актау
+    /// по правилу DeliveryPrices. Пусто: по области, сумму назовёт менеджер.
+    /// </summary>
+    [NotMapped]
+    public decimal? DeliveryCost => IsPickup ? 0m
+        : DeliveryFee ?? (Infrastructure.DeliveryPrices.IsCity(City) ? Infrastructure.DeliveryPrices.CityFee(Total) : null);
+
+    /// <summary>К оплате: товары и известная доставка. Одна сумма для сайта, панели, Telegram, письма и печати.</summary>
+    [NotMapped]
+    public decimal ToPay => Total + (DeliveryCost ?? 0m);
 
     [NotMapped]
     public bool IsCanceled => Status == OrderStatus.Canceled;

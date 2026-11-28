@@ -24,8 +24,22 @@ public class WashSlots(ShopDbContext db)
         return Enumerable.Range(0, CarWashes.DaysAhead).Select(today.AddDays).ToList();
     }
 
+    /// <summary>Закрытые дни мойки (26.11.2026) с причиной: «непогода», «ремонт»… В эти дни с сайта не записаться.</summary>
+    public async Task<Dictionary<DateOnly, string>> ClosedAsync(string washKey, IEnumerable<DateOnly> days, CancellationToken ct = default)
+    {
+        var list = days.ToList();
+        if (list.Count == 0)
+        {
+            return [];
+        }
+        DateOnly first = list.Min(), last = list.Max();
+        return await db.WashClosedDays.Where(d => d.WashKey == washKey && d.Day >= first && d.Day <= last)
+            .ToDictionaryAsync(d => d.Day, d => d.Reason, ct);
+    }
+
     public async Task<IReadOnlyList<WashSlot>> ForDayAsync(CarWash wash, WashService service, DateOnly day, DateTime now, CancellationToken ct = default)
     {
+        var closed = await db.WashClosedDays.AnyAsync(d => d.WashKey == wash.Key && d.Day == day, ct);
         var from = day.ToDateTime(TimeOnly.MinValue);
         var to = from.AddDays(1);
         var taken = await db.WashBookings
@@ -41,7 +55,7 @@ public class WashSlots(ShopDbContext db)
         {
             var end = start.AddMinutes(service.Minutes);
             var overlapping = taken.Count(b => b.StartsAt < end && b.StartsAt.AddMinutes(b.Minutes) > start);
-            slots.Add(new WashSlot(TimeOnly.FromDateTime(start), start >= earliest && overlapping < wash.Boxes));
+            slots.Add(new WashSlot(TimeOnly.FromDateTime(start), !closed && start >= earliest && overlapping < wash.Boxes));
         }
         return slots;
     }

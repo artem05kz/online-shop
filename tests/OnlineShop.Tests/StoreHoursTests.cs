@@ -42,7 +42,7 @@ public class StoreHoursTests
     [Fact]
     public void Lines_split_by_day_groups()
     {
-        Assert.Equal(["Пн–Пт 9:00–16:00", "Сб–Вс выходной"], StoreHours.Lines("Пн-Пт 9:00-16:00, Сб-Вс выходной"));
-        Assert.Equal(["Ежедневно 11:00–18:00"], StoreHours.Lines("ежедневно 11:00-18:00"));
+        Assert.Equal(["Пн-Пт 9:00-16:00", "Сб-Вс выходной"], StoreHours.Lines("Пн-Пт 9:00-16:00, Сб-Вс выходной"));
+        Assert.Equal(["Ежедневно 11:00-18:00"], StoreHours.Lines("ежедневно 11:00-18:00"));
     }
 }

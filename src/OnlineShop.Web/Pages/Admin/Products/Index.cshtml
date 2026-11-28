@@ -73,7 +73,7 @@ else
                     <span class="pl-thumb is-empty">нет фото</span>
                 }
                 <div class="pl-name">
-                    <b>@product.Name</b>
+                    <b>@product.Name@if (product.IsHit) {<span class="pl-hit">★ Хит</span>}</b>
                     <small>@row.Path</small>
                 </div>
                 <ul class="pl-packs" aria-label="Фасовки">

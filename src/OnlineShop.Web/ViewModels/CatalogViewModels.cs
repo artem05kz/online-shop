@@ -16,7 +16,7 @@ public class HomeViewModel
     public required IReadOnlyList<CategoryTile> Tiles { get; init; }
     public required IReadOnlyList<Product> Featured { get; init; }
 
-    /// <summary>«Хиты продаж» на главной (список заказчицы, <see cref="Infrastructure.HitProducts"/>).</summary>
+    /// <summary>«Хиты продаж» на главной (галочка «Хит» у товара в панели).</summary>
     public IReadOnlyList<Product> Hits { get; init; } = [];
     public IReadOnlyList<Store> Stores { get; init; } = [];
 }
@@ -45,9 +45,17 @@ public class ProductListViewModel
 
     /// <summary>Кнопки фасовок раздела («Триггер 500 мл», «1 кг», «5–6 кг»…): только те, что есть в разделе.</summary>
     public IReadOnlyList<PackChip> PackChips { get; init; } = [];
+
+    /// <summary>
+    /// Остальные категории того же раздела главной (28.11.2026): идут на странице ниже текущей, каждая со своим
+    /// заголовком, чтобы покупатель видел весь раздел, листая вниз. Фильтры и сортировка действуют и на них.
+    /// </summary>
+    public IReadOnlyList<CategoryGroup> MoreGroups { get; init; } = [];
 }
 
 public record PackChip(string Key, string Label, int Count);
+
+public record CategoryGroup(Category Category, IReadOnlyList<Product> Products);
 
 public class ProductPageViewModel
 {

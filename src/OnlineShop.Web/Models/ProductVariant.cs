@@ -36,11 +36,15 @@ public class ProductVariant
     [Range(0, int.MaxValue)]
     public int? PalletQty { get; set; }
 
-    [Display(Name = "Оптовая цена")]
-    public decimal? WholesalePrice { get; set; }
-
-    [Display(Name = "Розничная цена")]
+    [Display(Name = "Цена на сайте")]
     public decimal? Price { get; set; }
+
+    /// <summary>
+    /// Своё фото фасовки (28.11.2026), путь в папке загрузок. Пусто: показывается общее фото товара.
+    /// Приходит из прайса, если у фасовок в файле разные картинки (HoReCa: 1000 мл и 5 л).
+    /// </summary>
+    [StringLength(255)]
+    public string? ImagePath { get; set; }
 
     [Display(Name = "Цена до скидки")]
     public decimal? OldPrice { get; set; }

@@ -81,7 +81,7 @@ public class WashInput
         }
         if (time < wash.Opens || time.AddMinutes(service.Minutes) > wash.Closes || time.AddMinutes(service.Minutes) < time)
         {
-            state.AddModelError("Input.Time", $"Мойка работает {wash.Opens:H:mm}–{wash.Closes:H:mm}: услуга «{service.Name}» должна закончиться до закрытия.");
+            state.AddModelError("Input.Time", $"Мойка работает с {wash.Opens:H:mm} до {wash.Closes:H:mm}: услуга «{service.Name}» должна закончиться до закрытия.");
             return null;
         }
         if (Box < 0 || Box > wash.Boxes)

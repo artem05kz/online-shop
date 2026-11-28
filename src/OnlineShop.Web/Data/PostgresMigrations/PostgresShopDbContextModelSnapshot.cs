@@ -76,6 +76,13 @@ namespace OnlineShop.Web.Data.PostgresMigrations
                             ConcurrencyStamp = "5f0c7a52-3c1e-4d55-9a7b-1f6b2d1e8c01",
                             Name = "Manager",
                             NormalizedName = "MANAGER"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            ConcurrencyStamp = "8b1d2e44-6a0f-4c3b-9e57-2d7f4a9c1b02",
+                            Name = "WashAdmin",
+                            NormalizedName = "WASHADMIN"
                         });
                 });
 
@@ -583,8 +590,15 @@ namespace OnlineShop.Web.Data.PostgresMigrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<decimal?>("DeliveryFee")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
                     b.Property<bool>("IsPickup")
                         .HasColumnType("boolean");
+
+                    b.Property<int?>("PaymentMethod")
+                        .HasColumnType("integer");
 
                     b.Property<int?>("PickupStoreId")
                         .HasColumnType("integer");
@@ -683,6 +697,9 @@ namespace OnlineShop.Web.Data.PostgresMigrations
                         .HasColumnType("text");
 
                     b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsHit")
                         .HasColumnType("boolean");
 
                     b.Property<string>("Name")
@@ -821,6 +838,10 @@ namespace OnlineShop.Web.Data.PostgresMigrations
                     b.Property<int?>("BoxQty")
                         .HasColumnType("integer");
 
+                    b.Property<string>("ImagePath")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
@@ -863,10 +884,6 @@ namespace OnlineShop.Web.Data.PostgresMigrations
                     b.Property<decimal?>("VolumeValue")
                         .HasPrecision(10, 3)
                         .HasColumnType("numeric(10,3)");
-
-                    b.Property<decimal?>("WholesalePrice")
-                        .HasPrecision(12, 2)
-                        .HasColumnType("numeric(12,2)");
 
                     b.HasKey("Id");
 
@@ -1208,6 +1225,43 @@ namespace OnlineShop.Web.Data.PostgresMigrations
                     b.HasIndex("WashKey", "StartsAt");
 
                     b.ToTable("WashBookings");
+                });
+
+            modelBuilder.Entity("OnlineShop.Web.Models.WashClosedDay", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ClosedBy")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<string>("WashKey")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WashKey", "Day")
+                        .IsUnique();
+
+                    b.ToTable("WashClosedDays");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>

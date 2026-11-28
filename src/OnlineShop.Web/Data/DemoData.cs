@@ -34,7 +34,6 @@ public static class DemoData
                 VolumeValue = p.Volume,
                 VolumeUnit = p.Unit,
                 Price = p.Price,
-                WholesalePrice = p.Price is null ? null : decimal.Round(p.Price.Value * 0.8m),
                 StockQty = p.Stock,
                 BoxQty = p.Volume >= 5 ? 1 : 12,
             }).ToList();

@@ -33,4 +33,10 @@ public class ApplicationUser : IdentityUser<int>
 public static class RoleNames
 {
     public const string Manager = "Manager";
+
+    /// <summary>Администратор мойки (26.11.2026): в панели только «Записи на мойку», без товаров, заказов и настроек.</summary>
+    public const string WashAdmin = "WashAdmin";
+
+    /// <summary>Правило доступа к панели: менеджеру всё, администратору мойки только мойка (AdminAccess).</summary>
+    public const string AdminPolicy = "AdminArea";
 }

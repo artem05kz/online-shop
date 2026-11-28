@@ -597,6 +597,37 @@ public class StorefrontTests : IClassFixture<StorefrontTests.ShopFactory>
     }
 
     [Fact]
+    public async Task Category_page_shows_whole_home_section_below()
+    {
+        // 28.11.2026: в «Для стирки» под гелями идут пятновыводители, кнопка в шапке прокручивает к ним.
+        string laundryUrl, stainUrl;
+        int stainId;
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ShopDbContext>();
+            var brand = new Brand { Name = $"Стирка {Guid.NewGuid():N}"[..20] };
+            var laundry = new Category { Brand = brand, Name = "Средства для стирки" };
+            var stain = new Category { Brand = brand, Name = "Пятновыводитель" };
+            db.Products.AddRange(
+                new Product { Category = laundry, Name = "Гель-тест NEATY", Variants = [new ProductVariant { Article = $"L{Guid.NewGuid():N}"[..10], PackLabel = "1000 мл", Price = 1520m, StockQty = 3 }] },
+                new Product { Category = stain, Name = "Пятно-тест OXY", Variants = [new ProductVariant { Article = $"S{Guid.NewGuid():N}"[..10], PackLabel = "500 мл", Price = 900m, StockQty = 3 }] });
+            db.SaveChanges();
+            laundryUrl = $"/catalog/{brand.Slug}/{laundry.Slug}";
+            stainUrl = $"/catalog/{brand.Slug}/{stain.Slug}";
+            stainId = stain.Id;
+        }
+
+        var html = await Page(Client(), laundryUrl);
+        Assert.True(html.IndexOf("Гель-тест NEATY", StringComparison.Ordinal) < html.IndexOf("Пятно-тест OXY", StringComparison.Ordinal));
+        Assert.Contains($"href=\"#cat-{stainId}\"", html);
+        Assert.Contains($"id=\"cat-{stainId}\"", html);
+        // Со страницы пятновыводителя тоже виден весь раздел: гели ниже.
+        Assert.Contains("Гель-тест NEATY", await Page(Client(), stainUrl));
+        // Фильтр действует и на категории ниже: дороже 1000 ₸ пятновыводителя нет.
+        Assert.DoesNotContain("Пятно-тест OXY", await Page(Client(), laundryUrl + "?price_min=1000"));
+    }
+
+    [Fact]
     public async Task Category_page_has_pack_buttons_and_puts_in_stock_first()
     {
         int[] ids;
@@ -669,7 +700,8 @@ public class StorefrontTests : IClassFixture<StorefrontTests.ShopFactory>
     public async Task Delivery_in_aktau_tops_up_the_order_to_the_minimum()
     {
         // Минимальный заказ с доставкой по Актау — 7 000 ₸: меньше — доплата до 7 000 ₸, больше — доставка бесплатная.
-        Assert.Equal(5110m, DeliveryPrices.CityFee(1890m));
+        Assert.Equal(500m, DeliveryPrices.CityFee(1890m));   // 28.11.2026: меньше 7 000 ₸, доставка 500 ₸
+        Assert.Equal(500m, DeliveryPrices.CityFee(6999m));
         Assert.Equal(0m, DeliveryPrices.CityFee(7000m));
         Assert.Equal(0m, DeliveryPrices.CityFee(9450m));
         Assert.True(DeliveryPrices.IsCity("г. Актау"));
@@ -679,10 +711,11 @@ public class StorefrontTests : IClassFixture<StorefrontTests.ShopFactory>
         var token = await TokenFrom(client, "/product/шампунь-тест");
         await Post(client, $"/orders/cart/add/{_factory.InStockVariantId}", token);
         var cart = await Page(client, "/orders/cart");
-        Assert.Contains(Format.Money(5110m), cart);                 // доставка
-        Assert.Contains(Format.Money(7000m), cart);                 // к оплате
-        Assert.Contains("При самовывозе — " + Format.Money(1890m), cart);
-        Assert.Contains(Format.Money(7000m), await Page(client, "/orders/checkout"));
+        Assert.Contains("ещё на <b>" + Format.Money(5110m), cart);  // сколько добавить до бесплатной
+        Assert.Contains(Format.Money(500m), cart);                 // доставка
+        Assert.Contains(Format.Money(2390m), cart);                 // к оплате
+        Assert.Contains("При самовывозе " + Format.Money(1890m), cart);
+        Assert.Contains(Format.Money(2390m), await Page(client, "/orders/checkout"));
 
         // Ещё 3 шт. — товаров на 7 560 ₸, доставка бесплатная.
         await Post(client, $"/orders/cart/add/{_factory.InStockVariantId}", token, ("quantity", "3"));

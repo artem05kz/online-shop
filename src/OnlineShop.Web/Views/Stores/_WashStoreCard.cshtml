@@ -14,11 +14,11 @@
         <span class="st-kind">Автомойка</span>
     </div>
     <h2 class="st-address">@wash.Address</h2>
-    <p class="st-city">@wash.Name · моем средствами IFOAM</p>
+    <p class="st-city">@wash.Name</p>
     <ul class="st-rows">
         <li>
             <span class="st-ico">@Icons.Get("clock", 18)</span>
-            <span><span class="st-line">Ежедневно @wash.Opens.ToString("H:mm")–@wash.Closes.ToString("H:mm")</span></span>
+            <span><span class="st-line">Ежедневно @wash.Opens.ToString("H:mm")-@wash.Closes.ToString("H:mm")</span></span>
         </li>
         @if (wash.Phone.Length > 0)
         {

@@ -39,11 +39,11 @@
     @if (!string.IsNullOrEmpty(Model.O)) { <input type="hidden" name="o" value="@Model.O"> }
     <button class="btn btn-ghost" type="submit">@Icons.Get("search", 18) Найти</button>
 </form>
-<p class="vl-hint">@Icons.Get("info", 16) <span>«В резерве» — уже заказано на сайте, заказ ещё в работе. Покупатели могут взять остаток без резерва. Резерв снимается сам, когда заказ выполнен или отменён.</span></p>
+<p class="vl-hint">@Icons.Get("info", 16) <span>«В резерве» значит: уже заказано на сайте, заказ ещё в работе. Покупатели могут взять остаток без резерва. Резерв снимается сам, когда заказ выполнен или отменён.</span></p>
 
 @if (Model.Rows.Count == 0)
 {
-    <div class="admin-box o-empty"><p>@(Model.Show is "low" or "out" ? "Здесь пусто — всего хватает." : "Ничего не нашлось. Проверьте артикул или название.")</p></div>
+    <div class="admin-box o-empty"><p>@(Model.Show is "low" or "out" ? "Здесь пусто, всего хватает." : "Ничего не нашлось. Проверьте артикул или название.")</p></div>
 }
 else
 {
@@ -89,7 +89,7 @@ else
                             <td class="vl-pack">
                                 <input type="hidden" asp-for="Rows[i].Id">
                                 <input type="hidden" asp-for="Rows[i].Article">
-                                <b>@(string.IsNullOrEmpty(row.PackLabel) ? "—" : row.PackLabel)</b>
+                                <b>@(string.IsNullOrEmpty(row.PackLabel) ? "без фасовки" : row.PackLabel)</b>
                             </td>
                             <td class="vl-art"><a asp-page="Edit" asp-route-id="@row.Id">@row.Article</a></td>
                             <td><input class="field vl-price" asp-for="Rows[i].Price" inputmode="decimal" aria-label="Цена: @row.ProductName @row.PackLabel"></td>

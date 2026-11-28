@@ -214,6 +214,38 @@ public class AdminTests(TempShopFactory factory) : IClassFixture<TempShopFactory
     }
 
     [Fact]
+    public async Task Manager_marks_product_as_hit_and_it_shows_in_hits_on_home()
+    {
+        // 26.11.2026: хиты отмечает менеджер переключателем «Хит продаж», а не список слов в коде.
+        var client = await Manager();
+        var (productId, variantId) = SeedProduct($"H{Guid.NewGuid():N}"[..12]);
+        var name = $"Хит-товар {Guid.NewGuid():N}"[..20];
+        var categoryId = Db(db => db.Products.Single(p => p.Id == productId).CategoryId);
+        var article = Db(db => db.ProductVariants.Single(v => v.Id == variantId).Article);
+        var token = await TokenFrom(client, $"/admin/products/{productId}");
+        Assert.Contains("Хит продаж", await Page(client, $"/admin/products/{productId}"));
+
+        var saved = await Post(client, $"/admin/products/{productId}", token,
+            ("Input.Name", name), ("Input.CategoryId", categoryId.ToString()), ("Input.IsActive", "true"), ("Input.IsHit", "true"),
+            ("Variants[0].Id", variantId.ToString()), ("Variants[0].Article", article), ("Variants[0].PackLabel", "1 л"),
+            ("Variants[0].Price", "1500"), ("Variants[0].StockQty", "5"), ("Variants[0].IsActive", "true"));
+        Assert.Equal(HttpStatusCode.Redirect, saved.StatusCode);
+        Assert.True(Db(db => db.Products.Single(p => p.Id == productId).IsHit));
+
+        Assert.Contains(name, await Page(client, "/admin/products?filter=hits"));
+        var home = await Page(factory.Browser(), "/");
+        var hits = home[home.IndexOf("Хиты продаж", StringComparison.Ordinal)..];
+        Assert.Contains(name, hits);
+
+        // 28.11.2026: закончился на складе: из хитов пропадает (галочка «Хит» остаётся, вернётся с остатком).
+        Db(db => { db.ProductVariants.Single(v => v.Id == variantId).StockQty = 0; return db.SaveChanges(); });
+        home = await Page(factory.Browser(), "/");
+        var start = home.IndexOf("Хиты продаж", StringComparison.Ordinal);
+        var end = start < 0 ? -1 : home.IndexOf("Есть в наличии", start, StringComparison.Ordinal);
+        Assert.True(start < 0 || !home[start..(end < 0 ? home.Length : end)].Contains(name));
+    }
+
+    [Fact]
     public async Task Product_form_saves_variants_with_comma_prices_and_checks_articles()
     {
         var client = await Manager();
@@ -399,7 +431,7 @@ public class AdminTests(TempShopFactory factory) : IClassFixture<TempShopFactory
         var card = await Page(client, $"/admin/orders/{orderId}");
         Assert.Contains("Подтвердить", card);
         Assert.Contains("tel:+77012223344", card);
-        Assert.Contains("6 000", card.Replace(' ', ' '));   // доставка: доплата до 7 000 ₸
+        Assert.Contains("1 500", card.Replace(' ', ' '));   // к оплате: товар 1 000 ₸ и доставка 500 ₸
         Assert.Contains("Новые", await Page(client, "/admin/orders"));
 
         var token = await TokenFrom(client, "/admin/orders");
@@ -456,6 +488,37 @@ public class AdminTests(TempShopFactory factory) : IClassFixture<TempShopFactory
         // Временные файлы удалены: повторное подтверждение ничего не находит.
         var again = await Post(client, "/admin/import/confirm", token, ("PriceTempName", priceTemp));
         Assert.Equal(HttpStatusCode.Redirect, again.StatusCode);
+    }
+
+    [Fact]
+    public async Task Several_price_lists_are_loaded_at_once()
+    {
+        // 28.11.2026: заказчица выбирает сразу все прайсы (розница, HoReCa, клининг), а не по одному.
+        var client = await Manager();
+        var token = await TokenFrom(client, "/admin/import");
+        var preview = await PostFiles(client, "/admin/import", token,
+            [("PriceList", OneCFiles.PriceList(_files), "розница.xlsx"), ("PriceList", OneCFiles.HorecaPriceList(_files), "horeca.xlsx")]);
+        var html = await Text(preview);
+        Assert.Contains("Active Foam Pink", html);
+        Assert.Contains("Жидкое гель-мыло ELANO", html);
+        Assert.Contains("horeca.xlsx: ", html);   // предупреждение подписано именем файла
+        var temps = System.Text.RegularExpressions.Regex.Matches(html, "name=\"PriceTempName\" value=\"([0-9a-f]{32}\\.xlsx)\"")
+            .Select(m => m.Groups[1].Value).ToList();
+        Assert.Equal(2, temps.Count);
+
+        // Все прайсы и остатки сразу: на странице проверки больше 1024 полей (галочка, бренд, категория, название,
+        // остаток на каждую строку). Раньше сайт падал с ошибкой 500 на стандартном пределе в 1024 поля.
+        var many = Enumerable.Range(0, 1500).Select(i => ("SelectedStock", $"none-{i}")).ToArray();
+        var result = await Post(client, "/admin/import/confirm", token,
+            [("PriceTempName", temps[0]), ("PriceTempName", temps[1]),
+            ("SelectedProducts", "131122"), ("SelectedProducts", "770503"), .. many]);
+        Assert.Contains("Готово", await Text(result));
+        Db(db =>
+        {
+            Assert.Equal(665m, db.ProductVariants.Single(v => v.Article == "770503").Price);
+            Assert.True(db.ProductVariants.Any(v => v.Article == "131122"));
+            return 0;
+        });
     }
 
     [Fact]

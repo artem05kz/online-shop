@@ -65,12 +65,13 @@ public class CatalogController(ShopDbContext db, SearchSpelling spelling, IConfi
                 tileRenders.GetValueOrDefault(c.Id)))
             .ToList();
 
-        // «Хиты продаж» — товары из списка заказчицы (HitProducts), сначала те, что есть в наличии.
+        // «Хиты продаж»: товары с галочкой «Хит» в панели, только те, что есть в наличии (28.11.2026: после загрузки
+        // остатков закончившийся хит пропадает из ленты, а без хитов в наличии раздела на главной нет совсем).
         // «Есть в наличии» — остальные товары в наличии, чтобы одни и те же карточки не шли два раза подряд.
         var listed = await db.Products.ForListing().AsNoTracking().ToListAsync();
-        var hits = listed.Where(HitProducts.IsHit).OrderByDescending(p => p.InStock).ThenBy(p => p.Name).Take(FeaturedCount).ToList();
+        var hits = listed.Where(p => p.IsHit && p.InStock).OrderBy(p => p.Name).Take(FeaturedCount).ToList();
         var featured = listed
-            .Where(p => p.InStock && !HitProducts.IsHit(p))
+            .Where(p => p.InStock && !p.IsHit)
             .OrderByDescending(p => p.CreatedAt).ThenBy(p => p.Name)
             .Take(FeaturedCount)
             .ToList();
@@ -109,9 +110,25 @@ public class CatalogController(ShopDbContext db, SearchSpelling spelling, IConfi
 
         var filter = CatalogFilter.FromQuery(Request.Query);
 
+        var siblings = await db.Categories
+            .Where(c => c.BrandId == category.BrandId && c.ParentId == null && c.IsActive)
+            .Ordered()
+            .Select(c => new { Category = c, Count = c.Products.Count(p => p.IsActive) })
+            .AsNoTracking()
+            .ToListAsync();
+        // 28.11.2026: остальные категории того же раздела главной («Для стирки»: пятновыводитель, серия Soft) идут ниже
+        // на этой же странице, чтобы было видно весь раздел. Кнопки в шапке прокручивают к ним.
+        var section = HomeSections.All.FirstOrDefault(s => HomeSections.Contains(s, category.Name));
+        var more = section is null ? [] : siblings
+            .Where(x => x.Count > 0 && x.Category.Id != category.Id && HomeSections.Contains(section, x.Category.Name))
+            .Select(x => x.Category)
+            .ToList();
+        var pageIds = more.Select(c => c.Id).Append(category.Id).ToList();
+
         // Фасовки раздела разбираются в памяти: в 1С это строки вида «5,5 кг» или «500мл триггер».
+        // Кнопки фасовок общие для всех категорий на странице.
         var packs = (await db.ProductVariants
-                .Where(v => v.IsActive && v.Product.IsActive && v.Product.CategoryId == category.Id)
+                .Where(v => v.IsActive && v.Product.IsActive && pageIds.Contains(v.Product.CategoryId))
                 .Select(v => new { v.ProductId, v.PackLabel })
                 .ToListAsync())
             .Select(v => (v.ProductId, Pack: PackSize.Parse(v.PackLabel)))
@@ -124,23 +141,33 @@ public class CatalogController(ShopDbContext db, SearchSpelling spelling, IConfi
             .Where(c => c.Count > 0)
             .ToList();
 
-        var query = db.Products.ForListing()
-            .Where(p => p.CategoryId == category.Id)
-            .ApplyFilter(filter)
-            .ApplySort(filter.Sort)
-            .AsNoTracking();
-        if (filter.Pack.Length > 0)
+        IQueryable<Models.Product> Listing(IEnumerable<int> categoryIds)
         {
-            var ids = packs.Where(p => p.Pack.Group == filter.Pack).Select(p => p.ProductId).Distinct().ToList();
-            query = query.Where(p => ids.Contains(p.Id));
+            var query = db.Products.ForListing()
+                .Where(p => categoryIds.Contains(p.CategoryId))
+                .ApplyFilter(filter)
+                .ApplySort(filter.Sort)
+                .AsNoTracking();
+            if (filter.Pack.Length > 0)
+            {
+                var ids = packs.Where(p => p.Pack.Group == filter.Pack).Select(p => p.ProductId).Distinct().ToList();
+                query = query.Where(p => ids.Contains(p.Id));
+            }
+            return query;
         }
 
-        var siblings = await db.Categories
-            .Where(c => c.BrandId == category.BrandId && c.ParentId == null && c.IsActive)
-            .Ordered()
-            .Select(c => new { Category = c, Count = c.Products.Count(p => p.IsActive) })
-            .AsNoTracking()
-            .ToListAsync();
+        var current = await PagedList<Models.Product>.CreateAsync(Listing([category.Id]), page, CatalogQuery.PageSize);
+        // Остальные категории показываем под последней страницей текущей, порядок как в кнопках шапки.
+        var groups = new List<CategoryGroup>();
+        if (more.Count > 0 && !current.HasNext)
+        {
+            var moreIds = more.Select(c => c.Id).ToList();
+            var products = await Listing(moreIds).ToListAsync();
+            groups = more
+                .Select(c => new CategoryGroup(c, products.Where(p => p.CategoryId == c.Id).ToList()))
+                .Where(g => g.Products.Count > 0)
+                .ToList();
+        }
 
         return View(new ProductListViewModel
         {
@@ -150,7 +177,8 @@ public class CatalogController(ShopDbContext db, SearchSpelling spelling, IConfi
                 .Select(x => new CategoryTile(x.Category, x.Count, null)).ToList(),
             // Одна группа на весь раздел ничего не отбирает: кнопки показываем, только если групп хотя бы две.
             PackChips = packChips.Count > 1 ? packChips : [],
-            Page = await PagedList<Models.Product>.CreateAsync(query, page, CatalogQuery.PageSize),
+            Page = current,
+            MoreGroups = groups,
         });
     }
 
@@ -272,7 +300,7 @@ public class CatalogController(ShopDbContext db, SearchSpelling spelling, IConfi
         var otherSections = await db.Products.ForListing().Where(p => p.CategoryId != product.CategoryId).AsNoTracking().ToListAsync();
         var boughtWith = RecentlyViewed.InOrder(otherSections, p => p.Id, boughtIds).Where(p => p.InStock).ToList();
         boughtWith.AddRange(otherSections
-            .Where(p => HitProducts.IsHit(p) && !boughtWith.Contains(p))
+            .Where(p => p.IsHit && !boughtWith.Contains(p))
             .OrderByDescending(p => p.InStock).ThenBy(p => p.Name));
         // Хитов в других разделах может не хватить — добираем товарами в наличии из других разделов.
         boughtWith.AddRange(otherSections.Where(p => p.InStock && !boughtWith.Contains(p)).OrderByDescending(p => p.CreatedAt).ThenBy(p => p.Name));

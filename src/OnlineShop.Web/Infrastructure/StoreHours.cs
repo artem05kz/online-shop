@@ -157,7 +157,8 @@ public sealed partial class StoreHours
     };
 
     /// <summary>
-    /// Текст часов построчно для карточки: «Пн–Пт 9:00–16:00» и «Сб–Вс выходной» отдельными строками.
+    /// Текст часов построчно для карточки: «Пн-Пт 9:00-16:00» и «Сб-Вс выходной» отдельными строками.
+    /// Любое тире между днями и часами становится дефисом: в текстах сайта тире не ставим (issue #5).
     /// </summary>
     public static IReadOnlyList<string> Lines(string? workingHours)
     {
@@ -165,7 +166,7 @@ public sealed partial class StoreHours
         {
             return [];
         }
-        var text = Regex.Replace(workingHours.Trim(), @"(?<=\d|[а-яА-Я])\s*[-−‑]\s*(?=\d|[а-яА-Я])", "–");
+        var text = Regex.Replace(workingHours.Trim(), @"(?<=\d|[а-яА-Я])\s*[-–—−‑]\s*(?=\d|[а-яА-Я])", "-");
         return Regex.Split(text, @",\s*(?=(?:пн|вт|ср|чт|пт|сб|вс|ежедн|без)\b)", RegexOptions.IgnoreCase)
             .Select(l => l.Length > 0 ? char.ToUpper(l[0]) + l[1..] : l)
             .ToList();

@@ -62,6 +62,27 @@ public class LoginSecurityTests
     }
 
     [Fact]
+    public async Task Too_many_guest_orders_and_wash_bookings_from_one_address_get_429()
+    {
+        // 26.11.2026, issue #2: заказ без входа и запись на мойку тоже ограничены, отдельно от входа.
+        using var site = new TempShopFactory { OrdersPerMinute = 2, OrdersPerHour = 3 };
+        var client = site.Browser();
+        var token = await TokenFrom(client, "/wash");
+        for (var i = 0; i < 2; i++)
+        {
+            Assert.NotEqual(HttpStatusCode.TooManyRequests, (await Post(client, "/wash", token)).StatusCode);
+        }
+        var blocked = await Post(client, "/wash", token);
+        Assert.Equal(HttpStatusCode.TooManyRequests, blocked.StatusCode);
+        Assert.Contains("Слишком много попыток", await Text(blocked));
+        // Оформление заказа в том же окне: лимит общий на адрес, тоже 429.
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await Post(client, "/orders/checkout", token)).StatusCode);
+        // Открывать страницы ограничение не мешает, а вход считается отдельно.
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/wash")).StatusCode);
+        Assert.NotEqual(HttpStatusCode.TooManyRequests, (await TryLogin(client, "кто-то", "x")).StatusCode);
+    }
+
+    [Fact]
     public async Task Password_hash_uses_210000_iterations_and_old_hashes_are_upgraded_on_login()
     {
         // Без подмены: настоящее число повторов, как на сервере.

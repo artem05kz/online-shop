@@ -42,6 +42,13 @@ public static partial class SlideText
         }
         var end = text.IndexOfAny(['.', '!', '?']);
         var sentence = end > 0 ? text[..(end + 1)] : text;
-        return sentence.Length <= 120 ? sentence : sentence[..117].TrimEnd(' ', ',', ';') + "…";
+        if (sentence.Length <= 120)
+        {
+            return sentence;
+        }
+        // Длинное предложение режем по последнему целому слову, без многоточия (в текстах сайта его не ставим).
+        var cut = sentence[..120];
+        var space = cut.LastIndexOf(' ');
+        return (space > 60 ? cut[..space] : cut).TrimEnd(' ', ',', ';', ':');
     }
 }

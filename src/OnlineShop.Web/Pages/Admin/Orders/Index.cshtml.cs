@@ -29,6 +29,8 @@ public class IndexModel(ShopDbContext db, AccountMail mail, StockReservations re
         public bool IsPickup { get; set; }
         public DateTime CreatedAt { get; set; }
         public OrderStatus Status { get; set; }
+        /// <summary>Доставка, записанная при оформлении (только для показа суммы к оплате).</summary>
+        [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever] public decimal? DeliveryFee { get; set; }
     }
 
     [BindProperty(SupportsGet = true)] public string? Q { get; set; }
@@ -90,7 +92,7 @@ public class IndexModel(ShopDbContext db, AccountMail mail, StockReservations re
         var rows = query.Select(o => new Row
         {
             Id = o.Id, UserName = o.User != null ? o.User.UserName ?? "" : "без регистрации", ContactName = o.ContactName, ContactPhone = o.ContactPhone,
-            City = o.City, Place = o.IsPickup ? (o.PickupStore != null ? o.PickupStore.Address : "") : o.StreetAndDetails, IsPickup = o.IsPickup, CreatedAt = o.CreatedAt, Status = o.Status,
+            City = o.City, Place = o.IsPickup ? (o.PickupStore != null ? o.PickupStore.Address : "") : o.StreetAndDetails, IsPickup = o.IsPickup, CreatedAt = o.CreatedAt, Status = o.Status, DeliveryFee = o.DeliveryFee,
         });
         var list = await PagedList<Row>.CreateAsync(rows, p, AdminList.PageSize);
         Pager = PagerInfo.From(list);

@@ -39,6 +39,13 @@ public class IndexModel(ShopDbContext db) : PageModel
     public IReadOnlyList<DateOnly> Days { get; private set; } = [];
     public IReadOnlyList<WashBooking> Bookings { get; private set; } = [];
 
+    /// <summary>Закрытые дни (26.11.2026): день и закрытие. В эти дни с сайта не записаться.</summary>
+    public IReadOnlyDictionary<DateOnly, WashClosedDay> Closed { get; private set; } = new Dictionary<DateOnly, WashClosedDay>();
+    public WashClosedDay? DayClosed => Closed.GetValueOrDefault(Day);
+
+    /// <summary>Сколько записей занимают время в выбранный день: их нужно обзвонить, если день закрыли.</summary>
+    public int DayHolding => Bookings.Count(b => b.Holds);
+
     /// <summary>Сколько новых (неподтверждённых) записей на каждый день — для отметки на кнопках дней.</summary>
     public IReadOnlyDictionary<DateOnly, int> NewByDay { get; private set; } = new Dictionary<DateOnly, int>();
 
@@ -51,6 +58,10 @@ public class IndexModel(ShopDbContext db) : PageModel
         var from = Day.ToDateTime(TimeOnly.MinValue);
         Bookings = await db.WashBookings.Where(b => b.StartsAt >= from && b.StartsAt < from.AddDays(1))
             .OrderBy(b => b.StartsAt).ThenBy(b => b.WashKey).AsNoTracking().ToListAsync();
+
+        DateOnly closedFrom = Day < Days[0] ? Day : Days[0], closedTo = Day > Days[^1] ? Day : Days[^1];
+        Closed = await db.WashClosedDays.Where(c => c.WashKey == Wash.Key && c.Day >= closedFrom && c.Day <= closedTo)
+            .AsNoTracking().ToDictionaryAsync(c => c.Day);
 
         var first = Days[0].ToDateTime(TimeOnly.MinValue);
         var last = Days[^1].ToDateTime(TimeOnly.MinValue).AddDays(1);
@@ -65,7 +76,8 @@ public class IndexModel(ShopDbContext db) : PageModel
         Info = Days.ToDictionary(day => day, day =>
         {
             var list = all.Where(b => DateOnly.FromDateTime(b.StartsAt) == day).ToList();
-            var minutes = list.Sum(b => b.Minutes);
+            // «Не приехал» время не занимает: оно свободно для новой записи.
+            var minutes = list.Where(b => b.Status != WashBookingStatus.NoShow).Sum(b => b.Minutes);
             return new DayInfo(list.Count, list.Count(b => b.Status == WashBookingStatus.New),
                 open <= 0 ? 0 : (int)Math.Min(100, Math.Round(minutes / open * 100)));
         });
@@ -113,6 +125,57 @@ public class IndexModel(ShopDbContext db) : PageModel
         return placed.Select(p => new Block(p.B, p.Lane, lanes)).ToList();
     }
 
+    /// <summary>
+    /// «Закрыть запись на день» (26.11.2026): непогода, ремонт или другая причина. С сайта на этот день больше
+    /// не записаться, клиент видит причину. Уже сделанные записи остаются: администратор обзванивает клиентов.
+    /// </summary>
+    public async Task<IActionResult> OnPostCloseDayAsync(string date, string? reason, string? other)
+    {
+        if (!DateOnly.TryParseExact(date ?? "", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day))
+        {
+            return BadRequest();
+        }
+        var text = (reason == "other" ? other : reason)?.Trim() ?? "";
+        if (text.Length == 0)
+        {
+            TempData.Flash("Выберите причину или напишите свою: её увидят клиенты на странице записи.", FlashLevel.Error);
+            return RedirectToPage(new { date });
+        }
+        if (text.Length > 120)
+        {
+            text = text[..120];
+        }
+        if (!await db.WashClosedDays.AnyAsync(c => c.WashKey == Wash.Key && c.Day == day))
+        {
+            db.WashClosedDays.Add(new WashClosedDay
+            {
+                WashKey = Wash.Key, Day = day, Reason = text, ClosedBy = User.Identity?.Name ?? "", CreatedAt = DateTime.UtcNow,
+            });
+            await db.SaveChangesAsync();
+        }
+        var from = day.ToDateTime(TimeOnly.MinValue);
+        var holding = (await db.WashBookings.Where(b => b.WashKey == Wash.Key && b.StartsAt >= from && b.StartsAt < from.AddDays(1)).ToListAsync())
+            .Count(b => b.Holds);
+        TempData.Flash(holding == 0
+            ? "Запись на этот день закрыта. Клиенты увидят причину на странице записи."
+            : $"Запись на этот день закрыта. Уже записано: {holding}. Позвоните клиентам, чтобы перенести или отменить.",
+            holding == 0 ? FlashLevel.Success : FlashLevel.Info);
+        return RedirectToPage(new { date });
+    }
+
+    public async Task<IActionResult> OnPostOpenDayAsync(string date)
+    {
+        if (!DateOnly.TryParseExact(date ?? "", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day))
+        {
+            return BadRequest();
+        }
+        var closed = await db.WashClosedDays.Where(c => c.WashKey == Wash.Key && c.Day == day).ToListAsync();
+        db.WashClosedDays.RemoveRange(closed);
+        await db.SaveChangesAsync();
+        TempData.Flash("Запись на этот день снова открыта.");
+        return RedirectToPage(new { date });
+    }
+
     public async Task<IActionResult> OnPostStatusAsync(int id, WashBookingStatus status)
     {
         var booking = await db.WashBookings.FindAsync(id);
@@ -130,8 +193,8 @@ public class IndexModel(ShopDbContext db) : PageModel
         {
             WashBookingStatus.Confirmed => $"Запись {booking.Name} на {booking.StartsAt:HH:mm} подтверждена.",
             WashBookingStatus.Cancelled => $"Запись {booking.Name} отменена, время освободилось.",
-            WashBookingStatus.Done => $"Отмечено: {booking.Name} — помыли.",
-            WashBookingStatus.Arrived => $"{booking.Name} приехал — моем.",
+            WashBookingStatus.Done => $"Отмечено, что {booking.Name} помыли.",
+            WashBookingStatus.Arrived => $"{booking.Name} приехал, моем.",
             WashBookingStatus.NoShow => $"Отмечено: {booking.Name} не приехал.",
             _ => "Статус изменён.",
         });

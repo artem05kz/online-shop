@@ -86,12 +86,12 @@ public class WashController(ShopDbContext db, WashSlots slots, OrderAlerts alert
         {
             ModelState.AddModelError("Form.Time", "Выберите время.");
         }
-        else if (wash is not null && service is not null)
+        else
         {
             startsAt = day.ToDateTime(time);
-            if (!await slots.IsFreeAsync(wash, service, startsAt, now))
+            if (wash is not null && (await slots.ClosedAsync(wash.Key, [day])).TryGetValue(day, out var reason))
             {
-                ModelState.AddModelError("Form.Time", "Это время уже занято. Выберите другое.");
+                ModelState.AddModelError("Form.Time", $"В этот день мойка не принимает запись: {reason}. Выберите другой день.");
             }
         }
         if (!ModelState.IsValid)
@@ -99,10 +99,38 @@ public class WashController(ShopDbContext db, WashSlots slots, OrderAlerts alert
             return View("Index", await Page(form, now));
         }
 
+        // Проверка «время свободно» и сохранение идут под одним замком (issue #5): иначе два человека,
+        // нажавшие «Записаться» в одну секунду, оба увидят свободное время и займут одно место.
+        // Сайт работает одним процессом, поэтому замка в памяти достаточно.
+        await BookingLock.WaitAsync();
+        WashBooking booking;
+        try
+        {
+            if (!await slots.IsFreeAsync(wash!, service!, startsAt, now))
+            {
+                ModelState.AddModelError("Form.Time", "Это время уже занято. Выберите другое.");
+                return View("Index", await Page(form, now));
+            }
+            booking = await SaveBookingAsync(form, wash!, service!, startsAt, phone);
+        }
+        finally
+        {
+            BookingLock.Release();
+        }
+        alerts.EnqueueBooking(booking.Id, $"{Request.Scheme}://{Request.Host}");
+        TempData["WashBooked"] = true;
+        return Redirect(LinkPath(booking));
+    }
+
+    /// <summary>Один замок на все записи с сайта: проверка свободного времени и сохранение по очереди.</summary>
+    private static readonly SemaphoreSlim BookingLock = new(1, 1);
+
+    private async Task<WashBooking> SaveBookingAsync(WashForm form, CarWash wash, WashService service, DateTime startsAt, string phone)
+    {
         var booking = new WashBooking
         {
-            WashKey = wash!.Key, WashName = wash.Name,
-            ServiceKey = service!.Key, ServiceName = service.Name, Minutes = service.Minutes,
+            WashKey = wash.Key, WashName = wash.Name,
+            ServiceKey = service.Key, ServiceName = service.Name, Minutes = service.Minutes,
             StartsAt = startsAt,
             Name = (form.Name ?? "").Trim(), Phone = phone,
             Car = form.Car?.Trim() ?? "", Comment = form.Comment?.Trim() ?? "",
@@ -115,9 +143,7 @@ public class WashController(ShopDbContext db, WashSlots slots, OrderAlerts alert
         };
         db.WashBookings.Add(booking);
         await db.SaveChangesAsync();
-        alerts.EnqueueBooking(booking.Id, $"{Request.Scheme}://{Request.Host}");
-        TempData["WashBooked"] = true;
-        return Redirect(LinkPath(booking));
+        return booking;
     }
 
     public const string MyUrl = "/accounts/wash";
@@ -196,6 +222,7 @@ public class WashController(ShopDbContext db, WashSlots slots, OrderAlerts alert
             Form = form,
             Days = days,
             Slots = await slots.ForDayAsync(wash, service, day, now),
+            Closed = await slots.ClosedAsync(wash.Key, days),
         };
     }
 

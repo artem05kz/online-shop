@@ -23,7 +23,7 @@
         @if (!choosePlace)
         {
             <li>
-                @Icons.Get("pin", 18) @place.Address, @place.Opens.ToString("H:mm")–@place.Closes.ToString("H:mm") без выходных
+                @Icons.Get("pin", 18) @place.Address, @place.Opens.ToString("H:mm")-@place.Closes.ToString("H:mm") без выходных
                 @if (place.MapUrl.Length > 0)
                 {
                     <a href="@place.MapUrl" target="_blank" rel="noopener">в 2ГИС</a>
@@ -57,7 +57,7 @@
                             <span>
                                 <b>@wash.Name</b>
                                 <span class="muted">@wash.Address</span>
-                                <span class="wash-hours">@Icons.Get("clock", 14) @wash.Opens.ToString("H:mm") – @wash.Closes.ToString("H:mm"), без выходных</span>
+                                <span class="wash-hours">@Icons.Get("clock", 14) @wash.Opens.ToString("H:mm")-@wash.Closes.ToString("H:mm"), без выходных</span>
                             </span>
                         </label>
                     }
@@ -102,10 +102,11 @@
                     {
                         var value = day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
                         var top = day == today ? "Сегодня" : day == today.AddDays(1) ? "Завтра" : day.ToString("ddd", ru);
-                        <label class="wash-day">
+                        var closedReason = Model.Closed.GetValueOrDefault(day);
+                        <label class="wash-day@(closedReason is null ? "" : " is-closed")">
                             <input type="radio" name="Form.Date" value="@value" checked="@(form.Date == value)"
-                                   data-label="@day.ToString("dddd, d MMMM", ru)">
-                            <span class="wash-day-top">@top</span>
+                                   data-label="@day.ToString("dddd, d MMMM", ru)" data-closed="@closedReason">
+                            <span class="wash-day-top">@(closedReason is null ? top : "закрыто")</span>
                             <span class="wash-day-num">@day.Day</span>
                             <span class="wash-day-month">@day.ToString("MMM", ru).TrimEnd('.')</span>
                         </label>
@@ -121,8 +122,13 @@
                         </label>
                     }
                 </div>
-                <p class="wash-slots-empty" id="wash-slots-empty" hidden="@(Model.Slots.Any(s => s.Free) ? "hidden" : null)">
-                    На этот день свободного времени нет. Выберите другой день.
+                @{
+                    var chosenClosed = DateOnly.TryParseExact(form.Date ?? "", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var chosenDay)
+                        ? Model.Closed.GetValueOrDefault(chosenDay) : null;
+                }
+                <p class="wash-slots-empty" id="wash-slots-empty" hidden="@(Model.Slots.Any(s => s.Free) ? "hidden" : null)"
+                   data-default="На этот день свободного времени нет. Выберите другой день.">
+                    @(chosenClosed is null ? "На этот день свободного времени нет. Выберите другой день." : $"В этот день мойка не работает: {chosenClosed}. Выберите другой день.")
                 </p>
                 <p class="wash-legend"><span class="wash-legend-busy"></span> занято · записаться можно на @CarWashes.DaysAhead дней вперёд, не позже чем за @(CarWashes.MinLeadMinutes / 60) часа</p>
                 <span class="errorlist" asp-validation-for="Form.Time"></span>
@@ -167,9 +173,9 @@
                 <span class="errorlist" asp-validation-for="Form.AcceptPrivacy"></span>
                 <button class="btn co-cta" type="submit">Записаться</button>
                 <ul class="co-notes">
-                    <li>@Icons.Get("phone", 16) Администратор позвонит и подтвердит</li>
+                    <li>@Icons.Get("phone", 16) Администратор позвонит, только если нужно что-то уточнить</li>
                     <li>@Icons.Get("check", 16) Отменить можно по ссылке после записи</li>
-                    <li>@Icons.Get("clock", 16) Опоздание больше @CarWashes.LateMinutes минут — место может занять другой клиент</li>
+                    <li>@Icons.Get("clock", 16) При опоздании больше @CarWashes.LateMinutes минут место может занять другой клиент</li>
                 </ul>
                 @if (place.Phone.Length > 0)
                 {

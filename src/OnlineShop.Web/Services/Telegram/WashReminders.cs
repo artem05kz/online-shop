@@ -69,7 +69,7 @@ public class WashReminders(ShopDbContext db, TelegramNotifier notifier)
         var text = new StringBuilder();
         text.Append("📅 <b>Завтра на мойке: ").Append(list.Count).Append(' ')
             .Append(Plural.Choose(list.Count, "запись", "записи", "записей")).Append("</b>\n");
-        text.Append("Напомните клиентам: нажмите «WhatsApp» — текст напоминания уже готов.\n");
+        text.Append("Напомните клиентам: нажмите «WhatsApp», текст напоминания уже готов.\n");
         foreach (var b in list)
         {
             text.Append('\n').Append("<b>").Append(b.StartsAt.ToString("HH:mm")).Append("</b> ")

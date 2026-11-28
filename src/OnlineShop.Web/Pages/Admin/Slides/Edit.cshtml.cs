@@ -176,7 +176,7 @@ public class EditModel(ShopDbContext db, MediaStorage media) : PageModel
         {
             media.Delete(oldImage);
         }
-        TempData.Flash(product.IsActive ? "Слайд сохранён." : "Слайд сохранён, но товар скрыт в каталоге — на сайте слайда не будет, пока товар не покажут.",
+        TempData.Flash(product.IsActive ? "Слайд сохранён." : "Слайд сохранён, но товар скрыт в каталоге, поэтому на сайте слайда не будет, пока товар не покажут.",
             product.IsActive ? FlashLevel.Success : FlashLevel.Info);
         foreach (var warning in warnings)
         {

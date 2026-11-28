@@ -52,6 +52,15 @@ public class IndexModel(ShopDbContext db) : PageModel
     public static int? Change(decimal now, decimal before) =>
         before == 0 ? null : (int)Math.Round((now - before) / before * 100m);
 
+    /// <summary>Администратор мойки сразу попадает в «Записи на мойку»: сводка магазина ему не нужна.</summary>
+    public override void OnPageHandlerExecuting(Microsoft.AspNetCore.Mvc.Filters.PageHandlerExecutingContext context)
+    {
+        if (!AdminAccess.IsManager(User))
+        {
+            context.Result = Redirect("/admin/wash");
+        }
+    }
+
     public async Task OnGetAsync()
     {
         Now = WashSlots.Now();
@@ -79,7 +88,7 @@ public class IndexModel(ShopDbContext db) : PageModel
         InWork = await db.Orders.CountAsync(o => o.Status == OrderStatus.Confirmed || o.Status == OrderStatus.Delivering);
         NewOrderList = (await db.Orders.Where(o => o.Status == OrderStatus.New)
                 .OrderBy(o => o.CreatedAt).Take(6).Include(o => o.Items).AsNoTracking().ToListAsync())
-            .Select(o => new NewOrder(o.Id, o.ContactName, o.ContactPhone, o.Total, o.TotalQuantity, o.IsPickup, o.CreatedAt))
+            .Select(o => new NewOrder(o.Id, o.ContactName, o.ContactPhone, o.ToPay, o.TotalQuantity, o.IsPickup, o.CreatedAt))
             .ToList();
 
         var dayStart = today.ToDateTime(TimeOnly.MinValue);

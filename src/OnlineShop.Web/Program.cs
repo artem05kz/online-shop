@@ -118,7 +118,10 @@ builder.Services.Configure<PasswordHasherOptions>(options =>
     options.IterationCount = builder.Configuration.GetValue("Security:PasswordHashIterations", 210_000));
 
 builder.Services.AddAuthorization(options =>
-    options.AddPolicy(RoleNames.Manager, policy => policy.RequireRole(RoleNames.Manager)));
+{
+    options.AddPolicy(RoleNames.Manager, policy => policy.RequireRole(RoleNames.Manager));
+    options.AddAdminPolicy();
+});
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton(new MediaStorage(mediaRoot));
@@ -176,8 +179,8 @@ builder.Services.Configure<MvcViewOptions>(options =>
     options.HtmlHelperOptions.CheckBoxHiddenInputRenderMode = CheckBoxHiddenInputRenderMode.Inline);
 builder.Services.AddRazorPages(options =>
 {
-    // Вся панель управления только для менеджеров.
-    options.Conventions.AuthorizeFolder("/Admin", RoleNames.Manager);
+    // Панель: менеджеру всё, администратору мойки только мойка (Infrastructure/AdminAccess.cs).
+    options.Conventions.AuthorizeFolder("/Admin", RoleNames.AdminPolicy);
 
     // У форм два адреса: новая запись (/add) и правка существующей по номеру. Адрес /add не участвует
     // в построении ссылок, иначе ссылка «Изменить» превращалась бы в /add?id=5.

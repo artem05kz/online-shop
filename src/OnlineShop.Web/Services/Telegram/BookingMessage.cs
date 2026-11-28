@@ -30,7 +30,7 @@ public static class BookingMessage
         }
         if (!cancelled)
         {
-            text.Append("\nПозвоните клиенту и нажмите «Подтвердить» ниже — запись подтвердится и в панели.");
+            text.Append("\nПроверьте запись и нажмите «Подтвердить» ниже. Позвоните клиенту, если нужно что-то уточнить.");
         }
         text.Append("\nОткрыть запись: ").Append(h(adminUrl));
         return text.ToString();
@@ -63,5 +63,5 @@ public static class BookingMessage
 
     /// <summary>«чт, 26 ноября, 14:30–15:30».</summary>
     public static string When(WashBooking booking) =>
-        booking.StartsAt.ToString("ddd, d MMMM, HH:mm", Russian) + "–" + booking.EndsAt.ToString("HH:mm", Russian);
+        booking.StartsAt.ToString("ddd, d MMMM, HH:mm", Russian) + "-" + booking.EndsAt.ToString("HH:mm", Russian);
 }

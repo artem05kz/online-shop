@@ -20,16 +20,16 @@
         <span class="placed-ico">@Icons.Get("check", 30)</span>
         <div class="placed-text">
             <h1>Заказ №@Model.Id принят</h1>
-            <p>Спасибо! Менеджер перезвонит вам на номер <b>@Model.ContactPhone</b>, чтобы подтвердить заказ. Оплата при получении.</p>
+            <p>Спасибо! Заказ передан менеджеру. Если понадобится что-то уточнить, менеджер свяжется с вами.</p>
             @if (shop is { Phone.Length: > 0 })
             {
                 <p class="placed-call">Есть вопрос по заказу? Звоните сами: <a href="tel:@shop.PhoneLink">@shop.Phone</a>@(string.IsNullOrEmpty(shop.Whatsapp) ? "" : " (звонок и WhatsApp)")</p>
             }
         </div>
         <ol class="placed-steps">
-            <li><span>1</span>Менеджер звонит и подтверждает заказ</li>
+            <li><span>1</span>Менеджер проверяет заказ и при необходимости связывается с вами</li>
             <li><span>2</span>@(Model.IsPickup ? "Собираем заказ и сообщаем, когда можно забирать" : "Собираем заказ и привозим по адресу")</li>
-            <li><span>3</span>Вы платите наличными или картой при получении</li>
+            <li><span>3</span>@(Model.PaymentMethod == PaymentMethod.KaspiInvoice ? "Менеджер выставит счёт в Kaspi, вы оплачиваете переводом" : $"Вы платите {(Model.PaymentMethod == PaymentMethod.Card ? "картой" : "наличными")} при получении")</li>
         </ol>
         @if (byLink)
         {
@@ -57,6 +57,13 @@
                 <a class="placed-account-login" href="@ShopUrls.Login?returnUrl=@Uri.EscapeDataString(ShopUrls.OrderHistory)">Уже есть аккаунт</a>
             </div>
         }
+        @* 28.11.2026: пока покупатель ждёт заказ, предлагаем записаться на мойку (идея «Г», утвердил дизайнер). *@
+        <div class="placed-account placed-wash">
+            <span class="placed-account-ico">@Icons.Get("car", 20)</span>
+            <p><b>Пока ждёте заказ, запишитесь на мойку</b>
+                Автомойка Grass: выберите свободное время онлайн, без звонков.</p>
+            <a class="placed-account-btn" href="@OnlineShop.Web.Controllers.WashController.PageUrl">Выбрать время</a>
+        </div>
     </section>
 }
 else if (!byLink)
@@ -106,7 +113,7 @@ else if (!byLink)
                     var product = item.Variant.Product;
                     <li class="cart-line">
                         <a class="cart-thumb" href="@Url.Product(product)">
-                            <img src="@Media.PhotoUrl(product, Media.Small)" alt="">
+                            <img src="@Media.PhotoUrl(product, item.Variant, Media.Small)" alt="">
                         </a>
                         <div class="cart-info">
                             <a class="cart-name" href="@Url.Product(product)">@item.ProductName</a>
@@ -118,9 +125,9 @@ else if (!byLink)
                 }
             </ul>
             @{
-                // Доставка по Актау — доплата до 7 000 ₸, как в корзине. По области цену называет менеджер. В базе заказа доставки нет.
-                var cityDelivery = !Model.IsPickup && DeliveryPrices.IsCity(Model.City);
-                var cityFee = cityDelivery ? DeliveryPrices.CityFee(Model.Total) : 0m;
+                // Доставка записана в заказе при оформлении (Order.DeliveryFee). По области цену называет менеджер.
+                var cityDelivery = !Model.IsPickup && Model.DeliveryCost is not null;
+                var cityFee = Model.DeliveryCost ?? 0m;
             }
             @if (!Model.IsPickup)
             {
@@ -129,7 +136,7 @@ else if (!byLink)
             }
             <div class="summary-row total">
                 <span>@(Model.IsPickup ? $"Итого, {Model.TotalQuantity} шт." : "К оплате")</span>
-                <span>@Format.Money(Model.Total + cityFee)</span>
+                <span>@Format.Money(Model.ToPay)</span>
             </div>
         </div>
     </div>
@@ -156,7 +163,7 @@ else if (!byLink)
         </div>
         <div class="co-card">
             <h2>Оплата</h2>
-            <p class="muted od-pay">Наличными или картой при получении. Заказ подтверждает менеджер по телефону.</p>
+            <p class="muted od-pay">@Model.PaymentMethod.LabelOrUnknown()@(Model.PaymentMethod == PaymentMethod.KaspiInvoice ? ". Менеджер выставит счёт в Kaspi." : ".")</p>
             @if (!justPlaced && !byLink)
             {
                 <form asp-action="Repeat" asp-route-id="@Model.Id" method="post">

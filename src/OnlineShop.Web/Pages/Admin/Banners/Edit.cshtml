@@ -18,7 +18,7 @@
     <section class="admin-box">
         <h3>Картинка</h3>
         <p class="hint">
-            Размер <b>@BannerShape.RecommendedWidth × @BannerShape.RecommendedHeight</b> — это первый экран главной (1200 × 440) в два раза крупнее, чтобы было чётко.
+            Размер <b>@BannerShape.RecommendedWidth × @BannerShape.RecommendedHeight</b>: это первый экран главной (1200 × 440), увеличенный вдвое для чёткости.
             Все надписи и кнопки рисуйте прямо на картинке. JPG, PNG или WEBP.
         </p>
         <label class="fx-drop bn-drop@(Model.CurrentImage is not null ? " has-file" : "")" data-banner-drop
@@ -50,7 +50,7 @@
             <div class="form-row">
                 <label asp-for="Input.LinkUrl"></label>
                 <input class="field" asp-for="Input.LinkUrl" placeholder="/catalog/ifoam/воски">
-                <span class="help">Куда попадёт покупатель, если нажмёт на баннер. Пусто — баннер просто картинка.</span>
+                <span class="help">Куда попадёт покупатель, если нажмёт на баннер. Если оставить пустым, баннер будет просто картинкой.</span>
                 <span class="errorlist" asp-validation-for="Input.LinkUrl"></span>
             </div>
         </section>
@@ -61,12 +61,12 @@
                 <div class="form-row">
                     <label asp-for="Input.StartsAt"></label>
                     <input class="field" asp-for="Input.StartsAt" type="datetime-local">
-                    <span class="help">Пусто — сразу.</span>
+                    <span class="help">Если пусто, показ начнётся сразу.</span>
                 </div>
                 <div class="form-row">
                     <label asp-for="Input.EndsAt"></label>
                     <input class="field" asp-for="Input.EndsAt" type="datetime-local">
-                    <span class="help">Пусто — без срока.</span>
+                    <span class="help">Если пусто, срока нет.</span>
                     <span class="errorlist" asp-validation-for="Input.EndsAt"></span>
                 </div>
             </div>
@@ -74,7 +74,7 @@
                 <span class="vl-switch"><input asp-for="Input.IsActive"><span aria-hidden="true"></span></span>
                 <span>Показывать на сайте</span>
             </label>
-            <p class="help">Время — по Актау. Когда срок закончится, баннер сам пропадёт с сайта, а в списке будет во вкладке «Закончились».</p>
+            <p class="help">Время указано по Актау. Когда срок закончится, баннер сам пропадёт с сайта, а в списке будет во вкладке «Закончились».</p>
         </section>
     </div>
 

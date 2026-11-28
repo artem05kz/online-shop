@@ -83,7 +83,8 @@ body.admin .badge { position: static; text-transform: none; letter-spacing: norm
 .admin-site { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--a-line); background: var(--a-surface); font-size: .95rem; font-weight: 600; text-decoration: none; }
 .admin-site:hover { border-color: var(--a-ink); }
 
-.admin-main { min-width: 0; padding: 8px 36px 120px; max-width: 1360px; width: 100%; box-sizing: border-box; }
+/* Панель на всю ширину экрана (26.11): раньше была не шире 1360 px, и на больших мониторах справа оставалась пустая полоса. */
+.admin-main { min-width: 0; padding: 8px 36px 120px; width: 100%; box-sizing: border-box; }
 .admin-messages { margin-top: 0; }
 .admin-messages .message { font-size: 1.02rem; }
 .admin-menu-btn { display: none; }
@@ -1662,3 +1663,49 @@ body.admin .ps-card .bn-actions > .btn, body.admin .ps-card .bn-actions form > .
 /* Карточки слайдов в списке теперь с цветом из базы */
 .ps-mock { background: var(--ps-bg); color: var(--ps-ink); }
 .ps-mock .ps-script { color: var(--ps-script); }
+
+/* Мойка, «не приехал» (26.11): время свободно, поэтому вместо карточки на всё время узкая полоска на половину колонки.
+   Остальное время колонки можно нажать и записать нового клиента; новая запись ложится поверх полоски. */
+.wash-cblock.is-gone { right: 50%; z-index: 0; }
+.wash-cblock.is-gone:hover { z-index: 3; }
+
+/* Хит продаж (26.11): переключатель в карточке товара под «Показывать на сайте», значок в списке товаров. */
+.pe-switch-row { display: flex; width: fit-content; }
+.pe-switch-row + .pe-switch-row { margin-top: 14px; }
+.pe-switch-help { display: block; font-weight: 400; font-size: .85rem; color: var(--a-muted); }
+.pl-hit { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: var(--a-accent); color: #fff; font-size: .74rem; font-weight: 700; vertical-align: 2px; }
+
+/* Роль в «Покупатели и доступ» (26.11): выбор из трёх вместо кнопки «Сделать менеджером». */
+.ad-user { grid-template-columns: 44px minmax(0, 1fr) 150px 240px; }
+.ad-role-form select { width: 100%; min-height: 42px; font-weight: 600; }
+.ad-user.is-manager .ad-role-form select { background-color: #fff6c2; }
+.admin-me-role { display: block; font-size: .78rem; color: #b9b9b0; }
+
+/* Закрыть запись на день (26.11): кнопка под заголовком дня, жёлтая плашка, когда день закрыт. */
+.wash-close { margin: 0 0 14px; }
+.wash-close > summary { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--a-line); background: var(--a-surface); font-weight: 600; cursor: pointer; list-style: none; }
+.wash-close > summary::-webkit-details-marker { display: none; }
+.wash-close > summary:hover { border-color: var(--a-ink); }
+.wash-close[open] > summary { background: var(--a-ink); color: #fff; border-color: var(--a-ink); }
+.wash-close form { margin-top: 12px; padding: 18px 20px; border-radius: 18px; background: var(--a-surface); border: 1px solid var(--a-line); display: grid; gap: 14px; }
+.wash-close form p { margin: 0; color: var(--a-ink-soft); }
+.wash-close form .btn { justify-self: start; }
+.wash-close-reasons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.wash-close-reason { position: relative; }
+.wash-close-reason input { position: absolute; opacity: 0; }
+.wash-close-reason span { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--a-line); background: var(--a-bg); font-weight: 600; cursor: pointer; }
+.wash-close-reason input:checked + span { background: var(--a-ink); color: #fff; border-color: var(--a-ink); }
+.wash-close-reason input:focus-visible + span { outline: 2px solid var(--a-ink); outline-offset: 2px; }
+.wash-close-reasons .field { flex: 1 1 260px; min-height: 40px; }
+.wash-closed { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; padding: 14px 18px; border-radius: 18px; background: #fff6c2; border: 1px solid #f0d64a; }
+.wash-closed > svg { flex: none; }
+.wash-closed > div { flex: 1; display: grid; gap: 2px; }
+.wash-closed span { color: var(--a-ink-soft); font-size: .92rem; }
+.wash-day-closed { margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: var(--a-ink); color: #fff; font-family: var(--a-font); font-size: .72rem; font-weight: 700; vertical-align: 2px; }
+.wash-day.is-closed .wash-load { opacity: .3; }
+
+/* 28.11.2026: несколько прайсов с длинными именами раздували плитку и выталкивали «Остатки» за край.
+   Колонки теперь строго пополам, имена файлов каждое с новой строки и переносятся. */
+.im-drops { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.fx-drop { min-width: 0; }
+.fx-drop.has-file .fx-drop-file { white-space: pre-line; overflow-wrap: anywhere; border-radius: 16px; line-height: 1.5; }

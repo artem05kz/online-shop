@@ -9,9 +9,9 @@
     var today = DateOnly.FromDateTime(Format.ToLocal(DateTime.UtcNow));
     string Range(DateOnly a, DateOnly b) =>
         a == b ? a.ToString("d MMMM yyyy", ru)
-        : a.Year == b.Year && a.Month == b.Month ? $"{a.Day}–{b.ToString("d MMMM yyyy", ru)}"
-        : a.Year == b.Year ? $"{a.ToString("d MMMM", ru)} – {b.ToString("d MMMM yyyy", ru)}"
-        : $"{a.ToString("d MMMM yyyy", ru)} – {b.ToString("d MMMM yyyy", ru)}";
+        : a.Year == b.Year && a.Month == b.Month ? $"{a.Day}-{b.ToString("d MMMM yyyy", ru)}"
+        : a.Year == b.Year ? $"{a.ToString("d MMMM", ru)} - {b.ToString("d MMMM yyyy", ru)}"
+        : $"{a.ToString("d MMMM yyyy", ru)} - {b.ToString("d MMMM yyyy", ru)}";
     string Pct(decimal part, decimal whole) => whole == 0 ? "0" : Math.Round(part / whole * 100m).ToString("0");
     var receiveTotal = Model.Receive.Sum(r => r.Revenue);
     var catMax = Model.Categories.Count == 0 ? 0 : Model.Categories.Max(c => c.Revenue);
@@ -199,7 +199,7 @@
     {
         <div class="rp-wash-nums rp-wash-top">
             <div><b>@Format.Money(Model.WashRevenue)</b><span>оплачено за мойку</span></div>
-            <div><b>@(Model.WashAverage > 0 ? Format.Money(Math.Round(Model.WashAverage)) : "—")</b><span>средний чек</span></div>
+            <div><b>@(Model.WashAverage > 0 ? Format.Money(Math.Round(Model.WashAverage)) : "нет")</b><span>средний чек</span></div>
             <div><b>@Model.WashDone</b><span>помыли машин</span></div>
             <div class="@(Model.WashNoShowPercent >= 15 ? "is-bad" : "")"><b>@Model.WashNoShow <small>@Model.WashNoShowPercent %</small></b><span>не приехали</span></div>
             <div><b>@Model.WashNewClients</b><span>новых клиентов</span></div>

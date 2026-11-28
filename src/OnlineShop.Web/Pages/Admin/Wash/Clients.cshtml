@@ -69,7 +69,7 @@ else
                 <a class="o-phone" href="tel:+@c.Phone">@Icons.Get("phone", 16) @PhoneNumbers.Display(c.Phone)</a>
                 <div class="wc-num"><b>@c.Visits</b><small>@Plural.Choose(c.Visits, "раз помыли", "раза помыли", "раз помыли")</small></div>
                 <div class="wc-num@(c.NoShows > 0 ? " is-bad" : "")"><b>@c.NoShows</b><small>не приехал</small></div>
-                <div class="wc-num"><b>@(c.Paid > 0 ? Format.Money(c.Paid) : "—")</b><small>оплатил всего</small></div>
+                <div class="wc-num"><b>@(c.Paid > 0 ? Format.Money(c.Paid) : "нет")</b><small>оплатил всего</small></div>
                 <div class="wc-when">
                     @if (next is not null)
                     {
@@ -78,7 +78,7 @@ else
                     }
                     else
                     {
-                        <b>@(c.LastVisit is { } lv ? lv.ToString("d MMM yyyy", ru) : "—")</b>
+                        <b>@(c.LastVisit is { } lv ? lv.ToString("d MMM yyyy", ru) : "не было")</b>
                         <small>@(c.LastVisit is null ? "ещё не мыли" : "последний раз")</small>
                     }
                 </div>

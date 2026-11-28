@@ -22,6 +22,32 @@
     <li><b>@s.Categories</b><span>новых категорий</span></li>
 </ul>
 
+@* 28.11.2026: подсказки после загрузки, что ещё стоит доделать руками. *@
+@if (s.WithoutPhoto.Count > 0 || s.WithoutPrice.Count > 0 || s.Renamed.Count > 0)
+{
+    <ul class="warnings">
+        @if (s.WithoutPhoto.Count > 0)
+        {
+            <li>Без фото: @s.WithoutPhoto.Count @Plural.Products(s.WithoutPhoto.Count). В прайсе у них нет картинки, на сайте вместо фото заглушка.
+                Фото можно добавить в разделе <a href="/admin/products">«Товары»</a>.
+                <details style="margin-top:6px;"><summary>Показать товары</summary>@string.Join(", ", s.WithoutPhoto.Distinct())</details>
+            </li>
+        }
+        @if (s.WithoutPrice.Count > 0)
+        {
+            <li>Без цены: @s.WithoutPrice.Count фасовок. На сайте у них «цена уточняется», купить нельзя. Проставьте цену в прайсе и загрузите его снова.
+                <details style="margin-top:6px;"><summary>Показать фасовки</summary>@string.Join("; ", s.WithoutPrice)</details>
+            </li>
+        }
+        @if (s.Renamed.Count > 0)
+        {
+            <li>Переименовано по прайсу: @s.Renamed.Count @Plural.Products(s.Renamed.Count). Товар узнан по артикулу и остался тем же (фото, отзывы, слайды на месте), название взято из прайса.
+                <details style="margin-top:6px;"><summary>Показать товары</summary>@string.Join("; ", s.Renamed)</details>
+            </li>
+        }
+    </ul>
+}
+
 @if (s.StockUnmatched.Count > 0)
 {
     <ul class="warnings">
@@ -34,8 +60,8 @@
 
 @if (s.VariantsCreated > 0)
 {
-    <p class="vl-hint im-warn">@Icons.Get("alert", 16) <span>Новые артикулы пришли без розничной цены: из 1С приходит только оптовая. Пока цены нет, на сайте
-        у них «цена уточняется» и купить их нельзя. Цены можно проставить в разделе <a href="/admin/variants">«Цены и остатки»</a>.</span></p>
+    <p class="vl-hint im-warn">@Icons.Get("alert", 16) <span>Цена из прайса сразу ставится на сайт. Если у нового артикула в прайсе цены не было, на сайте
+        у него «цена уточняется» и купить его нельзя. Цены можно проставить в разделе <a href="/admin/variants">«Цены и остатки»</a>.</span></p>
 }
 
 <div class="im-foot">

@@ -18,7 +18,7 @@
         @if (Model.JustBooked)
         {
             <h1>Вы записаны на мойку</h1>
-            <p>Администратор позвонит на номер <b>@PhoneNumbers.Display(b.Phone)</b> и подтвердит запись.</p>
+            <p>Запись принята. Если понадобится что-то уточнить, администратор позвонит на номер <b>@PhoneNumbers.Display(b.Phone)</b>.</p>
         }
         else
         {
@@ -40,7 +40,7 @@
         }
     </div>
     <dl class="wash-ticket">
-        <div><dt>Когда</dt><dd>@b.StartsAt.ToString("dddd, d MMMM", ru)<br><b>@b.StartsAt.ToString("HH:mm")</b>–@b.EndsAt.ToString("HH:mm")</dd></div>
+        <div><dt>Когда</dt><dd>@b.StartsAt.ToString("dddd, d MMMM", ru)<br><b>@b.StartsAt.ToString("HH:mm")</b>-@b.EndsAt.ToString("HH:mm")</dd></div>
         <div><dt>Где</dt><dd>@b.WashName<br><span>@(Model.Wash?.Address ?? "")</span></dd></div>
         <div><dt>Услуга</dt><dd>@b.ServiceName<br><span>около @b.Minutes мин</span></dd></div>
     </dl>
@@ -70,7 +70,7 @@
 {
     <section class="section wash-upsell">
         <div class="section-head">
-            <h2>Пока ждёте — для ухода за машиной</h2>
+            <h2>Пока ждёте: средства для ухода за машиной</h2>
             <a class="more" href="@Url.Action("Home", "Catalog")">Весь каталог</a>
         </div>
         <p class="wash-upsell-lead">Те же средства, которыми моют на нашей мойке. Можно забрать в магазине или заказать доставку.</p>

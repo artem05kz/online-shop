@@ -3240,3 +3240,377 @@ a.hero-photo:hover img { transform: scale(1.02); }
 .storefront .hero-slide--product .hero-buy:not(.btn-outline) { background: #0f0f0f; border-color: #0f0f0f; color: #fff; }
 .storefront .hero-slide--product .hero-buy:not(.btn-outline):hover { background: var(--accent-strong); border-color: var(--accent-strong); }
 .storefront .hero-slide--product[data-tone="light"] .hero-buy.btn-outline { border-color: #fff; color: #fff; }
+
+/* Мойка: закрытый день (26.11), запись не принимается, подпись «закрыто» красным. */
+.storefront .wash-day.is-closed { opacity: .6; }
+.storefront .wash-day.is-closed .wash-day-top { color: var(--accent-strong); font-weight: 700; text-transform: none; }
+
+/* ==========================================================================
+   Мобильная версия, этап 1 (26.11.2026): шапка, меню каталога, подвал.
+   Только в @media: компьютерная версия не меняется. Правило пользователя: главные кнопки на телефоне
+   во всю ширину, их удобно нажать любой рукой.
+   ========================================================================== */
+.cm-phone-only { display: none !important; }
+@media (max-width: 760px) {
+    /* --- Шапка: одна строка «меню, логотип, мойка, корзина, профиль», под ней поиск --- */
+    body.storefront { --header-h: 0px; }
+    .storefront .header { position: sticky; top: 0; z-index: 50; }
+    .storefront .header .container { flex-wrap: wrap; gap: 8px 4px; padding-top: 10px; padding-bottom: 10px; }
+    .storefront .catalog-btn { order: 0; width: 42px; height: 42px; padding: 0; justify-content: center; flex: none; }
+    .storefront .catalog-btn .btn-text { display: none; }
+    .storefront .logo { order: 1; gap: 6px; min-width: 0; margin-right: auto; }
+    .storefront .logo .logo-mark { width: 34px; height: 34px; margin: 0; }
+    .storefront .logo-over { display: none; }
+    .storefront .logo-text { --logo-h: 32px; --logo-mid: 16px; }
+    .storefront .logo-name { font-size: .82rem; letter-spacing: 0; gap: 6px; }
+    .storefront .wash-btn { order: 2; width: 42px; height: 42px; padding: 0; justify-content: center; flex: none; }
+    .storefront .wash-btn span { display: none; }
+    .storefront .header-phone { display: none; }
+    .storefront .header-actions { order: 3; margin-left: 0; gap: 0; }
+    .storefront .header-link { padding: 8px 5px; }
+    .storefront .header-link-stores, .storefront .header-link-fav, .storefront .header-link-admin { display: none; }
+    .storefront .search { order: 4; flex: 1 1 100%; min-width: 0; }
+    .storefront .search input { min-height: 44px; font-size: 16px; } /* 16px: iPhone не увеличивает страницу при вводе */
+
+    /* --- Меню каталога: на весь экран, разделы списком друг под другом --- */
+    .storefront .catalog-menu.cm { width: 100vw; max-width: none; }
+    .storefront .cm-head { padding: 14px 16px; }
+    .storefront .cm-head strong { font-size: 1.25rem; }
+    .storefront .cm-body { display: block; overflow-y: auto; }
+    .storefront .cm-sections { display: none; }
+    .storefront .cm-panels { padding: 4px 16px 16px; overflow: visible; }
+    .storefront .cm-panel, .storefront .cm-panel.is-active { display: block; animation: none; margin-top: 18px; }
+    .storefront .cm-panel-head { padding-bottom: 10px; margin-bottom: 4px; }
+    .storefront .cm-panel-head h3 { font-size: 1.1rem; }
+    .storefront .cm-cat { min-height: 48px; }
+    /* Разделы, где пока нет товаров, на телефоне короткой строкой «скоро» в конце списка, без карточки. */
+    .storefront .cm-panels { display: flex; flex-direction: column; }
+    .storefront .cm-panel:has(.cm-soon) { order: 1; margin-top: 10px; }
+    .storefront .cm-panel:has(.cm-soon) .cm-panel-head { border-bottom-width: 0; padding-bottom: 0; margin-bottom: 0; }
+    .storefront .cm-panel:has(.cm-soon) .cm-panel-head h3 { font-size: 1rem; color: var(--ink-soft); }
+    .storefront .cm-panel:has(.cm-soon) .cm-panel-head::after { content: "скоро в каталоге"; margin-left: auto; font-size: .8rem; color: var(--muted); }
+    .storefront .cm-soon { display: none; }
+    .storefront .cm-foot { flex-direction: column; align-items: stretch; gap: 4px; padding: 12px 16px 18px; }
+    .storefront .cm-phone, .storefront .cm-stores { min-height: 44px; }
+    .cm-phone-only { display: inline-flex !important; }
+    .storefront .cm-badge { margin-left: auto; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; display: inline-grid; place-items: center; background: var(--accent-strong); color: #fff; font-size: .76rem; }
+
+    /* --- Подвал: всё в столбик, кнопки во всю ширину --- */
+    .storefront .footer { padding: 32px 0 24px; }
+    .storefront .ft-top { display: grid; grid-template-columns: 1fr; gap: 24px; }
+    .storefront .ft-logo { width: 140px; height: auto; }
+    .storefront .ft-brand, .storefront .ft-contact, .storefront .ft-col, .storefront .ft-col.ft-col-cat, .storefront .ft-col.ft-col-stores { grid-column: auto; }
+    .storefront .ft-top { padding-bottom: 28px; align-items: start; }
+    .storefront .ft-contact { justify-items: stretch; text-align: left; }
+    .storefront .footer a.ft-phone { font-size: 1.6rem; white-space: nowrap; }
+    .storefront .ft-phone-sub { text-align: left; }
+    .storefront .ft-actions { flex-direction: column; align-items: stretch; width: 100%; }
+    .storefront .footer a.ft-btn { justify-content: center; width: 100%; min-height: 50px; box-sizing: border-box; }
+    .storefront .ft-grid { grid-template-columns: 1fr; gap: 26px; padding-top: 28px; }
+    .storefront .ft-col { min-width: 0; }
+    .storefront .ft-cats { columns: 2; column-gap: 16px; }
+    .storefront .ft-cats li { break-inside: avoid; }
+    .storefront .ft-col a { overflow-wrap: normal; word-break: normal; }
+    .storefront .ft-col ul li a { display: inline-block; padding: 4px 0; }
+    .storefront .ft-bottom { flex-direction: column; align-items: flex-start; gap: 8px; text-align: left; }
+    .storefront .ft-bottom a { margin-left: 0; }
+}
+@media (max-width: 374px) {
+    /* Узкие телефоны (360 и меньше): шапка всё равно в одну строку. */
+    .storefront .logo-name { font-size: .74rem; gap: 4px; }
+    .storefront .header-link { padding: 8px 3px; }
+    .storefront .header .container { gap: 8px 2px; }
+}
+
+/* ==========================================================================
+   Мобильная версия (26.11.2026): страница не шире экрана. Иначе при отдалении пальцами справа пустая полоса.
+   Колонки товара и мойки на телефоне идут друг под другом; подробная вёрстка этих страниц на этапах 4 и 6.
+   ========================================================================== */
+@media (max-width: 760px) {
+    .storefront .benefit-title, .storefront .benefit-head .benefit-title { white-space: normal; }
+    .storefront .benefit-head { min-width: 0; }
+    .storefront .quick-bar { flex-direction: column; align-items: stretch; }
+    .storefront .quick-bar > .quick-filters { flex: none; width: auto; max-width: none; }
+    .storefront .pp-gallery, .storefront .pp-info, .storefront .pp-desc, .storefront .pp-specs { grid-column: 1 / -1; }
+    .storefront .pp-meta { flex-wrap: wrap; }
+    .storefront .co-main, .storefront .co-side { grid-column: 1 / -1; position: static; }
+    .storefront .wash-services { grid-template-columns: minmax(0, 1fr); }
+    .storefront .benefit-title { overflow-wrap: anywhere; hyphens: auto; }
+    .storefront .quick-price { flex-wrap: wrap; max-width: 100%; }
+    .storefront .policy { overflow-wrap: anywhere; }
+}
+
+/* ==========================================================================
+   Мобильная версия, этап 2 (26.11.2026): главная.
+   Разделы плитками 2 в ряд; хиты и «Есть в наличии» лентой вбок (видно край следующей карточки), чтобы
+   главная не была бесконечной; мойка и преимущества в столбик; главные кнопки во всю ширину.
+   ========================================================================== */
+@media (max-width: 760px) {
+    /* Первый экран: «Купить» тянется до правого края рядом с ценой. */
+    .storefront .hero-copy { display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; }
+    .storefront .hero-copy .hero-title, .storefront .hero-copy .hero-text { flex: 1 1 100%; }
+    .storefront .hero-copy .hero-price { margin: 0; }
+    .storefront .hero-copy .hero-buy { flex: 1 1 auto; justify-content: center; }
+
+    /* Разделы: 2 в ряд, невысокие, название можно в две строки. */
+    .storefront .hs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .storefront .hs-tile { aspect-ratio: auto; min-height: 104px; padding: 14px 14px 16px; border-radius: 20px; justify-content: space-between; }
+    .storefront .hs-name { white-space: normal; font-size: .98rem; }
+    .storefront .hs-img { height: 60%; width: 60%; left: auto; }
+
+    /* Лента товаров вбок: две карточки и край третьей. Сейчас выключена (26.11: пробуем сетку, как на grass.su);
+       включить: добавить класс is-ribbon лентам в Home.cshtml. */
+    .storefront .product-grid.home-row.is-ribbon {
+        display: grid; grid-auto-flow: column; grid-template-columns: none;
+        grid-auto-columns: calc((100% - 12px) / 2.15); gap: 12px;
+        overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+        margin-inline: -14px; padding: 2px 14px 6px; scroll-padding-inline: 14px;
+    }
+    .storefront .product-grid.home-row.is-ribbon::-webkit-scrollbar { display: none; }
+    .storefront .product-grid.home-row.is-ribbon > * { scroll-snap-align: start; min-width: 0; }
+
+    /* Запись на мойку: текст, потом мойка и кнопка во всю ширину. */
+    .storefront .wash-invite { grid-template-columns: minmax(0, 1fr); gap: 22px; margin-top: 36px; padding: 26px 20px 22px; }
+    .storefront .wash-invite h2 { font-size: 1.5rem; }
+    .storefront .wash-invite-text > p:last-child { font-size: .95rem; }
+    .storefront .wash-invite-places li { align-items: flex-start; flex-wrap: wrap; }
+    .storefront .wash-invite-places li > span:nth-child(2) { min-width: 0; }
+    .storefront .wash-invite-btn { display: flex; justify-content: center; width: 100%; box-sizing: border-box; }
+
+    /* Преимущества: одно под другим, разделены линией. */
+    .storefront .benefits-grid { grid-template-columns: minmax(0, 1fr); padding: 4px 0; }
+    .storefront .benefit { padding: 18px 20px; gap: 8px; }
+    .storefront .benefit + .benefit { border-left: 0; border-top: 1px solid var(--line); }
+    .storefront .benefit-title, .storefront .benefit-head .benefit-title { font-size: .98rem; overflow-wrap: normal; hyphens: manual; }
+
+    /* Адреса: «Как добраться» во всю ширину. */
+    .storefront .visit-route { align-self: stretch; justify-content: center; min-height: 48px; }
+}
+
+/* ==========================================================================
+   Мобильная версия, этап 2б (26.11.2026): первый экран ниже, как на grass.su (короткий баннер).
+   Слайд в одну строку: слева название, цена и «Купить», справа фото. Стрелки и пауза скрыты:
+   на телефоне листают пальцем, внизу точки. Высота около 200 px вместо 380.
+   ========================================================================== */
+@media (max-width: 760px) {
+    .storefront .hero-slide--product { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 8px; align-items: center; padding: 16px 12px 30px 18px; }
+    .storefront .hero-slide--product .hero-copy { grid-column: 1; grid-row: 1; padding: 0; display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+    .storefront .hero-slide--product .hero-visual { grid-column: 2; grid-row: 1; aspect-ratio: 1 / 1; height: auto; margin: 0; }
+    .storefront .hero-slide--product .hero-visual img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: auto; transform: scale(1.25); } /* фото широкое, товар в середине: обрезаем бока, товар крупнее */
+    .storefront .hero-slide--product .hero-script { display: none; }
+    .storefront .hero-slide--product .hero-title { font-size: 1rem; line-height: 1.2; margin: 0; }
+    .storefront .hero-slide--product .hero-price { font-size: 1.05rem; margin: 0; }
+    .storefront .hero-slide--product .hero-buy { flex: none; min-height: 42px; padding: 0 16px; justify-content: center; font-size: .9rem; }
+    .storefront .hero-arrow, .storefront .hero-pause { display: none; }
+    .storefront .hero-controls { bottom: 10px; }
+    .storefront .hero-controls-row { justify-content: center; }
+}
+
+@media (max-width: 760px) {
+    /* Сетка по две: нечётную последнюю карточку прячем, чтобы не оставалось пустого места справа. */
+    .storefront .product-grid.home-row:not(.is-ribbon) > :last-child:nth-child(odd) { display: none; }
+}
+
+/* ==========================================================================
+   Первый экран (26.11.2026): «Купить» и «Подробнее» на одном месте во всех слайдах.
+   Название в одну строку («NANO SOFT») и в две («GLASS GLOSS») сдвигало кнопку при смене слайда.
+   Под название и описание оставлено место на самый длинный вариант, короткое название прижато к низу этого места.
+   ========================================================================== */
+.storefront .hero-slide--product .hero-title { min-height: 2.4em; min-height: 2lh; display: flex; flex-direction: column; justify-content: flex-end; }
+.storefront .hero-slide--product .hero-text { min-height: 3em; min-height: 2lh; }
+@media (max-width: 760px) {
+    .storefront .hero-slide--product .hero-title { min-height: 3.6em; min-height: 3lh; }
+}
+
+@media (max-width: 374px) {
+    .storefront .hero-slide--product .hero-title { font-size: .9rem; }
+}
+
+/* ==========================================================================
+   Главная на телефоне (26.11.2026): в сетке товаров не больше 6 карточек, под ней «Все товары» во всю ширину.
+   «Где нас найти» по центру.
+   ========================================================================== */
+.storefront .home-all { display: none; }
+@media (max-width: 760px) {
+    .storefront .product-grid.home-row:not(.is-ribbon) > :nth-child(n+7) { display: none; }
+    .storefront .home-all { display: flex; justify-content: center; width: 100%; min-height: 50px; margin-top: 14px; box-sizing: border-box; }
+    .storefront .visit-intro { align-items: center; text-align: center; }
+    .storefront .visit-intro p { margin-inline: auto; }
+    .storefront .visit-all { align-self: center; }
+}
+
+/* ==========================================================================
+   Мобильная версия, этап 3 (26.11.2026): раздел каталога и поиск.
+   Фильтры без прокрутки вбок: «Только в наличии» раньше уезжал за край ряда, его не было видно.
+   Подпись над группой, кнопки переносятся; цена: два поля и «Показать» в строку; сортировка во всю ширину.
+   Карточка «ничего не нашлось» и пустая корзина: в столбик, кнопки во всю ширину.
+   ========================================================================== */
+@media (max-width: 760px) {
+    .storefront .quick-bar { gap: 14px; margin-bottom: 18px; }
+    .storefront .quick-bar > .quick-filters, .storefront .quick-filters {
+        flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; gap: 8px;
+    }
+    .storefront .quick-filters .quick-label { flex: 1 1 100%; margin: 0; }
+    .storefront .quick-filters .quick-sep { flex: 1 1 100%; width: auto; height: 1px; margin: 4px 0; background: var(--line); }
+    .storefront .quick-filters .chip { min-height: 40px; }
+
+    .storefront .quick-right { flex: none; flex-direction: column; align-items: stretch; gap: 14px; }
+    .storefront .quick-price { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; width: 100%; }
+    .storefront .quick-price .quick-label { grid-column: 1 / -1; }
+    .storefront .quick-price .quick-field { width: auto; min-width: 0; min-height: 44px; font-size: 16px; }
+    .storefront .quick-price .chip { min-height: 44px; padding: 0 18px; }
+    .storefront .quick-reset { align-self: flex-start; }
+    .storefront .quick-sort { display: grid; gap: 6px; width: 100%; margin: 0; }
+    .storefront .quick-right .quick-sort .select { width: 100%; min-width: 0; min-height: 44px; font-size: 16px; }
+
+    .storefront .search-empty, .storefront .search-empty.cart-empty { flex-direction: column; align-items: stretch; gap: 14px; padding: 24px 20px; margin-inline: 0; text-align: left; }
+    .storefront .search-empty-ico { width: 56px; height: 56px; }
+    .storefront .search-empty h2 { font-size: 1.3rem; margin-top: 0; }
+    .storefront .search-empty-actions { flex-direction: column; }
+    .storefront .search-empty-actions .btn { justify-content: center; width: 100%; min-height: 50px; box-sizing: border-box; }
+    .storefront .search-empty.cart-empty { align-items: center; text-align: center; }
+    .storefront .cart-empty .search-empty-actions { align-self: stretch; }
+}
+
+/* Этап 3: на телефоне фильтры под кнопкой «Фильтры и сортировка» (во всю ширину, с числом включённых). */
+.storefront .quick-toggle { display: none; }
+@media (max-width: 760px) {
+    .storefront .quick-toggle {
+        display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; margin: 0 0 16px;
+        border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink);
+        font: inherit; font-weight: 600; cursor: pointer;
+    }
+    .storefront .quick-toggle[aria-expanded="true"] { border-color: var(--ink); }
+    .storefront .quick-toggle-count { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; display: inline-grid; place-items: center; background: var(--ink); color: #fff; font-size: .78rem; }
+    .storefront .quick-bar:not(.is-open) { display: none; }
+}
+
+/* ==========================================================================
+   Этап 3б (26.11.2026): шапка раздела и поиска на телефоне ниже, как первый экран главной.
+   Кнопки соседних категорий больше не прокручиваются вбок (было непонятно, что ряд листается):
+   все видны сразу и переносятся на новую строку, сами кнопки компактнее.
+   ========================================================================== */
+@media (max-width: 760px) {
+    .storefront .cat-hero { padding: 14px 16px 16px; border-radius: 20px; }
+    .storefront .cat-crumbs { font-size: .78rem; gap: 6px; }
+    .storefront .cat-hero h1 { margin: 6px 0 2px; font-size: 1.2rem; line-height: 1.18; }
+    .storefront .cat-count { font-size: .82rem; }
+    .storefront .cat-tabs { flex-wrap: wrap; overflow: visible; margin: 12px 0 0; padding: 0; gap: 6px; }
+    .storefront .cat-tab { min-height: 36px; padding: 0 12px; font-size: .82rem; white-space: nowrap; }
+    .storefront .cat-tab span { font-size: .74rem; }
+    .storefront .cat-hero::after { width: 240px; right: -70px; bottom: -150px; }
+    .storefront .cat-hero::before { width: 110px; right: 120px; top: -70px; }
+}
+
+/* ==========================================================================
+   Мобильная версия, этап 4 (26.11.2026): карточка товара.
+   Фото ниже, название мельче, блоки с меньшими отступами; отзывы в столбик; похожие товары не больше 4.
+   Панель «В корзину» внизу экрана появляется, когда основная кнопка ушла вверх; на компьютере её нет.
+   ========================================================================== */
+.storefront .pp-sticky { display: none; }
+@media (max-width: 760px) {
+    .storefront .breadcrumbs { font-size: .8rem; margin-bottom: 10px; }
+    .storefront .pp { gap: 16px; }
+    .storefront .pp-photo { padding: 12px; border-radius: 22px; }
+    .storefront .pp-photo img { max-height: 280px; }
+    .storefront .pp-info { gap: 12px; }
+    .storefront .pp-h1 { font-size: 1.4rem; line-height: 1.18; }
+    .storefront .pp-buy { padding: 18px 16px; }
+    .storefront .pp-total { flex-wrap: wrap; gap: 12px; }
+    .storefront .pp-cart { min-height: 54px; }
+    .storefront .pp-perks { padding-inline: 2px; }
+
+    .storefront .pp-details { margin-top: 28px; gap: 16px; }
+    .storefront .pp-desc, .storefront .pp-specs { padding: 22px 20px; border-radius: 22px; }
+
+    .storefront .pr { display: block; margin-top: 32px; }
+    .storefront .pr .section-head { flex-wrap: wrap; gap: 6px 12px; }
+    .storefront .pr .rating-sum { flex-wrap: wrap; white-space: nowrap; }
+    .storefront .pr-side { position: static; margin-top: 18px; }
+    .storefront .pr-form, .storefront .pr-status { padding: 20px 18px; }
+
+    .storefront .pp ~ .section .product-grid > :nth-child(n+5) { display: none; }
+
+    .storefront .pp-sticky:not([hidden]) {
+        display: flex; align-items: center; gap: 12px;
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+        padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+        background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -8px 24px rgba(15, 15, 15, .08);
+        animation: pp-sticky-in .18s ease-out;
+    }
+    .storefront .pp-sticky-price { display: grid; min-width: 0; line-height: 1.2; }
+    .storefront .pp-sticky-price b { font-family: var(--font-display); font-size: 1.15rem; white-space: nowrap; }
+    .storefront .pp-sticky-price span { color: var(--muted); font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .storefront .pp-sticky-btn { flex: 1; justify-content: center; gap: 8px; min-height: 50px; border-radius: 999px; }
+    body.storefront.has-sticky-buy { padding-bottom: 76px; }
+}
+@keyframes pp-sticky-in { from { transform: translateY(100%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .storefront .pp-sticky:not([hidden]) { animation: none; } }
+
+/* Телефон (26.11.2026): блоки, которые на компьютере «прилипают» при прокрутке (фото товара, меню кабинета,
+   карта адреса, оглавление политики), на телефоне стоят на своём месте и уезжают вместе со страницей.
+   Иначе фото товара закрывало описание при листании. */
+@media (max-width: 760px) {
+    .storefront .pp-gallery, .storefront .acc-side, .storefront .ae-map, .storefront .policy-toc { position: static; }
+}
+
+/* Пункт заказчицы 28.11.2026: белая карточка «Здесь пока пусто» (избранное, поиск, адреса, фильтры) во всю ширину,
+   до того же края, что и чёрная шапка над ней. Карточка пустой корзины остаётся узкой по центру. */
+.storefront .search-empty:not(.cart-empty) { max-width: none; }
+
+/* Глазок у поля пароля (28.11.2026): кнопка внутри поля справа, поле с запасом справа под неё. */
+.pw-wrap { position: relative; display: block; }
+.pw-wrap > input { width: 100%; padding-right: 52px; box-sizing: border-box; }
+.pw-toggle {
+    position: absolute; top: 50%; right: 6px; transform: translateY(-50%);
+    width: 40px; height: 40px; display: grid; place-items: center;
+    border: 0; border-radius: 50%; background: transparent; color: var(--muted, #6b6b6b); cursor: pointer;
+}
+.pw-toggle:hover { color: var(--ink, #0f0f0f); background: rgba(15, 15, 15, .06); }
+.pw-toggle:focus-visible { outline: 2px solid var(--ink, #0f0f0f); outline-offset: 1px; }
+
+/* ---------- 28.11.2026: кнопка мойки в шапке заметнее ---------- */
+/* Заказчица хочет, чтобы запись на мойку бросалась в глаза: красная капсула «Записаться на мойку», при наведении чёрная. */
+.storefront .wash-btn { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
+.storefront .wash-btn:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
+/* Предложение мойки на странице «Заказ принят»: как блок «Создайте аккаунт», но значок и кнопка красные. */
+.storefront .placed-wash { grid-template-columns: auto minmax(0, 1fr) auto; }
+.storefront .placed-account + .placed-wash { margin-top: 12px; }
+.storefront .placed-wash .placed-account-ico { background: var(--accent-strong); color: #fff; }
+.storefront .placed-wash .placed-account-btn { background: var(--accent-strong); color: #fff; }
+.storefront .placed-wash .placed-account-btn:hover { background: #fff; color: var(--ink); }
+@media (max-width: 760px) {
+    .storefront .placed-wash { grid-template-columns: auto minmax(0, 1fr); }
+    .storefront .placed-wash .placed-account-btn { grid-column: 1 / -1; justify-content: center; }
+}
+
+/* 28.11.2026: выбор оплаты при оформлении, три плитки в ряд (на телефоне друг под другом). */
+.storefront .pay-choice { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 760px) { .storefront .pay-choice { grid-template-columns: 1fr; } }
+
+/* 28.11.2026: в шагах «Заказ принят» одно слово уходило на вторую строку («забирать»). Строки делаются ровными. */
+.storefront .placed-steps li { text-wrap: balance; }
+
+/* 28.11.2026: «Выбрать время» на главной во всю ширину карточки мойки, ровно под ней. */
+.storefront .wash-invite-btn { display: flex; justify-content: center; width: 100%; box-sizing: border-box; }
+
+/* 28.11.2026: «Подробнее» (товар закончился) на цветном слайде была белой кнопкой с белым текстом. Теперь прозрачная с белой обводкой. */
+.storefront .hero-slide--product[data-tone="light"] .hero-buy.btn-outline { background: transparent; }
+.storefront .hero-slide--product[data-tone="light"] .hero-buy.btn-outline:hover { background: #fff; color: var(--ink); }
+
+/* ---------- 28.11.2026: весь раздел на одной странице категории ---------- */
+/* Под товарами текущей категории идут остальные категории раздела, каждая со своим заголовком.
+   Кнопки в цветной шапке плавно прокручивают к ним; отступ сверху, чтобы заголовок не прятался под шапкой сайта. */
+html:has(body.storefront) { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html:has(body.storefront) { scroll-behavior: auto; } }
+.storefront .cat-anchor, .storefront .cat-group { scroll-margin-top: 100px; }
+.storefront .cat-group { margin-top: 56px; }
+.storefront .cat-group-head { display: flex; align-items: baseline; gap: 14px; margin: 0 0 20px; padding-top: 28px; border-top: 1px solid var(--line); }
+.storefront .cat-group-head h2 { margin: 0; font-family: var(--font-display); font-size: 1.6rem; line-height: 1.15; }
+.storefront .cat-group-count { color: var(--muted); font-size: .95rem; white-space: nowrap; }
+@media (max-width: 760px) {
+    .storefront .cat-anchor, .storefront .cat-group { scroll-margin-top: 130px; }
+    .storefront .cat-group { margin-top: 36px; }
+    .storefront .cat-group-head { padding-top: 20px; margin-bottom: 14px; }
+    .storefront .cat-group-head h2 { font-size: 1.2rem; }
+}

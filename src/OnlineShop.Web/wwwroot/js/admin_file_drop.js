@@ -8,7 +8,7 @@
         var label = drop.querySelector('.fx-drop-file');
         if (!input || !label) return;
         var names = Array.prototype.map.call(input.files || [], function (f) { return f.name; });
-        label.textContent = names.length ? names.join(', ') : label.getAttribute('data-empty');
+        label.textContent = names.length ? names.join('\n') : label.getAttribute('data-empty');
         drop.classList.toggle('has-file', names.length > 0);
     }
 

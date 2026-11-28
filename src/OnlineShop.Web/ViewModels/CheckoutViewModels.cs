@@ -39,6 +39,10 @@ public class CheckoutForm
     [Display(Name = "Магазин")]
     public int? PickupStoreId { get; set; }
 
+    /// <summary>Способ оплаты (28.11.2026): наличными, картой при получении или по счёту Kaspi.</summary>
+    [Display(Name = "Оплата")]
+    public PaymentMethod PaymentMethod { get; set; } = PaymentMethod.Cash;
+
     [Display(Name = "Комментарий к заказу")]
     public string? Comment { get; set; }
 

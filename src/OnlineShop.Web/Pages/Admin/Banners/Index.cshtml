@@ -11,7 +11,7 @@
     string SlideImg(ProductSlide s) => s.IsSiteImage ? Url.Content("~" + s.ImagePath)! : Media.Url(s.ImagePath);
     string Period(Banner b) => b.StartsAt is null && b.EndsAt is null
         ? "без срока"
-        : $"{(b.StartsAt is { } s ? "с " + Format.DateTimeText(s) : "сейчас")} — {(b.EndsAt is { } e ? "до " + Format.DateTimeText(e) : "без конца")}";
+        : $"{(b.StartsAt is { } s ? "с " + Format.DateTimeText(s) : "сейчас")}, {(b.EndsAt is { } e ? "до " + Format.DateTimeText(e) : "без конца")}";
 }
 @*
     Первый экран главной (25.11.2026). Главные — слайды с товарами (3D-рендер и рукописное слово): их собирают здесь же,
@@ -26,7 +26,7 @@
 </div>
 @if (!Config.GetValue("Storefront:ShowBanners", true))
 {
-    <p class="vl-hint">@Icons.Get("alert", 16) <span>Показ баннеров на сайте выключен настройкой у программиста — включённые баннеры сейчас не видны.</span></p>
+    <p class="vl-hint">@Icons.Get("alert", 16) <span>Показ баннеров на сайте выключен настройкой у программиста, поэтому включённые баннеры сейчас не видны.</span></p>
 }
 
 <section class="bn-now" aria-label="Сейчас на главной">
@@ -55,7 +55,7 @@
         <h2 id="ps-title">Слайды с товарами</h2>
         <span class="bn-tag is-main">главные</span>
     </div>
-    <p class="vl-hint">@Icons.Get("info", 16) <span>Выберите товар и загрузите его 3D-рендер — название, текст, цена, рукописное слово и цвет фона с этикетки подставятся сами. Если товар скрыт в каталоге, слайд сам пропадёт с сайта.</span></p>
+    <p class="vl-hint">@Icons.Get("info", 16) <span>Выберите товар и загрузите его 3D-рендер: название, текст, цена, рукописное слово и цвет фона с этикетки подставятся сами. Если товар скрыт в каталоге, слайд сам пропадёт с сайта.</span></p>
     <ul class="ps-grid" data-keep-scroll>
         @foreach (var sc in Model.Slides)
         {
@@ -63,7 +63,7 @@
             var product = sc.Product;
             var index = Model.Slides.IndexOf(sc);
             var (icon, state) = !slide.IsActive ? ("eye-off", "Выключен")
-                : product is null ? ("alert", "Товар скрыт — не показывается")
+                : product is null ? ("alert", "Товар скрыт, слайд не показывается")
                 : ("check", $"На сайте · {sc.Position}-й");
             <li class="ps-card@(sc.Position is null ? " is-off" : "")">
                 <a class="ps-mock" style="@SlideVars(slide)" href="/admin/slides/@slide.Id" aria-label="Изменить слайд «@slide»">

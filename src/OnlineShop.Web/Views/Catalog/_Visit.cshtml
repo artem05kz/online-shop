@@ -5,12 +5,12 @@
 *@
 @functions {
     // «Пн-Сб, 9:00-18:00» -> «Пн–Сб, 9:00–18:00»: в диапазонах ставится короткое тире.
-    static string Dash(string s) => s.Replace("-", "–");
+    static string Dash(string s) => s;
 }
 <section class="section visit" aria-labelledby="visit-title">
     <div class="visit-intro">
         <h2 id="visit-title">Где нас найти</h2>
-        <p>Заберите заказ сами или оформите доставку по&nbsp;Актау&nbsp;— как удобнее.</p>
+        <p>Заберите заказ сами или оформите доставку по&nbsp;Актау, как удобнее.</p>
         <a class="visit-all" asp-controller="Stores" asp-action="Index">Все адреса и карта</a>
     </div>
     <ul class="visit-list">

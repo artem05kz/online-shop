@@ -50,8 +50,8 @@
             <ul class="oh-thumbs">
                 @foreach (var item in items.Take(PreviewItems))
                 {
-                    <li title="@item.ProductName@(string.IsNullOrEmpty(item.PackLabel) ? "" : ", " + item.PackLabel) — @item.Quantity шт.">
-                        <img src="@Media.PhotoUrl(item.Variant.Product, Media.Small)" alt="">
+                    <li title="@item.ProductName@(string.IsNullOrEmpty(item.PackLabel) ? "" : ", " + item.PackLabel), @item.Quantity шт.">
+                        <img src="@Media.PhotoUrl(item.Variant.Product, item.Variant, Media.Small)" alt="">
                         @if (item.Quantity > 1)
                         {
                             <span>×@item.Quantity</span>
@@ -65,7 +65,7 @@
             </ul>
             <div class="oh-total">
                 <span>@order.TotalQuantity шт.</span>
-                <strong>@Format.Money(order.Total)</strong>
+                <strong>@Format.Money(order.ToPay)</strong>
             </div>
         </div>
         <div class="oh-actions">

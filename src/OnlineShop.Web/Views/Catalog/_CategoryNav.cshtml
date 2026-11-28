@@ -18,7 +18,17 @@
         return rest.Count == 0 ? path : path + new Microsoft.AspNetCore.Http.Extensions.QueryBuilder(rest).ToString();
     }
 }
-<div class="quick-bar">
+@{
+    // Сколько фильтров включено: число на кнопке «Фильтры и сортировка» (телефон, 26.11).
+    var activeCount = (filter.Pack.Length > 0 ? 1 : 0) + (filter.InStockOnly ? 1 : 0)
+        + (filter.PriceMin is not null || filter.PriceMax is not null ? 1 : 0) + (filter.Sort != CatalogFilter.DefaultSort ? 1 : 0);
+}
+@* На телефоне фильтры свёрнуты под кнопку, чтобы товары были видны сразу; на компьютере кнопки нет. *@
+<button type="button" class="quick-toggle" aria-expanded="false" aria-controls="quick-bar">
+    @Icons.Get("sliders", 18) Фильтры и сортировка
+    @if (activeCount > 0) { <b class="quick-toggle-count">@activeCount</b> }
+</button>
+<div class="quick-bar" id="quick-bar">
 <div class="quick-filters" role="group" aria-label="Быстрые фильтры">
     @if (Model.PackChips.Count > 0)
     {

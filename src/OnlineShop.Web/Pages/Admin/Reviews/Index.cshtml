@@ -25,7 +25,7 @@
 @if (Model.List.Items.Count == 0)
 {
     <div class="admin-box o-empty">
-        <p>@Icons.Get("check", 20) @(Model.Status == ReviewStatus.Pending.ToCode() ? "Все отзывы проверены — новых нет." : "Здесь пока пусто.")</p>
+        <p>@Icons.Get("check", 20) @(Model.Status == ReviewStatus.Pending.ToCode() ? "Все отзывы проверены, новых нет." : "Здесь пока пусто.")</p>
     </div>
 }
 else
@@ -45,7 +45,7 @@ else
                     {
                         @* Длинный отзыв: сначала начало, весь текст — по нажатию. *@
                         <details class="rv-more">
-                            <summary><p class="rv-text">@review.Text[..340].TrimEnd()…</p><span>Показать весь отзыв</span></summary>
+                            <summary><p class="rv-text">@review.Text[..340].TrimEnd()</p><span>Показать весь отзыв</span></summary>
                             <p class="rv-text">@review.Text</p>
                         </details>
                     }

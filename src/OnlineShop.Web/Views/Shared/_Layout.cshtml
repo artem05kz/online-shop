@@ -26,7 +26,7 @@
    Телефон — в шапке справа, часы работы и WhatsApp — в подвале, «Оплата при получении» — в блоке «Почему удобно». *@
 <header class="header">
     <div class="container">
-        <a class="logo" asp-controller="Catalog" asp-action="Home" aria-label="IFOAM, @city — на главную">
+        <a class="logo" asp-controller="Catalog" asp-action="Home" aria-label="IFOAM, @city, на главную">
             @* Логотип как раньше: значок (жёлтое солнце IFOAM) и название по сетке — «IFOAM | Актау»
                ровно на линии центра солнца, «Бытовая и автохимия» над ним. *@
             <img class="logo-mark" src="~/img/logo-sun.png" width="60" height="60" alt="">
@@ -42,7 +42,7 @@
         </button>
 
         @* Запись на мойку: вторая причина прийти на сайт, поэтому кнопка рядом с «Каталогом», на всех страницах. *@
-        <a class="wash-btn" href="@OnlineShop.Web.Controllers.WashController.PageUrl" title="Запись на мойку">@Icons.Get("car", 18)<span>Мойка</span></a>
+        <a class="wash-btn" href="@OnlineShop.Web.Controllers.WashController.PageUrl" title="Запись на мойку">@Icons.Get("car", 18)<span>Записаться на мойку</span></a>
 
         <form class="search" asp-controller="Catalog" asp-action="Search" method="get" role="search">
             <input type="text" name="q" placeholder="Поиск товаров" value="@Context.Request.Query["q"]" aria-label="Поиск по названию или артикулу"
@@ -51,7 +51,9 @@
             <button type="submit" aria-label="Найти">@Icons.Get("search", 20)</button>
         </form>
 
-        @if (!string.IsNullOrEmpty(contact?.Phone))
+        @* 28.11.2026: у менеджера и администратора мойки вместо телефона кнопка «Админка» (себе они не звонят),
+           иначе с широкой красной кнопкой мойки шапка не помещалась и «Админка» уезжала к краю. *@
+        @if (!string.IsNullOrEmpty(contact?.Phone) && !AdminAccess.HasPanel(User))
         {
             <a class="header-phone" href="tel:@contact.PhoneLink">
                 <span class="header-phone-num">@contact.Phone</span>
@@ -65,7 +67,7 @@
                 <span class="ico">@Icons.Get("pin", 22)</span>
                 <span class="lbl">Адреса</span>
             </a>
-            <a class="header-link" asp-controller="Favorites" asp-action="Index">
+            <a class="header-link header-link-fav" asp-controller="Favorites" asp-action="Index">
                 <span class="ico">@Icons.Get("heart", 22)</span>
                 <span class="lbl">Избранное</span>
                 <span class="cart-count" id="fav-count" hidden="@(nav.FavoritesCount == 0)">@nav.FavoritesCount</span>
@@ -82,9 +84,9 @@
                 <span class="ico">@Icons.Get("user", 22)</span>
                 <span class="lbl">@(signedIn ? "Профиль" : "Войти")</span>
             </a>
-            @if (User.IsInRole(RoleNames.Manager))
+            @if (AdminAccess.HasPanel(User))
             {
-                <a class="header-link" href="@ShopUrls.Admin">
+                <a class="header-link header-link-admin" href="@AdminAccess.Home(User)">
                     <span class="ico">@Icons.Get("dashboard", 22)</span>
                     <span class="lbl">Админка</span>
                 </a>
@@ -182,6 +184,13 @@
             <a class="cm-phone" href="tel:@contact.PhoneLink">@Icons.Get("phone", 18) <span><b>@contact.Phone</b><small>@(string.IsNullOrEmpty(contact.Whatsapp) ? "Позвонить" : "Звонок и WhatsApp")</small></span></a>
         }
         <a class="cm-stores" asp-controller="Stores" asp-action="Index">@Icons.Get("pin", 18) Адреса магазинов</a>
+        @* На телефоне (26.11) в шапке нет места для этих ссылок: они здесь, в меню. *@
+        <a class="cm-stores cm-phone-only" href="@OnlineShop.Web.Controllers.WashController.PageUrl">@Icons.Get("car", 18) Запись на мойку</a>
+        <a class="cm-stores cm-phone-only" asp-controller="Favorites" asp-action="Index">@Icons.Get("heart", 18) <span>Избранное</span>@if (nav.FavoritesCount > 0) {<b class="cm-badge">@nav.FavoritesCount</b>}</a>
+        @if (AdminAccess.HasPanel(User))
+        {
+            <a class="cm-stores cm-phone-only" href="@AdminAccess.Home(User)">@Icons.Get("dashboard", 18) Админка</a>
+        }
     </div>
 </nav>
 
@@ -218,7 +227,7 @@
             <div class="ft-brand">
                 <img class="ft-logo" src="~/img/logo-ifoam-white.png" width="336" height="237" alt="IFOAM">
                 <span class="ft-over">Бытовая и автохимия · @city</span>
-                <p>Официальный дилер продукции IFOAM в @city. Средства для авто, дома и автомоек.</p>
+                <p>Официальный дилер продукции IFOAM в @city и&nbsp;Мангистауской области.<br>Средства для дома, авто и&nbsp;бизнеса.</p>
             </div>
             @if (!string.IsNullOrEmpty(contact?.Phone) || !string.IsNullOrEmpty(contact?.WhatsappLink))
             {
@@ -226,7 +235,7 @@
                     @if (!string.IsNullOrEmpty(contact?.Phone))
                     {
                         <a class="ft-phone" href="tel:@contact.PhoneLink">@contact.Phone</a>
-                        <span class="ft-phone-sub">Звоните или пишите — подскажем, что подойдёт</span>
+                        <span class="ft-phone-sub">Звоните или пишите, подскажем, что подойдёт</span>
                     }
                     <div class="ft-actions">
                         @if (!string.IsNullOrEmpty(contact?.WhatsappLink))
@@ -318,7 +327,7 @@
 
         <div class="footer-bottom ft-bottom">
             <span>© @DateTime.Now.Year IFOAM @city</span>
-            <span>Оплата наличными или картой при получении. Заказ подтверждает менеджер.</span>
+            <span>Оплата наличными или картой при получении, а также удалённо по счёту Kaspi.</span>
             <a href="@OnlineShop.Web.Controllers.InfoController.PrivacyUrl">Политика конфиденциальности</a>
         </div>
     </div>

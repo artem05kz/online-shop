@@ -16,6 +16,12 @@ public class ImportStats
     public int ImagesAdded { get; set; }
     public int StockMatched { get; set; }
     public List<string> StockUnmatched { get; set; } = [];
+    /// <summary>Товары из прайса, у которых после загрузки нет ни одного фото (28.11.2026, подсказка менеджеру).</summary>
+    public List<string> WithoutPhoto { get; } = [];
+    /// <summary>Фасовки из прайса без цены: на сайте «цена уточняется», купить нельзя.</summary>
+    public List<string> WithoutPrice { get; } = [];
+    /// <summary>Товары, найденные по артикулу, у которых название на сайте поменялось на название из прайса.</summary>
+    public List<string> Renamed { get; } = [];
 
     public override string ToString() =>
         $"брендов {Brands}, категорий {Categories}, товаров новых {ProductsCreated} и обновлено {ProductsUpdated}, "
@@ -31,7 +37,7 @@ public class ImportApplier(ShopDbContext db, MediaStorage media)
 {
     /// <summary>
     /// Прайс-лист одной транзакцией: создаёт и обновляет бренды, категории, товары и артикулы.
-    /// Розничная цена не трогается, из 1С приходит только оптовая. Фото добавляется, только если
+    /// Цена из прайса становится ценой на сайте (28.11.2026). Фото добавляется, только если
     /// у товара ещё нет ни одного, чтобы не затирать фото, загруженные менеджером руками.
     /// </summary>
     public async Task ApplyPriceListAsync(PriceListResult result, ImportStats stats)
@@ -62,9 +68,23 @@ public class ImportApplier(ShopDbContext db, MediaStorage media)
                     stats.Categories++;
                 }
 
+                // Товар ищем по категории и названию, как в Django-версии. 28.11.2026: если так не нашёлся, то по артикулу
+                // (он из 1С и не меняется). Раньше товар с другим названием на сайте («стёкол» вместо «стекол») не узнавался:
+                // создавался второй, артикулы уезжали к нему, а старый оставался пустым вместе со слайдом, фото, отзывами
+                // и отметкой «Хит». Теперь это тот же товар, а название и категория приходят из прайса (прайс главнее,
+                // как и с ценами) или из правки на странице проверки.
                 var product = await db.Products
                     .Include(p => p.Images)
                     .FirstOrDefaultAsync(p => p.CategoryId == category.Id && p.Name == parsed.Name);
+                var articles = parsed.Variants.Select(v => v.Article).Where(a => a.Length > 0).ToList();
+                if (product is null && articles.Count > 0)
+                {
+                    product = await db.Products
+                        .Include(p => p.Images)
+                        .Where(p => p.Variants.Any(v => articles.Contains(v.Article)))
+                        .OrderBy(p => p.Id)
+                        .FirstOrDefaultAsync();
+                }
                 if (product is null)
                 {
                     product = new Product
@@ -80,6 +100,12 @@ public class ImportApplier(ShopDbContext db, MediaStorage media)
                 }
                 else
                 {
+                    if (product.Name != parsed.Name)
+                    {
+                        stats.Renamed.Add($"«{product.Name}» теперь «{parsed.Name}»");
+                    }
+                    product.Name = parsed.Name;
+                    product.CategoryId = category.Id;
                     // Пустое описание или pH в файле не стирает то, что уже заполнено на сайте.
                     product.Description = parsed.Description.Length > 0 ? parsed.Description : product.Description;
                     product.Ph = parsed.Ph.Length > 0 ? parsed.Ph : product.Ph;
@@ -96,6 +122,10 @@ public class ImportApplier(ShopDbContext db, MediaStorage media)
                     savedFiles.Add(path);
                     product.Images.Add(new ProductImage { ImagePath = path, IsPrimary = true });
                     stats.ImagesAdded++;
+                }
+                if (product.Images.Count == 0)
+                {
+                    stats.WithoutPhoto.Add(product.Name);
                 }
                 await db.SaveChangesAsync();
 
@@ -119,8 +149,25 @@ public class ImportApplier(ShopDbContext db, MediaStorage media)
                     variant.VolumeUnit = v.VolumeUnit;
                     variant.BoxQty = v.BoxQty;
                     variant.PalletQty = v.PalletQty;
-                    variant.WholesalePrice = v.WholesalePrice;
+                    // 28.11.2026: цена из прайса (розница, HoReCa, любая) сразу цена на сайте. Если в файле цены нет,
+                    // оставляем ту, что на сайте. Оптовую цену импорт больше не трогает.
+                    if (v.Price is { } price)
+                    {
+                        variant.Price = price;
+                    }
                     variant.LastPriceImportAt = now;
+                    // Своё фото фасовки из прайса (28.11.2026). Как и с фото товара: уже загруженное не заменяем.
+                    if (string.IsNullOrEmpty(variant.ImagePath) && parsed.VariantPhotos.TryGetValue(v.Article, out var packPhoto))
+                    {
+                        var packExt = packPhoto.Ext.Length > 0 ? packPhoto.Ext : "jpg";
+                        variant.ImagePath = await media.SaveImageAsync(packPhoto.Bytes, "products", $"{v.Article}.{packExt}", ImageShrinker.ProductMaxSide);
+                        savedFiles.Add(variant.ImagePath);
+                        stats.ImagesAdded++;
+                    }
+                    if (variant.Price is null)
+                    {
+                        stats.WithoutPrice.Add(v.PackLabel.Length > 0 ? $"{product.Name}, {v.PackLabel} (арт. {v.Article})" : $"{product.Name} (арт. {v.Article})");
+                    }
                 }
                 await db.SaveChangesAsync();
             }

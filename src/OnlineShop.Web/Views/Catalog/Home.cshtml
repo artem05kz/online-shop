@@ -42,12 +42,17 @@
 {
     <section class="section">
         <div class="section-head"><h2>Хиты продаж</h2></div>
-        <div class="product-grid">
+        <div class="product-grid home-row">
             @foreach (var product in Model.Hits)
             {
                 <partial name="_ProductCard" model="product" />
             }
         </div>
+        @if (Model.Hits.Count > 6)
+        {
+            @* На телефоне видно только 6 карточек (26.11), остальное в каталоге: кнопка открывает меню каталога. *@
+            <button type="button" class="btn home-all" data-open-catalog>Все товары</button>
+        }
     </section>
 }
 
@@ -55,12 +60,17 @@
 {
     <section class="section">
         <div class="section-head"><h2>Есть в наличии</h2></div>
-        <div class="product-grid">
+        <div class="product-grid home-row">
             @foreach (var product in Model.Featured)
             {
                 <partial name="_ProductCard" model="product" />
             }
         </div>
+        @if (Model.Featured.Count > 6)
+        {
+            @* На телефоне видно только 6 карточек (26.11), остальное в каталоге: кнопка открывает меню каталога. *@
+            <button type="button" class="btn home-all" data-open-catalog>Все товары</button>
+        }
     </section>
 }
 

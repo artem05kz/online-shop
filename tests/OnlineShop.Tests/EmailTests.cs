@@ -108,6 +108,27 @@ public class EmailTests(TempShopFactory factory) : IClassFixture<TempShopFactory
     }
 
     [Fact]
+    public async Task Buyer_chooses_payment_and_order_page_shows_it()
+    {
+        // 28.11.2026: при оформлении выбирают оплату. На «Заказ принят» нет номера покупателя и есть запись на мойку.
+        var variantId = SeedVariant();
+        var client = factory.Browser();
+        var token = await TokenFrom(client, "/");
+        await Post(client, $"/orders/cart/add/{variantId}", token);
+        Assert.Contains("Переводом по счёту Kaspi", await Page(client, "/orders/checkout"));
+        var placed = await Post(client, "/orders/checkout", token, ("Form.ContactName", "Гость"), ("Form.ContactPhone", "+7 702 777"),
+            ("Form.IsPickup", "false"), ("Form.City", "Актау"), ("Form.StreetAndDetails", "5 мкр"), ("Form.AcceptPrivacy", "true"),
+            ("Form.PaymentMethod", "KaspiInvoice"));
+        var link = placed.Headers.Location!.OriginalString;
+        var page = await Page(client, link);
+
+        Assert.Equal(PaymentMethod.KaspiInvoice, Db(db => db.Orders.Single(o => o.AccessToken == link.Split('/').Last()).PaymentMethod));
+        Assert.Contains("Менеджер выставит счёт в Kaspi", page);
+        Assert.Contains("Пока ждёте заказ, запишитесь на мойку", page);
+        Assert.DoesNotContain("702 777", page.Split("placed-steps")[0]);   // в карточке «Заказ принят» номера нет
+    }
+
+    [Fact]
     public async Task Checkout_does_not_ask_for_email()
     {
         // Заказчица: почта для заказа не нужна, менеджер звонит сам. Без подтверждённой почты оформление открывается.
@@ -214,6 +235,10 @@ public class EmailTests(TempShopFactory factory) : IClassFixture<TempShopFactory
         Assert.Equal($"Заказ №{orderId} принят", letter.Subject);
         Assert.Contains("Шампунь письма, 1 л: 2 × 1 200 ₸", letter.Text);
         Assert.Contains($"/orders/my/{orderId}", letter.Text);
+        // Issue #3: доставка по Актау записана в заказ, и сумма к оплате везде та же, что на сайте (2 400 + 500).
+        Assert.Contains("Доставка: 500 ₸", letter.Text);
+        Assert.Contains("К оплате: 2 900 ₸", letter.Text);
+        Assert.Equal(500m, Db(db => db.Orders.Single(o => o.Id == int.Parse(orderId)).DeliveryFee));
 
         // Менеджер меняет статус в списке заказов: покупателю приходит письмо.
         var manager = factory.Browser();
@@ -227,12 +252,15 @@ public class EmailTests(TempShopFactory factory) : IClassFixture<TempShopFactory
         }
         var mt = await TokenFrom(manager, "/accounts/login");
         await Post(manager, "/accounts/login", mt, ("Input.UserName", login), ("Input.Password", Password));
+        Assert.Contains("2 900 ₸", await Page(manager, $"/admin/orders/{orderId}"));
+        Assert.Contains("2 900 ₸", await Page(manager, $"/admin/orders/{orderId}/print"));
         mt = await TokenFrom(manager, "/admin/orders");
         await Post(manager, "/admin/orders?handler=SaveList", mt, ("Rows[0].Id", orderId), ("Rows[0].Status", "Delivering"));
 
         var status = await factory.Email.WaitFor(email, 3);
         Assert.Equal($"Заказ №{orderId}: доставляется", status.Subject);
         Assert.Contains("передан курьеру", status.Text);
+        Assert.Contains("К оплате: 2 900 ₸", status.Text);
         Assert.Equal(OrderStatus.Delivering, Db(db => db.Orders.Single(o => o.Id == int.Parse(orderId)).Status));
     }
 }

@@ -67,6 +67,7 @@ public static class DatabaseCopier
         await Copy<CartItem>("позиций в корзинах");
         await Copy<Review>("отзывов");
         await Copy<WashBooking>("записей на мойку");
+        await Copy<WashClosedDay>("закрытых дней мойки");
         // Ключи входа: после переноса покупатели и менеджеры остаются в аккаунтах.
         await Copy<DataProtectionKey>("");
 

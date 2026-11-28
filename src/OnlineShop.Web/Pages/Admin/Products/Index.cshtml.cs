@@ -65,6 +65,7 @@ public class IndexModel(ShopDbContext db) : PageModel
             new("nophoto", "Без фото", await NoPhoto(scope).CountAsync()),
             new("noprice", "Без цены", await NoPrice(scope).CountAsync()),
             new("hidden", "Скрытые", await scope.CountAsync(x => !x.IsActive)),
+            new("hits", "Хиты", await scope.CountAsync(x => x.IsHit)),
         ];
 
         var query = Filter switch
@@ -74,6 +75,7 @@ public class IndexModel(ShopDbContext db) : PageModel
             "nostock" => NoStock(scope),
             "low" => Low(scope),
             "hidden" => scope.Where(x => !x.IsActive),
+            "hits" => scope.Where(x => x.IsHit),
             _ => scope,
         };
         query = O switch

@@ -34,7 +34,10 @@ public static partial class PackSize
         var unit = m.Groups[2].Value.ToLowerInvariant();
         // «23» без единицы в 1С — это канистра в килограммах.
         if (unit.Length == 0) unit = "кг";
-        if (unit == "мл") return new Parsed(Spray, number, unit);
+        // Триггер только там, где он так и назван (28.11.2026: гели для стирки «1000 мл» в бутылке попадали в «Триггер 1000 мл»).
+        // Остальные миллилитры считаем литрами: 1000 мл = 1 л.
+        if (unit == "мл" && (label ?? "").Contains("тригг", StringComparison.OrdinalIgnoreCase)) return new Parsed(Spray, number, unit);
+        if (unit == "мл") { number /= 1000; unit = "л"; }
         if (unit == "г") { number /= 1000; unit = "кг"; }
         var group = number < 2 ? Small : number < 10 ? Medium : Large;
         return new Parsed(group, number, unit);
@@ -52,7 +55,8 @@ public static partial class PackSize
         var min = list.Min(p => p.Number);
         var max = list.Max(p => p.Number);
         var units = string.Join("/", list.Select(p => p.Unit).Distinct().OrderBy(u => u == "кг" ? 0 : 1));
-        var range = min == max ? Num(min) : $"{Num(Math.Floor(min))}–{Num(Math.Ceiling(max))}";
+        // Мелкие фасовки точно («0,5-1,5 л»), канистры округлённо («5-6 кг» вместо «5-5,5 кг»).
+        var range = min == max ? Num(min) : min < 2 ? $"{Num(min)}-{Num(max)}" : $"{Num(Math.Floor(min))}-{Num(Math.Ceiling(max))}";
         return $"{range} {units}";
     }
 

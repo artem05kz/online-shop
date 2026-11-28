@@ -56,7 +56,7 @@ else
                 <span class="cn-head-phone"><b>@(c.Phone.Length > 0 ? c.Phone : "телефон не указан")</b><small>Звонок и WhatsApp</small></span>
             </div>
             <div class="cn-foot-mock">
-                <b class="cn-foot-phone">@(c.Phone.Length > 0 ? c.Phone : "—")</b>
+                <b class="cn-foot-phone">@(c.Phone.Length > 0 ? c.Phone : "не указан")</b>
                 <span class="cn-foot-buttons">
                     @if (c.WhatsappLink.Length > 0) { <span class="cn-pill is-white">@Icons.Get("whatsapp", 14) Написать в WhatsApp</span> }
                     @if (c.InstagramLink.Length > 0) { <span class="cn-pill">@Icons.Get("instagram", 14) Instagram</span> }
@@ -104,7 +104,7 @@ else
     </div>
     @if (Model.Others.Count == 0)
     {
-        <p class="vl-hint">@Icons.Get("info", 16) <span>Набор можно подготовить заранее — например, другой номер на праздники — и включить одной кнопкой.</span></p>
+        <p class="vl-hint">@Icons.Get("info", 16) <span>Набор можно подготовить заранее (например, другой номер на праздники) и включить одной кнопкой.</span></p>
     }
     else
     {

@@ -31,7 +31,7 @@
                     <label class="choice-tile">
                         <input type="radio" name="Form.IsPickup" value="false" checked="@(!Model.Form.IsPickup)">
                         <span class="choice-ico">@Icons.Get("truck", 22)</span>
-                        <span><b>Доставка</b><span class="muted">По Актау @DeliveryPrices.City, по области<br>@DeliveryPrices.Region</span></span>
+                        <span><b>Доставка</b><span class="muted">По Актау @DeliveryPrices.CityRule<br>По области @DeliveryPrices.Region</span></span>
                     </label>
                     @if (Model.PickupStores.Count > 0)
                     {
@@ -89,7 +89,7 @@
                                     <b>@store.Address.Replace($"г. {store.City}, ", "")</b>
                                     @if (store.WorkingHours.Length > 0)
                                     {
-                                        <span class="muted">@store.WorkingHours.Replace("-", "–")@(store.LunchHours.Length > 0 ? $", обед {store.LunchHours}" : "")</span>
+                                        <span class="muted">@store.WorkingHours@(store.LunchHours.Length > 0 ? $", обед {store.LunchHours}" : "")</span>
                                     }
                                     @if (everyDay)
                                     {
@@ -100,7 +100,7 @@
                         }
                     </div>
                     <span class="errorlist" asp-validation-for="Form.PickupStoreId"></span>
-                    <p class="co-hint">Позвоним, когда заказ будет собран. Оплата в магазине наличными или картой.</p>
+                    <p class="co-hint">Сообщим, когда заказ будет собран. Оплата в магазине наличными или картой, или по счёту Kaspi.</p>
                 </section>
             }
 
@@ -123,6 +123,21 @@
                     <textarea class="field" asp-for="Form.Comment" rows="3" placeholder="Например: позвонить за час до доставки"></textarea>
                 </div>
             </section>
+
+            @* Способ оплаты (28.11.2026). Сайт деньги не принимает: это пожелание покупателя, менеджер видит его в Telegram. *@
+            <section class="co-card co-section">
+                <h2><span class="co-num">4</span>Оплата</h2>
+                <div class="delivery-choice pay-choice">
+                    @foreach (var (method, icon) in new[] { (PaymentMethod.Cash, "wallet"), (PaymentMethod.Card, "card"), (PaymentMethod.KaspiInvoice, "send") })
+                    {
+                        <label class="choice-tile">
+                            <input type="radio" name="Form.PaymentMethod" value="@method" checked="@(Model.Form.PaymentMethod == method)">
+                            <span class="choice-ico">@Icons.Get(icon, 22)</span>
+                            <span><b>@method.Label()</b><span class="muted">@method.Hint()</span></span>
+                        </label>
+                    }
+                </div>
+            </section>
         </div>
 
         <aside class="co-side">
@@ -133,7 +148,7 @@
                     {
                         var product = line.Variant.Product;
                         <li>
-                            <span class="co-item-thumb"><img src="@Media.PhotoUrl(product, Media.Small)" alt=""></span>
+                            <span class="co-item-thumb"><img src="@Media.PhotoUrl(product, line.Variant, Media.Small)" alt=""></span>
                             <span class="co-item-text">
                                 <span class="co-item-name">@product.Name</span>
                                 <span class="muted">@(string.IsNullOrEmpty(line.Variant.PackLabel) ? "" : $"{line.Variant.PackLabel} · ")@line.Quantity шт.</span>
@@ -143,16 +158,16 @@
                     }
                 </ul>
                 @{
-                    // Сумма с доставкой меняется скриптом ниже: самовывоз — без доставки; Актау — доплата до 7 000 ₸
-                    // (от 7 000 ₸ бесплатно); область — цену назовёт менеджер.
+                    // Сумма с доставкой меняется скриптом ниже: самовывоз без доставки; Актау 500 ₸
+                    // (от 7 000 ₸ бесплатно); область, цену назовёт менеджер.
                     var goods = Model.Cart.Total;
                     var deliveryCity = !Model.Form.IsPickup && DeliveryPrices.IsCity(Model.Form.City);
                     var cityFee = DeliveryPrices.CityFee(goods);
                 }
                 <div class="summary-row"><span>Товары</span><span>@Format.Money(goods)</span></div>
                 <div class="summary-row" id="co-delivery-row"><span>Доставка</span><span id="co-delivery" data-region="@DeliveryPrices.Region">@(Model.Form.IsPickup ? "бесплатно" : deliveryCity ? (cityFee == 0 ? "бесплатно" : Format.Money(cityFee)) : DeliveryPrices.Region)</span></div>
-                <div class="summary-row total"><span>К оплате</span><span id="co-total" data-goods="@goods.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-min="@DeliveryPrices.CityMinimum.ToString(System.Globalization.CultureInfo.InvariantCulture)">@Format.Money(deliveryCity ? goods + cityFee : goods)</span></div>
-                <p class="summary-hint" id="co-city-hint" hidden="@(!deliveryCity || cityFee == 0)">Минимальный заказ с доставкой по Актау — @DeliveryPrices.CityMinimumText: доставка — это доплата до этой суммы.</p>
+                <div class="summary-row total"><span>К оплате</span><span id="co-total" data-goods="@goods.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-min="@DeliveryPrices.CityMinimum.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-fee="@DeliveryPrices.CitySmallOrderFee.ToString(System.Globalization.CultureInfo.InvariantCulture)">@Format.Money(deliveryCity ? goods + cityFee : goods)</span></div>
+                <p class="summary-hint" id="co-city-hint" hidden="@(!deliveryCity || cityFee == 0)">Доставка по Актау @DeliveryPrices.CityRule.</p>
                 <p class="summary-hint" id="co-region-hint" hidden="@(Model.Form.IsPickup || deliveryCity)">Доставка по области @DeliveryPrices.Region, точную сумму назовёт менеджер.</p>
                 @if (Model.NeedsConsent)
                 {
@@ -161,8 +176,8 @@
                 }
                 <button class="btn co-cta" type="submit">Подтвердить заказ</button>
                 <ul class="co-notes">
-                    <li>@Icons.Get("check", 16) Оплата наличными или картой при получении</li>
-                    <li>@Icons.Get("phone", 16) После оформления позвонит менеджер</li>
+                    <li>@Icons.Get("check", 16) Оплата наличными или картой при получении, или по счёту Kaspi</li>
+                    <li>@Icons.Get("phone", 16) Менеджер свяжется, только если нужно что-то уточнить</li>
                 </ul>
                 <a class="co-edit" asp-controller="Cart" asp-action="Index">Изменить корзину</a>
             </div>
@@ -195,9 +210,9 @@
             var isPickup = document.querySelector('input[name="Form.IsPickup"]:checked').value === 'true';
             var c = (city && city.value || '').trim().toLowerCase();
             var inCity = c === '' || c.indexOf('актау') >= 0 || c.indexOf('aktau') >= 0;
-            // Актау: доплата до минимальной суммы заказа (от неё доставка бесплатная).
+            // Актау: 500 ₸, от 7 000 ₸ бесплатно.
             var goods = parseFloat(totalEl.dataset.goods), min = parseFloat(totalEl.dataset.min);
-            var fee = Math.max(0, min - goods);
+            var fee = goods >= min ? 0 : parseFloat(totalEl.dataset.fee);
             var sum = goods + (!isPickup && inCity ? fee : 0);
             deliveryEl.textContent = isPickup || (inCity && fee === 0) ? 'бесплатно' : inCity ? money.format(fee) + ' ₸' : deliveryEl.dataset.region;
             totalEl.textContent = money.format(sum) + ' ₸';

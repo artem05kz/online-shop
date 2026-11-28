@@ -113,6 +113,7 @@ public class CheckoutController(ShopDbContext db, Cart cart, OrderAlerts alerts,
             IsPickup = pickupStore is not null,
             PickupStoreId = pickupStore?.Id,
             Comment = form.Comment?.Trim() ?? "",
+            PaymentMethod = Enum.IsDefined(form.PaymentMethod) ? form.PaymentMethod : PaymentMethod.Cash,
             Items = contents.Lines.Select(line => new OrderItem
             {
                 VariantId = line.Variant.Id,
@@ -123,6 +124,8 @@ public class CheckoutController(ShopDbContext db, Cart cart, OrderAlerts alerts,
                 Quantity = line.Quantity,
             }).ToList(),
         };
+        // Доставка записывается в заказ, чтобы в Telegram, письме и на печати была та же сумма, что на сайте (issue #3).
+        order.DeliveryFee = DeliveryPrices.FeeFor(order.IsPickup, order.City, order.Total);
         db.Orders.Add(order);
         if (form.AcceptPrivacy && userId is { } buyerId && await db.Users.FindAsync(buyerId) is { PersonalDataConsentAt: null } user)
         {

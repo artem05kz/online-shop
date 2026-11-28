@@ -49,6 +49,9 @@
                     slotsBox.appendChild(label);
                     if (slot.free) anyFree = true;
                 });
+                // Закрытый день (26.11): причина из data-closed у кнопки дня.
+                var reason = day.getAttribute('data-closed');
+                empty.textContent = reason ? 'В этот день мойка не работает: ' + reason + '. Выберите другой день.' : empty.getAttribute('data-default');
                 empty.hidden = anyFree;
                 slotsBox.classList.remove('is-loading');
                 summary();

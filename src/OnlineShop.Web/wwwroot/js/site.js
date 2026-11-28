@@ -42,9 +42,23 @@
             if (catalogMenu.classList.contains('open')) closeCatalog(); else openCatalog();
         });
         if (catalogClose) catalogClose.addEventListener('click', closeCatalog);
+        // Кнопка «Все товары» на главной (телефон) открывает то же меню каталога.
+        document.querySelectorAll('[data-open-catalog]').forEach(function (btn) {
+            btn.addEventListener('click', openCatalog);
+        });
         if (catalogBackdrop) catalogBackdrop.addEventListener('click', closeCatalog);
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape' && catalogMenu.classList.contains('open')) closeCatalog();
+        });
+    }
+
+    // «Фильтры и сортировка» на телефоне (26.11): открывает и закрывает строку фильтров раздела и поиска.
+    var quickToggle = document.querySelector('.quick-toggle');
+    var quickBar = document.getElementById('quick-bar');
+    if (quickToggle && quickBar) {
+        quickToggle.addEventListener('click', function () {
+            var isOpen = quickBar.classList.toggle('is-open');
+            quickToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
         });
     }
 

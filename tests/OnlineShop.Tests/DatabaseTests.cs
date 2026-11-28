@@ -24,7 +24,7 @@ public class DatabaseTests : IDisposable
     public void Manager_role_is_seeded()
     {
         using var db = _testDb.Create();
-        Assert.Equal("MANAGER", db.Roles.Single().NormalizedName);
+        Assert.Equal(new[] { "MANAGER", "WASHADMIN" }, db.Roles.OrderBy(r => r.Id).Select(r => r.NormalizedName!).ToArray());
     }
 
     [Fact]

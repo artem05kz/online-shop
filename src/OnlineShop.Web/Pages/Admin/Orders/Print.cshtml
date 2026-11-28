@@ -58,7 +58,7 @@
         {
             <dt>Комментарий</dt><dd>@order.Comment</dd>
         }
-        <dt>Оплата</dt><dd>при получении, наличными или картой</dd>
+        <dt>Оплата</dt><dd>@Model.Order.PaymentMethod.LabelOrUnknown()</dd>
     </dl>
 
     <table>
@@ -79,11 +79,19 @@
                     <td class="num">@Format.Money(item.Subtotal)</td>
                 </tr>
             }
-            <tr class="total">
-                <td colspan="4">Итого</td>
+            <tr>
+                <td colspan="4">Товары</td>
                 <td class="num">@order.TotalQuantity</td>
                 <td></td>
                 <td class="num">@Format.Money(order.Total)</td>
+            </tr>
+            <tr>
+                <td colspan="6">Доставка: @DeliveryPrices.Describe(order)</td>
+                <td class="num">@(order.DeliveryCost is { } delivery ? Format.Money(delivery) : "")</td>
+            </tr>
+            <tr class="total">
+                <td colspan="6">К оплате</td>
+                <td class="num">@Format.Money(order.ToPay)</td>
             </tr>
         </tbody>
     </table>

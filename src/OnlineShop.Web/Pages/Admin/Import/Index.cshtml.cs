@@ -9,16 +9,18 @@ namespace OnlineShop.Web.Pages.Admin.Import;
 /// Загрузка из 1С в браузере, то же, что консольная команда --import-1c.
 /// Шаги: выбрать файлы, на предпросмотре снять галочки с лишних строк и поправить названия,
 /// подтвердить (страница Confirm). До подтверждения в базу ничего не пишется.
+/// 28.11.2026: прайсов можно выбрать сразу несколько (у заказчицы их 3-4: розница, HoReCa, клининг),
+/// на предпросмотре они идут одной таблицей.
 /// </summary>
 [RequestSizeLimit(100 * 1024 * 1024)]
 public class IndexModel(ImportUploads uploads, ILogger<IndexModel> logger) : PageModel
 {
-    [BindProperty] public IFormFile? PriceList { get; set; }
+    [BindProperty] public List<IFormFile> PriceList { get; set; } = [];
     [BindProperty] public IFormFile? Stock { get; set; }
 
     public PriceListResult? PriceResult { get; private set; }
     public StockResult? StockResult { get; private set; }
-    public string? PriceTempName { get; private set; }
+    public List<string> PriceTempNames { get; } = [];
     public string? StockTempName { get; private set; }
 
     public bool IsPreview => PriceResult is not null || StockResult is not null;
@@ -29,14 +31,15 @@ public class IndexModel(ImportUploads uploads, ILogger<IndexModel> logger) : Pag
 
     public async Task<IActionResult> OnPostAsync()
     {
-        var hasPrice = PriceList is { Length: > 0 };
+        var priceFiles = PriceList.Where(f => f is { Length: > 0 }).ToList();
+        var hasPrice = priceFiles.Count > 0;
         var hasStock = Stock is { Length: > 0 };
         if (!hasPrice && !hasStock)
         {
             TempData.Flash("Выберите хотя бы один файл: прайс-лист и/или остатки.", FlashLevel.Error);
             return RedirectToPage();
         }
-        foreach (var file in new[] { PriceList, Stock }.Where(f => f is { Length: > 0 }))
+        foreach (var file in priceFiles.Append(Stock).Where(f => f is { Length: > 0 }))
         {
             if (!Path.GetExtension(file!.FileName).Equals(".xlsx", StringComparison.OrdinalIgnoreCase))
             {
@@ -47,10 +50,21 @@ public class IndexModel(ImportUploads uploads, ILogger<IndexModel> logger) : Pag
 
         try
         {
-            if (hasPrice)
+            foreach (var file in priceFiles)
             {
-                PriceTempName = await uploads.SaveAsync(PriceList!);
-                PriceResult = OneCParser.ParsePriceList(uploads.Find(PriceTempName)!);
+                var tempName = await uploads.SaveAsync(file);
+                PriceTempNames.Add(tempName);
+                var result = OneCParser.ParsePriceList(uploads.Find(tempName)!);
+                if (priceFiles.Count > 1)
+                {
+                    // Чтобы было понятно, к какому файлу относится предупреждение.
+                    for (var i = 0; i < result.Warnings.Count; i++)
+                    {
+                        result.Warnings[i] = $"{file.FileName}: {result.Warnings[i]}";
+                    }
+                }
+                PriceResult = PriceResult is null ? result
+                    : PriceResult with { Products = [.. PriceResult.Products, .. result.Products], Warnings = [.. PriceResult.Warnings, .. result.Warnings] };
             }
             if (hasStock)
             {
@@ -62,7 +76,7 @@ public class IndexModel(ImportUploads uploads, ILogger<IndexModel> logger) : Pag
         {
             // Файл пришёл от менеджера, и сломаться при чтении он может как угодно: битый архив, другой
             // формат под расширением .xlsx, пароль. Вместо страницы ошибки объясняем, что не так с файлом.
-            uploads.Delete(uploads.Find(PriceTempName));
+            PriceTempNames.ForEach(name => uploads.Delete(uploads.Find(name)));
             uploads.Delete(uploads.Find(StockTempName));
             if (e is not ImportFormatException)
             {

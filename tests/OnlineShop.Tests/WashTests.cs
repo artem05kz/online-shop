@@ -91,7 +91,7 @@ public class WashTests(TempShopFactory factory) : IClassFixture<TempShopFactory>
         Assert.Contains("\"time\":\"12:00\",\"free\":true", slots);
 
         var message = await factory.Telegram.WaitForMessage(WashAdminChat, m => m.Text.Contains(name) && m.Text.Contains("Новая запись на мойку"));
-        Assert.Contains("10:00–11:00", message.Text);
+        Assert.Contains("10:00-11:00", message.Text);
         Assert.Contains("+7 701 555-44-33", message.Text);
         Assert.Contains("Camry 123ABC", message.Text);
         // Под сообщением — кнопки «Подтвердить / Отменить» (CRM, 24.11).
@@ -107,6 +107,27 @@ public class WashTests(TempShopFactory factory) : IClassFixture<TempShopFactory>
         Assert.Equal(WashBookingStatus.Cancelled, Db(db => db.WashBookings.Single(b => b.Name == name).Status));
         Assert.Equal(HttpStatusCode.Redirect, (await BookFresh(wash.Key, "10:00", name + "-6", Tomorrow)).StatusCode);
         await factory.Telegram.WaitForMessage(WashAdminChat, m => m.Text.Contains(name) && m.Text.Contains("отменил"));
+    }
+
+    [Fact]
+    public async Task People_booking_the_same_time_at_once_do_not_take_more_places_than_there_are()
+    {
+        // Issue #5: десять человек жмут «Записаться» на одно время одновременно. Мест столько, сколько боксов,
+        // остальные видят «Это время уже занято», а не лишнюю запись поверх.
+        var wash = CarWashes.All[0];
+        var date = DateOnly.FromDateTime(WashSlots.Now()).AddDays(3).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var name = $"Разом-{Interlocked.Increment(ref _counter)}";
+        var visitors = new List<(HttpClient Client, string Token)>();
+        for (var i = 0; i < 10; i++)
+        {
+            var client = factory.Browser();
+            visitors.Add((client, await TokenFrom(client, "/wash")));
+        }
+
+        var results = await Task.WhenAll(visitors.Select((v, i) => Book(v.Client, v.Token, wash.Key, "12:00", $"{name}-{i}", date)));
+
+        Assert.Equal(wash.Boxes, results.Count(r => r.StatusCode == HttpStatusCode.Redirect));
+        Assert.Equal(wash.Boxes, Db(db => db.WashBookings.Count(b => b.Name.StartsWith(name))));
     }
 
     [Fact]
@@ -156,6 +177,76 @@ public class WashTests(TempShopFactory factory) : IClassFixture<TempShopFactory>
         // Покупатель в панель не попадает.
         var guest = await factory.Browser().GetAsync("/admin/wash");
         Assert.Equal(HttpStatusCode.Redirect, guest.StatusCode);
+    }
+
+    [Fact]
+    public async Task Wash_admin_sees_only_wash_in_panel()
+    {
+        // 26.11.2026: роль «Администратор мойки» выдаёт менеджер в «Покупатели и доступ».
+        var manager = await Manager();
+        var login = $"админ-мойки{Interlocked.Increment(ref _counter)}";
+        const string password = "панель-мойки-1";
+        int id;
+        using (var scope = factory.Services.CreateScope())
+        {
+            var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+            var user = new ApplicationUser { UserName = login };
+            Assert.True((await users.CreateAsync(user, password)).Succeeded);
+            id = user.Id;
+        }
+        var token = await TokenFrom(manager, "/admin/users");
+        await Post(manager, $"/admin/users?handler=SetRole&id={id}", token, ("role", RoleNames.WashAdmin));
+        Assert.Contains("администратор мойки", await Page(manager, "/admin/users"));
+
+        var admin = factory.Browser();
+        var loginToken = await TokenFrom(admin, "/accounts/login");
+        await Post(admin, "/accounts/login", loginToken, ("Input.UserName", login), ("Input.Password", password));
+
+        var wash = await Page(admin, $"/admin/wash?date={Tomorrow}");
+        Assert.Contains("Записи на мойку", wash);
+        Assert.DoesNotContain("href=\"/admin/products\"", wash);
+        Assert.DoesNotContain("Найти заказ", wash);
+        Assert.Contains("администратор мойки", wash);
+        Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync("/admin/wash/clients")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync("/admin/live")).StatusCode);
+        Assert.Equal("/admin/wash", (await admin.GetAsync("/admin")).Headers.Location?.OriginalString);
+        foreach (var closed in new[] { "/admin/products", "/admin/orders", "/admin/users", "/admin/reports", "/admin/telegram" })
+        {
+            Assert.NotEqual(HttpStatusCode.OK, (await admin.GetAsync(closed)).StatusCode);
+        }
+        Assert.Contains("href=\"/admin/wash\"", await Page(admin, "/"));
+
+        // Снова покупатель: в панель не пускает.
+        await Post(manager, $"/admin/users?handler=SetRole&id={id}", token, ("role", ""));
+        var again = factory.Browser();
+        loginToken = await TokenFrom(again, "/accounts/login");
+        await Post(again, "/accounts/login", loginToken, ("Input.UserName", login), ("Input.Password", password));
+        Assert.NotEqual(HttpStatusCode.OK, (await again.GetAsync("/admin/wash")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Closed_day_takes_no_bookings_and_shows_the_reason()
+    {
+        // 26.11.2026: «Закрыть запись на день» (непогода, ремонт). Берём день, на который другие тесты не пишут.
+        var manager = await Manager();
+        var wash = CarWashes.All[0];
+        var day = DateOnly.FromDateTime(WashSlots.Now()).AddDays(4).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var token = await TokenFrom(manager, $"/admin/wash?date={day}");
+        Assert.Contains("Закрыть запись на этот день", await Page(manager, $"/admin/wash?date={day}"));
+
+        await Post(manager, $"/admin/wash?handler=CloseDay&date={day}", token, ("reason", "other"), ("other", "санитарный день"));
+        Assert.Contains("Запись с сайта на этот день закрыта: санитарный день", await Page(manager, $"/admin/wash?date={day}"));
+
+        var slots = await factory.Browser().GetStringAsync($"/wash/slots?wash={wash.Key}&service=complex&date={day}");
+        Assert.DoesNotContain("\"free\":true", slots);
+        var page = await Page(factory.Browser(), $"/wash?date={day}");
+        Assert.Contains("data-closed=\"санитарный день\"", page);
+        var refused = await BookFresh(wash.Key, "12:00", $"Закрыто-{Interlocked.Increment(ref _counter)}", day);
+        Assert.Equal(HttpStatusCode.OK, refused.StatusCode);
+        Assert.Contains("мойка не принимает запись: санитарный день", await Text(refused));
+
+        await Post(manager, $"/admin/wash?handler=OpenDay&date={day}", token);
+        Assert.Contains("\"free\":true", await factory.Browser().GetStringAsync($"/wash/slots?wash={wash.Key}&service=complex&date={day}"));
     }
 
     private async Task<HttpClient> Manager()

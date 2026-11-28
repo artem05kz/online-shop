@@ -49,7 +49,7 @@
 </div>
 @if (!string.IsNullOrEmpty(Model.Q))
 {
-    <p class="o-reset">Поиск: «@Model.Q» — по всем статусам. <a href="/admin/orders">Сбросить</a></p>
+    <p class="o-reset">Поиск: «@Model.Q» по всем статусам. <a href="/admin/orders">Сбросить</a></p>
 }
 
 @if (Model.Rows.Count == 0)
@@ -61,7 +61,7 @@
         }
         else if (Model.Status == OnlineShop.Web.Pages.Admin.Orders.IndexModel.ActiveCode)
         {
-            <p>@Icons.Get("check", 20) Все заказы обработаны — в работе ничего нет.</p>
+            <p>@Icons.Get("check", 20) Все заказы обработаны, в работе ничего нет.</p>
         }
         else
         {
@@ -81,7 +81,7 @@ else
                 var (total, quantity) = Model.Totals.GetValueOrDefault(row.Id);
                 var (photos, lines) = Model.Previews.GetValueOrDefault(row.Id, ([], 0));
                 var city = !row.IsPickup && DeliveryPrices.IsCity(row.City);
-                var fee = city ? DeliveryPrices.CityFee(total) : 0m;
+                var fee = row.IsPickup ? 0m : row.DeliveryFee ?? (city ? DeliveryPrices.CityFee(total) : 0m);
                 var button = OrderSteps.Button(row.Status, row.IsPickup);
                 var open = row.Status is OrderStatus.New or OrderStatus.Confirmed or OrderStatus.Delivering;
                 <li class="o-row o-row-@row.Status.ToCode()">

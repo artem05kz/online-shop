@@ -81,11 +81,11 @@
         </div>
         @if (Model.NewOrderList.Count == 0)
         {
-            <p class="dash-empty">@Icons.Get("check", 20) Новых заказов нет — все обработаны.</p>
+            <p class="dash-empty">@Icons.Get("check", 20) Новых заказов нет, все обработаны.</p>
         }
         else
         {
-            <p class="dash-hint">Позвоните покупателю, подтвердите заказ и смените статус. Сначала самые старые.</p>
+            <p class="dash-hint">Проверьте заказ и смените статус; позвоните покупателю, если нужно что-то уточнить. Сначала самые старые.</p>
             <ul class="dash-list">
                 @foreach (var o in Model.NewOrderList)
                 {

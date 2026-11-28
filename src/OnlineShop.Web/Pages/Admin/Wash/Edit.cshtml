@@ -26,7 +26,7 @@
     <div class="od-title">
         <h1>@b.Name</h1>
         <span class="a-status a-status-@b.Status.Code()">@b.Status.Text()</span>
-        <p class="od-when">@b.StartsAt.ToString("dddd, d MMMM, H:mm", ru)–@b.EndsAt.ToString("H:mm") · @b.ServiceName@(b.Box > 0 ? $" · место {b.Box}" : "") · @WashSources.Text(b.Source)@(b.ConfirmedBy.Length > 0 ? $" · подтвердил(а) {b.ConfirmedBy}" : "")</p>
+        <p class="od-when">@b.StartsAt.ToString("dddd, d MMMM, H:mm", ru)-@b.EndsAt.ToString("H:mm") · @b.ServiceName@(b.Box > 0 ? $" · место {b.Box}" : "") · @WashSources.Text(b.Source)@(b.ConfirmedBy.Length > 0 ? $" · подтвердил(а) {b.ConfirmedBy}" : "")</p>
     </div>
     <a class="btn btn-ghost" href="/admin/wash?date=@day#b-@b.Id">К расписанию</a>
 </div>
@@ -49,7 +49,7 @@
         </ol>
         @if (late)
         {
-            <p class="wash-rule is-late">@Icons.Get("alert", 18) Клиент опоздал на @b.LateMinutes(now) мин. <small>По правилу мойки после 15 минут запись отменяется — отметьте «Не приехал».</small></p>
+            <p class="wash-rule is-late">@Icons.Get("alert", 18) Клиент опоздал на @b.LateMinutes(now) мин. <small>По правилу мойки после 15 минут запись отменяется, отметьте «Не приехал».</small></p>
         }
         else if (awaited)
         {
@@ -82,7 +82,7 @@
             }
             @if (b.Status == WashBookingStatus.Done)
             {
-                <p class="od-done">@Icons.Get("check", 18) Помыли@(b.IsPaid ? (b.PaymentMethod.Length > 0 ? $", оплачено: {WashPayments.Text(b.PaymentMethod)}" : ", оплачено") : " — не забудьте отметить оплату ниже").</p>
+                <p class="od-done">@Icons.Get("check", 18) Помыли@(b.IsPaid ? (b.PaymentMethod.Length > 0 ? $", оплачено: {WashPayments.Text(b.PaymentMethod)}" : ", оплачено") : ", не забудьте отметить оплату ниже").</p>
             }
         </div>
     }
@@ -92,7 +92,7 @@
     <section class="admin-box">
         <h2>Запись</h2>
         <dl class="wash-facts">
-            <dt>Когда</dt><dd>@b.StartsAt.ToString("d MMMM, H:mm", ru)–@b.EndsAt.ToString("H:mm")</dd>
+            <dt>Когда</dt><dd>@b.StartsAt.ToString("d MMMM, H:mm", ru)-@b.EndsAt.ToString("H:mm")</dd>
             <dt>Услуга</dt><dd>@b.ServiceName, @b.Minutes мин</dd>
             <dt>Место</dt><dd>@(b.Box > 0 ? $"Место {b.Box}" : "не назначено")</dd>
             <dt>Цена</dt><dd>@(b.Price is { } p ? Format.Money(p) : "не указана") @(b.IsPaid ? (b.PaymentMethod.Length > 0 ? $"· оплачено ({WashPayments.Text(b.PaymentMethod)})" : "· оплачено") : b.Price is not null ? "· не оплачено" : "")</dd>

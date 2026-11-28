@@ -28,7 +28,18 @@ public static class OrderMessage
         {
             text.Append("и ещё ").Append(rest).Append(' ').Append(Plural.Choose(rest, "позиция", "позиции", "позиций")).Append('\n');
         }
-        text.Append("<b>Итого: ").Append(Format.Money(order.Total)).Append("</b>\n\n");
+        // Доставка и сумма к оплате те же, что видел покупатель на сайте (Order.DeliveryFee, issue #3).
+        text.Append("Доставка: ").Append(H(DeliveryPrices.Describe(order))).Append('\n');
+        // Способ оплаты (28.11.2026). По счёту Kaspi менеджер выставляет счёт сам: выделяем жирным.
+        if (order.PaymentMethod == PaymentMethod.KaspiInvoice)
+        {
+            text.Append("<b>Оплата: ").Append(H(order.PaymentMethod.LabelOrUnknown())).Append(", выставьте счёт</b>\n");
+        }
+        else if (order.PaymentMethod is not null)
+        {
+            text.Append("Оплата: ").Append(H(order.PaymentMethod.LabelOrUnknown())).Append('\n');
+        }
+        text.Append("<b>К оплате: ").Append(Format.Money(order.ToPay)).Append("</b>\n\n");
 
         text.Append("Получатель: ").Append(H(order.ContactName)).Append('\n');
         text.Append("Телефон: ").Append(H(order.ContactPhone)).Append('\n');
