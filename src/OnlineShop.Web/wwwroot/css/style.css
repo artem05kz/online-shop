@@ -4008,3 +4008,49 @@ html:has(body.storefront) { scroll-behavior: smooth; }
        поэтому остаётся только солнце-логотип без надписи. У покупателей шапка как была. */
     .storefront .header:has(.header-link-admin) .logo-text { display: none; }
 }
+
+
+/* ==========================================================================
+   Мобильная версия, этап 9 (02.12.2026): планшет и небольшой ноутбук (761-1320 px).
+   Шапка компьютера в одну строку была шире экрана планшета (до 1176 px на экране 768).
+   Теперь в две строки: сверху логотип, телефон и значки; снизу «Каталог», «Записаться на мойку» и поиск.
+   На ноутбуке 1201-1320 px шапка в одну строку, но значки справа без подписей.
+   Телефон (до 760 px) и компьютер (от 1321 px) не меняются.
+   ========================================================================== */
+@media (min-width: 761px) and (max-width: 1200px) {
+    /* Высота шапки в две строки: от неё отсчитываются прилипающие блоки (оглавление политики, меню каталога). */
+    body.storefront { --header-h: 146px; }
+    .storefront .header .container { flex-wrap: wrap; gap: 12px 12px; min-height: 0; padding-top: 12px; padding-bottom: 12px; }
+    .storefront .logo { order: 0; margin-right: auto; }
+    .storefront .header-phone { order: 1; margin-left: 0; }
+    .storefront .header-actions { order: 2; }
+    /* Невидимый разрыв строки: всё, что после него, всегда во второй строке (иначе на 1100 px поиск сжимался до нуля). */
+    .storefront .header .container::after { content: ""; order: 3; flex-basis: 100%; height: 0; }
+    .storefront .catalog-btn { order: 4; }
+    .storefront .wash-btn { order: 5; }
+    .storefront .search { order: 6; flex: 1 1 0; min-width: 0; }
+    .storefront .search input { font-size: 16px; }
+}
+/* На узком планшете (761-900 px) телефон из шапки убираем: он есть в «Адресах» и в подвале. */
+@media (min-width: 761px) and (max-width: 900px) {
+    .storefront .header-phone { display: none; }
+}
+/* Ноутбук 1201-1320 px: шапка в одну строку, у значков справа подписи скрыты (название есть во всплывающей подсказке). */
+@media (min-width: 1201px) and (max-width: 1320px) {
+    .storefront .header .container { gap: 10px; }
+    .storefront .header-link .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .storefront .header-link { padding: 8px; }
+}
+/* Планшет 761-1000 px (этап 9): корзина, оформление и запись на мойку в одну колонку («Итого» под формой),
+   иначе товар в корзине и способы оплаты сжимались в столбик. Разделы на главной по три в ряд, приглашение на мойку
+   в одну колонку. */
+@media (min-width: 761px) and (max-width: 1000px) {
+    .storefront .co-main, .storefront .co-side { grid-column: 1 / -1; position: static; }
+    .storefront .hs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .storefront .hs-tile { aspect-ratio: 16 / 9; }
+    /* Подборки на главной по три в ряд: показываем шесть карточек (два полных ряда), без «хвоста» из двух. */
+    .storefront .home-row > :nth-child(n+7) { display: none; }
+    .storefront .wash-invite { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+    /* Телефон в подвале в одну строку (на 768 px последние цифры переносились). */
+    .storefront .footer a.ft-phone { font-size: 1.8rem; white-space: nowrap; }
+}

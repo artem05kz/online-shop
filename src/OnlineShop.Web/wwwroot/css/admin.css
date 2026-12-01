@@ -1807,6 +1807,9 @@ body.admin .ps-card .bn-actions > .btn, body.admin .ps-card .bn-actions form > .
     .od-steps li { flex-direction: row; align-items: center; gap: 12px; font-size: .95rem; }
     .od-steps i { flex: none; width: 36px; }
     .od-next .btn, .od-flow > form .btn { width: 100%; min-height: 50px; justify-content: center; }
+    /* Кнопка шага во всю ширину, пояснение «Покупатель получит письмо…» под ней (рядом кнопка сжималась в три строки). */
+    .od-next { flex-direction: column; align-items: stretch; gap: 8px; }
+    .od-next .note { max-width: none; }
     .od-form-cols { grid-template-columns: minmax(0, 1fr); gap: 24px; }
     /* Количество: таблица в карточки. Название и сумма сверху, «− 2 +» и «Убрать» под ними. */
     .od-qty, .od-qty tbody { display: block; }
