@@ -34,16 +34,35 @@
 
     @if (siblings.Count > 1)
     {
+        // 01.12.2026: на телефоне видны первые 4 категории и текущая, остальные под кнопкой «Ещё N», чтобы товары
+        // начинались выше. Скрываем, только если прячется хотя бы 2 кнопки. Переключатель без скрипта: флажок и подпись.
+        const int shownOnPhone = 4;
+        var extraIds = siblings.Select((t, i) => (t, i))
+            .Where(x => x.i >= shownOnPhone && x.t.Category.Id != category.Id)
+            .Select(x => x.t.Category.Id).ToHashSet();
+        if (extraIds.Count < 2) { extraIds.Clear(); }
+        if (extraIds.Count > 0)
+        {
+            <input type="checkbox" class="cat-more-toggle" id="cat-more" aria-label="Показать все категории раздела">
+        }
         <nav class="cat-tabs" aria-label="Категории раздела">
             @foreach (var tile in siblings)
             {
                 tile.Category.Brand = category.Brand;
                 var active = tile.Category.Id == category.Id;
+                var extra = extraIds.Contains(tile.Category.Id);
                 // Категория есть ниже на этой странице: кнопка прокручивает к ней, а не открывает новую страницу.
                 var onPage = Model.MoreGroups.Any(g => g.Category.Id == tile.Category.Id);
                 var href = active ? "#cat-list" : onPage ? $"#cat-{tile.Category.Id}" : Url.Category(tile.Category);
-                <a class="cat-tab@(active ? " is-active" : "")" href="@href" title="@tile.Category.Name"
-                   aria-current="@(active ? "page" : null)">@CategoryNames.Short(tile.Category.Name) <span>@tile.ProductCount</span></a>
+                <a class="cat-tab@(active ? " is-active" : "")@(extra ? " is-extra" : "")" href="@href" title="@tile.Category.Name"
+                   aria-current="@(active ? "page" : null)">@Typo.Text(CategoryNames.Short(tile.Category.Name)) <span>@tile.ProductCount</span></a>
+            }
+            @if (extraIds.Count > 0)
+            {
+                <label class="cat-tab cat-more" for="cat-more">
+                    <span class="cat-more-open">Ещё @extraIds.Count</span><span class="cat-more-close">Свернуть</span>
+                    @Icons.Get("chevron-down", 16)
+                </label>
             }
         </nav>
     }

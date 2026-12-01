@@ -108,6 +108,24 @@ public class EmailTests(TempShopFactory factory) : IClassFixture<TempShopFactory
     }
 
     [Fact]
+    public async Task Too_long_order_comment_is_not_accepted()
+    {
+        // 01.12.2026: комментарий к заказу не длиннее 500 знаков, иначе сообщение менеджеру в Telegram не уходит.
+        var variantId = SeedVariant();
+        var client = factory.Browser();
+        var token = await TokenFrom(client, "/");
+        await Post(client, $"/orders/cart/add/{variantId}", token);
+        Assert.Contains("maxlength=\"500\"", await Page(client, "/orders/checkout"));
+        var name = $"Длинный{Guid.NewGuid():N}";
+        var response = await Post(client, "/orders/checkout", token, ("Form.ContactName", name), ("Form.ContactPhone", "+7 702 111"),
+            ("Form.IsPickup", "false"), ("Form.City", "Актау"), ("Form.StreetAndDetails", "5 мкр"), ("Form.AcceptPrivacy", "true"),
+            ("Form.Comment", new string('а', 100_000)));
+        Assert.Null(response.Headers.Location);
+        Assert.Contains("Не длиннее 500 символов", await response.Content.ReadAsStringAsync());
+        Assert.False(Db(db => db.Orders.Any(o => o.ContactName == name)));
+    }
+
+    [Fact]
     public async Task Buyer_chooses_payment_and_order_page_shows_it()
     {
         // 28.11.2026: при оформлении выбирают оплату. На «Заказ принят» нет номера покупателя и есть запись на мойку.

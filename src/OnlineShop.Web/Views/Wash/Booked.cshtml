@@ -7,18 +7,37 @@
     var ru = CultureInfo.GetCultureInfo("ru-RU");
     var shop = (await StorefrontLayout.GetAsync()).Contact;
     var active = b.Holds;
+    var cancelled = b.Status == WashBookingStatus.Cancelled;
+    var when = $"{b.StartsAt.ToString("d MMMM", ru)} в {b.StartsAt:HH:mm}";
 }
 @*
     Запись на мойку: что, где и когда, статус, отмена. Ниже — средства для машины из раздела «Для авто»:
     человек пришёл записаться на мойку и видит, что здесь же можно купить автохимию.
 *@
-<section class="placed wash-booked@(active ? "" : " is-off")" role="status">
+<section class="placed wash-booked@(active ? "" : " is-off")@(cancelled ? " is-cancelled" : "")" role="status">
     <span class="placed-ico">@Icons.Get(active ? "check" : "x", 30)</span>
     <div class="placed-text">
         @if (Model.JustBooked)
         {
             <h1>Вы записаны на мойку</h1>
-            <p>Запись принята. Если понадобится что-то уточнить, администратор позвонит на номер <b>@PhoneNumbers.Display(b.Phone)</b>.</p>
+            @* 01.12.2026: номер клиента не показываем (как на «Заказ принят»): он его и так знает. *@
+            <p>Запись принята. Если понадобится что-то уточнить, администратор вам перезвонит.</p>
+        }
+        else if (cancelled)
+        {
+            @* 01.12.2026: отменённая запись видна сразу: красная метка, заголовок и что делать дальше. Отменить мог
+               и клиент, и администратор: «Вы отменили» пишем, только если клиент только что отменил сам. *@
+            <span class="wash-off-badge">@Icons.Get("x", 14) Отменена</span>
+            <h1>Запись отменена</h1>
+            @if (Model.JustCancelled)
+            {
+                <p>Вы отменили запись на @when. Это время теперь свободно, администратор получил уведомление.</p>
+            }
+            else
+            {
+                <p>Запись на @when отменена, на это время вас не ждут.</p>
+            }
+            <p class="placed-call">Хотите помыть машину в другой день? Выберите новое время, это займёт минуту.</p>
         }
         else
         {
@@ -26,7 +45,15 @@
             <p>Статус: <b>@b.Status.Text()</b></p>
         }
         @* Перенос и отмена — по номеру самой мойки (из 2ГИС), не по общему номеру магазина. *@
-        @if (Model.Wash is { Phone.Length: > 0 } wash)
+        @if (cancelled)
+        {
+            // Отменил не сам клиент (администратор): номер мойки, если это ошибка.
+            @if (!Model.JustCancelled && Model.Wash is { Phone.Length: > 0 } offWash)
+            {
+                <p class="placed-call">Если это ошибка, позвоните на мойку: <a href="tel:+@offWash.Phone">@PhoneNumbers.Display(offWash.Phone)</a></p>
+            }
+        }
+        else if (Model.Wash is { Phone.Length: > 0 } wash)
         {
             <p class="placed-call">Нужно перенести время? Звоните на мойку: <a href="tel:+@wash.Phone">@PhoneNumbers.Display(wash.Phone)</a></p>
         }
@@ -51,11 +78,11 @@
         }
         else
         {
-            <a class="btn" href="@OnlineShop.Web.Controllers.WashController.PageUrl">Записаться снова</a>
+            <a class="btn" href="@OnlineShop.Web.Controllers.WashController.PageUrl">@(cancelled ? "Выбрать другое время" : "Записаться снова")</a>
         }
         @if (Model.CanCancel)
         {
-            <form method="post" action="@OnlineShop.Web.Controllers.WashController.LinkPath(b)/cancel" asp-antiforgery="true" data-confirm="Отменить запись на мойку?">
+            <form method="post" action="@OnlineShop.Web.Controllers.WashController.LinkPath(b)/cancel" asp-antiforgery="true" data-confirm="Отменить запись на мойку?" data-confirm-text="Время освободится, и его сможет занять другой клиент." data-confirm-yes="Да, отменить" data-confirm-no="Нет, оставить">
                 <button class="placed-cancel" type="submit">Отменить запись</button>
             </form>
         }
@@ -70,7 +97,7 @@
 {
     <section class="section wash-upsell">
         <div class="section-head">
-            <h2>Пока ждёте: средства для ухода за машиной</h2>
+            <h2>@(cancelled ? "Средства для ухода за машиной" : "Пока ждёте: средства для ухода за машиной")</h2>
             <a class="more" href="@Url.Action("Home", "Catalog")">Весь каталог</a>
         </div>
         <p class="wash-upsell-lead">Те же средства, которыми моют на нашей мойке. Можно забрать в магазине или заказать доставку.</p>
@@ -81,20 +108,4 @@
             }
         </div>
     </section>
-}
-
-@section Scripts {
-    <script nonce="@Context.CspNonce()">
-        // «Скопировать ссылку»: адрес этой страницы в буфер обмена.
-        document.querySelector('[data-copy-link]')?.addEventListener('click', async (e) => {
-            const label = e.currentTarget.querySelector('span');
-            try {
-                await navigator.clipboard.writeText(location.href);
-                label.textContent = 'Ссылка скопирована';
-            } catch {
-                label.textContent = 'Скопируйте адрес страницы';
-            }
-            setTimeout(() => { label.textContent = 'Скопировать ссылку'; }, 2500);
-        });
-    </script>
 }

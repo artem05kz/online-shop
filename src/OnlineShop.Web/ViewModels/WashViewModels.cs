@@ -63,6 +63,8 @@ public class WashBookedViewModel
     public CarWash? Wash => CarWashes.Find(Booking.WashKey);
     public required IReadOnlyList<Product> Products { get; init; }
     public bool JustBooked { get; init; }
+    /// <summary>Клиент только что сам отменил запись на этой странице (01.12.2026).</summary>
+    public bool JustCancelled { get; init; }
     public bool CanCancel { get; init; }
 }
 

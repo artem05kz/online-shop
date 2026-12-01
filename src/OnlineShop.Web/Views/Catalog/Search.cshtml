@@ -56,7 +56,7 @@
                 {
                     var active = filter.Categories.Contains(tile.Category.Slug);
                     <a class="cat-tab@(active ? " is-active" : "")" href="@CategoryLink(active ? null : tile.Category.Slug)" title="@tile.Category.Name"
-                       aria-pressed="@(active ? "true" : "false")">@CategoryNames.Short(tile.Category.Name) <span>@tile.ProductCount</span></a>
+                       aria-pressed="@(active ? "true" : "false")">@Typo.Text(CategoryNames.Short(tile.Category.Name)) <span>@tile.ProductCount</span></a>
                 }
             </nav>
         }

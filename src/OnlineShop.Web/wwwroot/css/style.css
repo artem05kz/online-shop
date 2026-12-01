@@ -3614,3 +3614,277 @@ html:has(body.storefront) { scroll-behavior: smooth; }
     .storefront .cat-group-head { padding-top: 20px; margin-bottom: 14px; }
     .storefront .cat-group-head h2 { font-size: 1.2rem; }
 }
+
+/* ==========================================================================
+   Мобильная версия, этап 5 (01.12.2026): корзина и оформление заказа.
+   Строка товара в корзине в две строки: фото, название и корзинка сверху, количество и сумма снизу.
+   Шаги «Корзина, Оформление, Готово» сжаты в одну строку; плитки способа получения и поля друг под другом.
+   ========================================================================== */
+@media (max-width: 760px) {
+    .storefront .co-steps { margin-top: 16px; gap: 6px; font-size: .8rem; }
+    .storefront .co-step { gap: 6px; flex: none; }
+    .storefront .co-step + .co-step::before { width: 14px; margin-right: 0; }
+    .storefront .co-step-num { width: 24px; height: 24px; font-size: .74rem; }
+    .storefront .co-head { margin: 12px 0 16px; gap: 10px; }
+    .storefront .co { gap: 16px; }
+    .storefront .co-main, .storefront .co-side { gap: 12px; }
+    .storefront .co-card { padding: 20px 16px; }
+    .storefront .co-card > h2 { font-size: 1.12rem; margin-bottom: 14px; }
+
+    .storefront .cart-list { padding: 4px 16px; }
+    .storefront .cart-line {
+        grid-template-columns: 72px minmax(0, 1fr) auto;
+        grid-template-areas: "thumb info remove" "thumb qty sum";
+        gap: 10px 12px; align-items: start; padding: 16px 0;
+    }
+    .storefront .cart-thumb { grid-area: thumb; width: 72px; border-radius: 14px; }
+    .storefront .cart-info { grid-area: info; min-width: 0; }
+    .storefront .cart-name { font-size: .92rem; }
+    .storefront .cart-meta, .storefront .cart-price, .storefront .cart-stock { font-size: .8rem; margin-top: 2px; }
+    .storefront .cart-qty { grid-area: qty; align-self: center; }
+    .storefront .cart-sum { grid-area: sum; align-self: center; font-size: 1rem; }
+    .storefront .cart-remove { grid-area: remove; margin: -8px -8px 0 0; }
+    .storefront .od-items .cart-line { grid-template-areas: "thumb info info" "thumb qty sum"; }
+    .storefront .co-back { justify-self: stretch; justify-content: center; }
+
+    .storefront .delivery-choice { grid-template-columns: minmax(0, 1fr); }
+    .storefront .co-fields, .storefront .co-fields-addr { grid-template-columns: minmax(0, 1fr); }
+    .storefront .co-side .summary-row.total, .storefront .co-card .summary-row.total { font-size: 1.15rem; }
+}
+
+/* Этап 5 (01.12.2026): «Заказ принят» на телефоне. Галочка над заголовком, шаги друг под другом,
+   кнопки и предложения (аккаунт, мойка) во всю ширину. */
+@media (max-width: 760px) {
+    .storefront .placed { grid-template-columns: minmax(0, 1fr); padding: 24px 18px; margin-top: 12px; gap: 8px; }
+    .storefront .placed-ico { width: 52px; height: 52px; }
+    .storefront .placed h1 { font-size: 1.5rem; line-height: 1.15; }
+    .storefront .placed-text p, .storefront .placed-call { font-size: .92rem; }
+    .storefront .placed-steps { grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 16px; padding-top: 18px; font-size: .9rem; }
+    .storefront .placed-steps li { text-wrap: pretty; }
+    .storefront .placed-link { margin-top: 16px; font-size: .9rem; }
+    .storefront .placed-actions { flex-direction: column; margin-top: 16px; }
+    .storefront .placed-actions .btn { width: 100%; justify-content: center; padding: 0 18px; }
+    .storefront .placed-actions form, .storefront .placed-actions form .btn { width: 100%; }
+    .storefront .placed-account { grid-template-columns: auto minmax(0, 1fr); margin-top: 18px; padding: 16px; gap: 12px; }
+    .storefront .placed-account-btn { grid-column: 1 / -1; justify-content: center; }
+    .storefront .placed-account-login { grid-column: 1 / -1; justify-self: center; }
+}
+
+/* Мобильная версия (01.12.2026, по разбору Артёма): «Магазины IFOAM в Актау» (/addresses) на телефоне.
+   Было шире экрана: карточки в два столбца, кнопки в ряд. Стало: карточки друг под другом,
+   «Как добраться» во всю ширину, «Позвонить», WhatsApp и 2ГИС рядом под ней. */
+@media (max-width: 760px) {
+    .storefront .st-head { flex-direction: column; align-items: stretch; gap: 16px; margin-bottom: 20px; }
+    .storefront .st-map { height: 260px; margin-bottom: 16px; }
+    .storefront .st-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-bottom: 32px; }
+    .storefront .st-card { padding: 22px 18px; }
+    .storefront .st-top { margin-bottom: 16px; }
+    .storefront .st-address { font-size: 1.2rem; overflow-wrap: anywhere; }
+    .storefront .st-actions { flex-wrap: wrap; padding-top: 22px; }
+    .storefront .st-actions > .st-route, .storefront .st-wash .st-actions > :first-child { flex: 1 1 100%; justify-content: center; }
+    .storefront .st-actions > .st-btn:not(.st-wa) { flex: 1 1 0; justify-content: center; }
+}
+
+/* Этап 5, правки с телефона пользователя (01.12.2026). */
+/* Число на корзине и избранном не закрывает значок: стоит над правым углом, с белой обводкой. */
+@media (max-width: 760px) {
+    .storefront .cart-count { top: 1px; right: -5px; box-shadow: 0 0 0 2px var(--surface); }
+}
+@media (max-width: 760px) {
+    /* Оформление плотнее: меньше воздуха между подписью, полем и следующей строкой. */
+    .storefront .co-head:has(.co-guest) { row-gap: 0; }
+    .storefront .co-guest { margin-top: 4px; font-size: .88rem; line-height: 1.45; }
+    .storefront .co .form-row { margin-bottom: 12px; gap: 5px; }
+    .storefront .co .form-row .errorlist:empty { display: none; }
+    .storefront .co-section > h2 { margin-bottom: 12px; }
+    .storefront .co .delivery-choice { gap: 8px; }
+    .storefront .co .choice-tile { padding: 12px 14px; }
+
+    /* «Заказ принят»: без большой галочки (её смысл уже в шагах и заголовке), шаги по центру над чёрной карточкой. */
+    .storefront .co-steps:has(+ .placed) { justify-content: center; }
+    .storefront .placed-ico { display: none; }
+
+    /* Полоса статуса заказа: подписи мельче, длинные переносятся по слогам, а не наезжают друг на друга. */
+    .storefront .tracker { gap: 6px; }
+    .storefront .tracker-label { font-size: .7rem; hyphens: auto; overflow-wrap: break-word; }
+}
+@media (max-width: 760px) {
+    /* Пары полей (город и адрес, имя и телефон) на телефоне друг под другом: после пары такой же отступ, как между полями. */
+    .storefront .co .co-fields { margin-bottom: 12px; }
+    .storefront .co-section .co-fields:last-child { margin-bottom: 0; }
+}
+@media (max-width: 760px) {
+    /* Подписи статусов: между словами всегда есть зазор, длинное слово переносится по слогам. */
+    .storefront .tracker-label { font-size: .66rem; padding-right: 6px; letter-spacing: -.01em; }
+}
+@media (max-width: 760px) {
+    /* Длинные статусы получают больше места, чем короткие: слова не делятся и не слипаются (проверено на 360 и 390). */
+    .storefront .tracker-step { flex: 1 0 auto; }
+    .storefront .tracker-label { overflow-wrap: normal; hyphens: none; white-space: nowrap; }
+}
+@media (max-width: 760px) {
+    /* «Есть аккаунт? Войти» на телефоне отдельной строкой (просьба пользователя 01.12.2026). */
+    .storefront .co-guest-login { display: block; }
+}
+
+/* ==========================================================================
+   01.12.2026, правки с телефона пользователя: раздел каталога и меню «Каталог».
+   ========================================================================== */
+.storefront .cm-foot .cm-short { display: none; }
+@media (max-width: 760px) {
+    /* Длинное название категории («Индустриальный очиститель…») больше не уходит за экран: кнопка переносит текст. */
+    .storefront .cat-tab { max-width: 100%; white-space: normal; text-wrap: balance; line-height: 1.25; padding-block: 8px; border-radius: 18px; }
+
+    /* Низ меню каталога: вместо четырёх строк (около 280 px) один ряд значков с короткими подписями (около 76 px),
+       чтобы было видно, что список разделов длинный и его можно листать. */
+    .storefront .cm-foot {
+        display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+        gap: 4px; padding: 8px 8px calc(10px + env(safe-area-inset-bottom, 0px));
+    }
+    .storefront .cm-foot .cm-phone, .storefront .cm-foot .cm-stores {
+        position: relative; min-height: 0; flex-direction: column; justify-content: flex-start; gap: 4px;
+        padding: 4px 2px; border-radius: 14px; text-decoration: none; font-size: .72rem; font-weight: 600; line-height: 1.2; text-align: center;
+    }
+    .storefront .cm-foot svg { width: 40px; height: 40px; padding: 10px; border-radius: 50%; background: var(--bg); box-sizing: border-box; }
+    .storefront .cm-foot .cm-long { display: none; }
+    .storefront .cm-foot .cm-short { display: inline; }
+    .storefront .cm-foot .cm-badge { position: absolute; top: 0; left: calc(50% + 8px); margin: 0; min-width: 18px; height: 18px; font-size: .66rem; box-shadow: 0 0 0 2px var(--surface); }
+    /* Внизу списка лёгкое затухание: видно, что дальше есть ещё. */
+    .storefront .cm-body { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent); padding-bottom: 24px; }
+}
+@media (max-width: 760px) {
+    /* Значок телефона в низу меню рисуется чуть за краем своей рамки: не обрезаем его. */
+    .storefront .cm-foot svg { overflow: visible; }
+}
+@media (max-width: 760px) {
+    /* Кнопки категорий на телефоне тянутся до края ряда (01.12.2026, по просьбе пользователя): каждый ряд ровно
+       от края до края шапки раздела. Название слева, число товаров у правого края кнопки. */
+    .storefront .cat-tab { flex: 1 1 auto; justify-content: space-between; }
+}
+
+/* 01.12.2026: «Ещё N» в шапке раздела на телефоне. Флажок .cat-more-toggle стоит прямо перед .cat-tabs:
+   выключен — лишние кнопки (.is-extra) скрыты, включён — видны все, подпись меняется на «Свернуть». На компьютере видно всё. */
+.storefront .cat-more-toggle { position: absolute; opacity: 0; pointer-events: none; width: 1px; height: 1px; }
+.storefront .cat-more { display: none; }
+@media (max-width: 760px) {
+    .storefront .cat-more {
+        display: inline-flex; justify-content: center; gap: 6px; cursor: pointer;
+        background: transparent; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .45);
+    }
+    .storefront .cat-more:hover { background: rgba(255, 255, 255, .12); }
+    .storefront .cat-more span { opacity: 1; font-size: inherit; font-weight: 600; }
+    .storefront .cat-more svg { transition: transform .2s; }
+    .storefront .cat-more-close { display: none; }
+    .storefront .cat-more-toggle:not(:checked) + .cat-tabs .is-extra { display: none; }
+    .storefront .cat-more-toggle:checked + .cat-tabs .cat-more-open { display: none; }
+    .storefront .cat-more-toggle:checked + .cat-tabs .cat-more-close { display: inline; }
+    .storefront .cat-more-toggle:checked + .cat-tabs .cat-more svg { transform: rotate(180deg); }
+    .storefront .cat-more-toggle:focus-visible + .cat-tabs .cat-more { outline: 2px solid #fff; outline-offset: 2px; }
+}
+
+/* ==========================================================================
+   Мобильная версия, этап 6 (01.12.2026): запись на мойку и «Вы записаны».
+   ========================================================================== */
+@media (max-width: 760px) {
+    /* Чёрная шапка ниже: меньше отступы и заголовок, подсказки компактнее, «в 2ГИС» не рвётся на две строки. */
+    .storefront .wash-hero { margin: 12px 0 16px; padding: 22px 18px 20px; }
+    .storefront .wash-hero h1 { font-size: 1.7rem; line-height: 1.1; margin-bottom: 8px; }
+    .storefront .wash-hero-lead { font-size: .92rem; line-height: 1.45; }
+    .storefront .wash-hero-facts { margin-top: 14px; gap: 6px; }
+    .storefront .wash-hero-facts li { padding: 7px 12px; font-size: .82rem; line-height: 1.35; }
+    .storefront .wash-hero-facts a { white-space: nowrap; }
+    .storefront .wash-hero::before { display: none; }
+
+    /* Все 5 дней видны сразу, без прокрутки вбок: пять равных столбцов. */
+    .storefront .wash-days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; overflow: visible; padding: 0; }
+    .storefront .wash-day { width: auto; border-radius: 14px; padding: 8px 0 7px; }
+    .storefront .wash-day-top { font-size: .68rem; }
+
+    /* Время: кнопки чуть ниже, зазоры меньше. */
+    .storefront .wash-slots { gap: 6px; }
+    .storefront .wash-slot { min-height: 40px; }
+
+    /* Услуги: плитки плотнее, время справа не прилипает к названию. */
+    .storefront .wash-service { padding: 12px 14px; }
+
+    /* «Вы записаны»: когда, где и услуга друг под другом. */
+    .storefront .wash-ticket { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}
+@media (max-width: 760px) {
+    /* «Пока ждёте: средства для ухода за машиной»: заголовок во всю ширину, «Весь каталог» под ним. */
+    .storefront .wash-upsell .section-head { flex-direction: column; align-items: flex-start; gap: 6px; }
+    .storefront .wash-upsell .section-head h2 { font-size: 1.25rem; }
+}
+@media (max-width: 760px) {
+    /* Кабинет на телефоне (временно, до этапа 7): одна колонка, сначала содержимое страницы, меню кабинета под ним.
+       Раньше меню стояло слева, как на компьютере, и страница была шире экрана (745 px при 390). */
+    .storefront .acc { grid-template-columns: minmax(0, 1fr); gap: 16px; margin: 12px 0 32px; }
+    .storefront .acc-main { order: -1; min-width: 0; }
+    .storefront .acc-side { position: static; }
+
+    /* «Записи на мойку» в кабинете: ближайшая запись и прошедшие в столбик, кнопки во всю ширину. */
+    .storefront .wb-card { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 20px 18px; }
+    .storefront .wb-time { font-size: 1.6rem; }
+    .storefront .wb-open { width: 100%; justify-content: center; }
+    .storefront .wb-next-empty { flex-direction: column; align-items: stretch; gap: 12px; padding: 18px; }
+    .storefront .wb-next-empty .btn { justify-content: center; }
+    .storefront .wb-past { padding: 4px 18px; }
+    .storefront .wb-row { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 14px 0; }
+    .storefront .wb-row-date { grid-column: 1 / -1; font-size: .84rem; }
+}
+@media (max-width: 760px) {
+    .storefront .acc-title { font-size: 1.5rem; margin-bottom: 14px; }
+}
+@media (max-width: 760px) {
+    /* Этап 6, правки с телефона пользователя (01.12.2026). */
+    /* Подсказки в чёрной шапке мойки тянутся до края ряда, как кнопки категорий. «в 2ГИС» прижата вправо. */
+    .storefront .wash-hero-facts li { flex: 1 1 auto; }
+    .storefront .wash-hero-facts a { margin-left: auto; }
+    /* «Вы записаны»: «Когда» на всю ширину, «Где» и «Услуга» рядом, без пустой правой половины. */
+    .storefront .wash-ticket { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 14px; margin-top: 16px; padding-top: 16px; }
+    .storefront .wash-ticket > div:first-child { grid-column: 1 / -1; }
+    .storefront .wash-ticket dd { font-size: .95rem; }
+    /* «Отменить запись» по центру под кнопкой. */
+    .storefront .placed-actions form:has(.placed-cancel) { justify-content: center; }
+    .storefront .placed-cancel { padding: 6px 8px; }
+}
+
+/* ==========================================================================
+   01.12.2026: своё окно подтверждения на витрине (вместо окна браузера), forms.js создаёт <dialog class="confirm-sheet">.
+   Компьютер: белая карточка по центру. Телефон: лист снизу экрана, кнопки во всю ширину.
+   ========================================================================== */
+.storefront .confirm-sheet {
+    border: 0; padding: 0; background: transparent; max-width: none; max-height: none;
+    width: min(420px, calc(100vw - 32px)); margin: auto; overflow: visible;
+}
+.storefront .confirm-sheet::backdrop { background: rgba(15, 15, 15, .45); }
+.storefront .confirm-sheet-box {
+    background: var(--surface); color: var(--ink); border-radius: var(--radius-xl); padding: 26px 24px 22px;
+    display: grid; gap: 10px; box-shadow: 0 24px 60px rgba(0, 0, 0, .18);
+}
+.storefront .confirm-sheet-title { margin: 0; font-family: var(--font-display); font-size: 1.2rem; line-height: 1.25; }
+.storefront .confirm-sheet-text { margin: 0; color: var(--ink-soft); font-size: .94rem; line-height: 1.45; }
+.storefront .confirm-sheet-actions { display: flex; gap: 10px; margin-top: 10px; }
+.storefront .confirm-sheet-actions .btn { flex: 1; min-height: 50px; border-radius: 999px; justify-content: center; }
+.storefront .confirm-sheet-yes { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
+.storefront .confirm-sheet-yes:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
+.storefront .confirm-sheet[open] { animation: confirm-in .18s ease-out; }
+@keyframes confirm-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .storefront .confirm-sheet[open] { animation: none; } }
+@media (max-width: 760px) {
+    .storefront .confirm-sheet { width: 100vw; margin: auto 0 0; }
+    .storefront .confirm-sheet-box { border-radius: 26px 26px 0 0; padding: 24px 18px calc(18px + env(safe-area-inset-bottom, 0px)); }
+    .storefront .confirm-sheet-actions { flex-direction: column; }
+}
+
+/* 01.12.2026: отменённая запись на мойку видна сразу (просьба пользователя): красная метка «Отменена» над заголовком,
+   билет приглушён, время зачёркнуто. Галочка/крестик в круге на компьютере остаётся, на телефоне скрыт (этап 5). */
+.storefront .wash-off-badge {
+    justify-self: start; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 8px;
+    padding: 4px 12px 4px 8px; border-radius: 999px; background: var(--accent-strong); color: #fff;
+    font-size: .8rem; font-weight: 700;
+}
+.storefront .wash-booked.is-cancelled .placed-text { display: grid; }
+.storefront .wash-booked.is-cancelled .placed-ico { background: var(--accent-strong); color: #fff; }
+.storefront .wash-booked.is-cancelled .wash-ticket { opacity: .55; }
+.storefront .wash-booked.is-cancelled .wash-ticket dd b { text-decoration: line-through; text-decoration-thickness: 2px; }

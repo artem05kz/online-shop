@@ -76,7 +76,7 @@
                                    data-name="@service.Name" data-minutes="@service.Minutes">
                             <span class="wash-service-text">
                                 <b>@service.Name</b>
-                                <span class="muted">@service.Text</span>
+                                <span class="muted">@Typo.Text(service.Text)</span>
                             </span>
                             <span class="wash-service-meta">
                                 <span>≈ @(service.Minutes >= 60 && service.Minutes % 60 == 0 ? $"{service.Minutes / 60} ч" : service.Minutes >= 60 ? $"{service.Minutes / 60} ч {service.Minutes % 60} мин" : $"{service.Minutes} мин")</span>

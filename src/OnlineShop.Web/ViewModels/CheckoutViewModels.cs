@@ -43,8 +43,15 @@ public class CheckoutForm
     [Display(Name = "Оплата")]
     public PaymentMethod PaymentMethod { get; set; } = PaymentMethod.Cash;
 
+    /// <summary>
+    /// Не длиннее 500 знаков (01.12.2026, как у записи на мойку): без предела очень длинный текст попадал бы
+    /// в заказ, а сообщение менеджеру в Telegram длиннее 4096 знаков не отправляется.
+    /// </summary>
     [Display(Name = "Комментарий к заказу")]
+    [StringLength(MaxComment, ErrorMessage = TooLong)]
     public string? Comment { get; set; }
+
+    public const int MaxComment = 500;
 
     public bool AcceptPrivacy { get; set; }
 

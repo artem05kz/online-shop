@@ -188,6 +188,7 @@ public class WashController(ShopDbContext db, WashSlots slots, OrderAlerts alert
             Booking = booking,
             Products = products,
             JustBooked = TempData["WashBooked"] is true,
+            JustCancelled = TempData["WashCancelled"] is true,
             CanCancel = booking.Holds && booking.StartsAt > WashSlots.Now(),
         });
     }
@@ -206,7 +207,8 @@ public class WashController(ShopDbContext db, WashSlots slots, OrderAlerts alert
             booking.Status = WashBookingStatus.Cancelled;
             await db.SaveChangesAsync();
             alerts.EnqueueBooking(booking.Id, $"{Request.Scheme}://{Request.Host}", cancelled: true);
-            TempData.Flash("Запись отменена. Время освободилось для других.");
+            // 01.12.2026: вместо всплывающей подсказки страница сама показывает «Вы отменили запись».
+            TempData["WashCancelled"] = true;
         }
         return Redirect(LinkPath(booking));
     }

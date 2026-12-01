@@ -17,7 +17,7 @@
     @if (User.Identity?.IsAuthenticated != true)
     {
         @* Регистрация не нужна: достаточно имени и телефона. Вход — только для тех, кто хочет историю заказов. *@
-        <p class="co-guest">Без регистрации, нужны только имя и телефон. Есть аккаунт? <a href="@ShopUrls.Login?returnUrl=@Uri.EscapeDataString("/orders/checkout")">Войти</a></p>
+        <p class="co-guest">Без регистрации, нужны только имя и телефон. <span class="co-guest-login">Есть аккаунт? <a href="@ShopUrls.Login?returnUrl=@Uri.EscapeDataString("/orders/checkout")">Войти</a></span></p>
     }
 </div>
 
@@ -120,7 +120,8 @@
                 </div>
                 <div class="form-row">
                     <label asp-for="Form.Comment"></label>
-                    <textarea class="field" asp-for="Form.Comment" rows="3" placeholder="Например: позвонить за час до доставки"></textarea>
+                    <textarea class="field" asp-for="Form.Comment" rows="3" maxlength="@CheckoutForm.MaxComment" placeholder="Например: позвонить за час до доставки"></textarea>
+                    <span class="errorlist" asp-validation-for="Form.Comment"></span>
                 </div>
             </section>
 

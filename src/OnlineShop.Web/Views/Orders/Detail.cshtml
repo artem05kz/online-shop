@@ -174,22 +174,3 @@ else if (!byLink)
         </div>
     </aside>
 </div>
-
-@section Scripts {
-    @if (byLink && justPlaced)
-    {
-        <script nonce="@Context.CspNonce()">
-            // «Скопировать ссылку»: адрес этой страницы в буфер обмена, на кнопке ненадолго «Ссылка скопирована».
-            document.querySelector('[data-copy-link]')?.addEventListener('click', async (e) => {
-                const label = e.currentTarget.querySelector('span');
-                try {
-                    await navigator.clipboard.writeText(location.href);
-                    label.textContent = 'Ссылка скопирована';
-                } catch {
-                    label.textContent = 'Скопируйте адрес страницы';
-                }
-                setTimeout(() => { label.textContent = 'Скопировать ссылку'; }, 2500);
-            });
-        </script>
-    }
-}

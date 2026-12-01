@@ -181,15 +181,16 @@
     <div class="cm-foot">
         @if (!string.IsNullOrEmpty(contact?.Phone))
         {
-            <a class="cm-phone" href="tel:@contact.PhoneLink">@Icons.Get("phone", 18) <span><b>@contact.Phone</b><small>@(string.IsNullOrEmpty(contact.Whatsapp) ? "Позвонить" : "Звонок и WhatsApp")</small></span></a>
+            <a class="cm-phone" href="tel:@contact.PhoneLink">@Icons.Get("phone", 18) <span class="cm-long"><b>@contact.Phone</b><small>@(string.IsNullOrEmpty(contact.Whatsapp) ? "Позвонить" : "Звонок и WhatsApp")</small></span><span class="cm-short">Позвонить</span></a>
         }
-        <a class="cm-stores" asp-controller="Stores" asp-action="Index">@Icons.Get("pin", 18) Адреса магазинов</a>
-        @* На телефоне (26.11) в шапке нет места для этих ссылок: они здесь, в меню. *@
-        <a class="cm-stores cm-phone-only" href="@OnlineShop.Web.Controllers.WashController.PageUrl">@Icons.Get("car", 18) Запись на мойку</a>
+        <a class="cm-stores" asp-controller="Stores" asp-action="Index">@Icons.Get("pin", 18) <span class="cm-long">Адреса магазинов</span><span class="cm-short">Магазины</span></a>
+        @* На телефоне (26.11) в шапке нет места для этих ссылок: они здесь, в меню.
+           01.12.2026: на телефоне низ меню рядом значков с короткими подписями (cm-short), чтобы список каталога был виден. *@
+        <a class="cm-stores cm-phone-only" href="@OnlineShop.Web.Controllers.WashController.PageUrl">@Icons.Get("car", 18) <span class="cm-long">Запись на мойку</span><span class="cm-short">Мойка</span></a>
         <a class="cm-stores cm-phone-only" asp-controller="Favorites" asp-action="Index">@Icons.Get("heart", 18) <span>Избранное</span>@if (nav.FavoritesCount > 0) {<b class="cm-badge">@nav.FavoritesCount</b>}</a>
         @if (AdminAccess.HasPanel(User))
         {
-            <a class="cm-stores cm-phone-only" href="@AdminAccess.Home(User)">@Icons.Get("dashboard", 18) Админка</a>
+            <a class="cm-stores cm-phone-only" href="@AdminAccess.Home(User)">@Icons.Get("dashboard", 18) <span>Админка</span></a>
         }
     </div>
 </nav>

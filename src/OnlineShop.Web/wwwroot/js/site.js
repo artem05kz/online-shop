@@ -192,3 +192,39 @@
         });
     });
 })();
+
+// «Скопировать ссылку» (кнопка с data-copy-link на «Заказ принят» и странице записи на мойку), 01.12.2026.
+// Новый способ (navigator.clipboard) браузер разрешает только на https и localhost: с телефона по Wi-Fi
+// (http://192.168…) он не работал, и кнопка писала «Скопируйте адрес страницы». Теперь запасной способ через
+// скрытое поле и команду copy, он работает и на http. Подсказка «скопируйте сами» только если не сработали оба.
+(function () {
+    function copyOld(text) {
+        var field = document.createElement('textarea');
+        field.value = text;
+        field.setAttribute('readonly', '');
+        field.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+        document.body.appendChild(field);
+        field.select();
+        field.setSelectionRange(0, text.length);
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(field);
+        return ok;
+    }
+
+    document.addEventListener('click', function (event) {
+        var button = event.target.closest && event.target.closest('[data-copy-link]');
+        if (!button) return;
+        var label = button.querySelector('span') || button;
+        var text = location.href;
+        var done = function (ok) {
+            label.textContent = ok ? 'Ссылка скопирована' : 'Скопируйте адрес страницы';
+            setTimeout(function () { label.textContent = 'Скопировать ссылку'; }, 2500);
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(copyOld(text)); });
+        } else {
+            done(copyOld(text));
+        }
+    });
+})();

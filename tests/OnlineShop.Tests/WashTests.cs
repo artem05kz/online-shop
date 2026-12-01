@@ -75,7 +75,8 @@ public class WashTests(TempShopFactory factory) : IClassFixture<TempShopFactory>
         Assert.StartsWith("/wash/booking/", link);
         var page = await Page(client, link);
         Assert.Contains("Вы записаны на мойку", page);
-        Assert.Contains("+7 701 555-44-33", page);
+        Assert.DoesNotContain("+7 701 555-44-33", page);   // 01.12.2026: номер клиента на странице записи не показываем
+        Assert.Contains("администратор вам перезвонит", page);
         Assert.Contains("Комплексная мойка", page);
 
         Assert.Equal(HttpStatusCode.Redirect, (await BookFresh(wash.Key, "10:30", name + "-2", Tomorrow)).StatusCode);
@@ -105,6 +106,11 @@ public class WashTests(TempShopFactory factory) : IClassFixture<TempShopFactory>
         var cancelled = await Post(client, link + "/cancel", cancelToken);
         Assert.Equal(HttpStatusCode.Redirect, cancelled.StatusCode);
         Assert.Equal(WashBookingStatus.Cancelled, Db(db => db.WashBookings.Single(b => b.Name == name).Status));
+        // 01.12.2026: страница сразу говорит, что запись отменена клиентом; при повторном открытии без «Вы отменили».
+        var afterCancel = await Page(client, link);
+        Assert.Contains("Запись отменена", afterCancel);
+        Assert.Contains("Вы отменили запись", afterCancel);
+        Assert.DoesNotContain("Вы отменили запись", await Page(client, link));
         Assert.Equal(HttpStatusCode.Redirect, (await BookFresh(wash.Key, "10:00", name + "-6", Tomorrow)).StatusCode);
         await factory.Telegram.WaitForMessage(WashAdminChat, m => m.Text.Contains(name) && m.Text.Contains("отменил"));
     }
