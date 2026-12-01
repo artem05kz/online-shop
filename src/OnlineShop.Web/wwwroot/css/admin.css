@@ -1709,3 +1709,285 @@ body.admin .ps-card .bn-actions > .btn, body.admin .ps-card .bn-actions form > .
 .im-drops { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .fx-drop { min-width: 0; }
 .fx-drop.has-file .fx-drop-file { white-space: pre-line; overflow-wrap: anywhere; border-radius: 16px; line-height: 1.5; }
+
+
+/* ==========================================================================
+   Мобильная версия, этап 8 (02.12.2026): панель на телефоне.
+   По решению пользователя только то, что нужно «на бегу»: главная, заказы, карточка заказа, мойка
+   (расписание, записи, клиенты, новая запись). Товары, 1С, отчёты, баннеры под телефон не переделываем.
+   Строки-таблицы компьютера на телефоне становятся карточками: главное сверху, кнопка во всю ширину снизу.
+   ========================================================================== */
+@media (max-width: 760px) {
+    /* Кнопка «Меню»: счётчик новых заказов в одну строку, длинное название раздела сокращается многоточием. */
+    .admin-menu-btn .where { flex: 1 1 auto; min-width: 0; text-align: left; }
+    .admin-menu-btn .a-count { flex: none; white-space: nowrap; }
+
+    /* Поиск и «Звук» в одну строку: у звука остаётся только кружок (зелёный: включён, серый: выключен). */
+    .admin-top { gap: 8px; padding: 10px 14px 4px; }
+    .admin-search { min-width: 0; padding: 0 14px; }
+    .admin-search input { font-size: 16px; }
+    .admin-sound { flex: none; width: 48px; height: 48px; padding: 0; margin-left: auto; justify-content: center; }
+    .admin-sound span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .admin-sound i { width: 12px; height: 12px; }
+
+    /* Поля 16 px: иначе iPhone увеличивает страницу при вводе. */
+    body.admin .field, body.admin .select, body.admin textarea { font-size: 16px; }
+
+    /* Заголовок страницы и кнопки рядом с ним: кнопки делят ряд. */
+    .admin-main h1 { margin-bottom: 12px; }
+    .admin-head { gap: 8px; }
+    .admin-head > .btn { flex: 1 1 auto; justify-content: center; min-height: 46px; }
+    .wash-view { margin-left: 0; }
+
+    /* ---------- Главная панели ---------- */
+    /* Цифры дня: выручка во всю ширину, «Заказов» и «Мойка» рядом, «За 7 дней» последней во всю ширину.
+       Раньше четыре плитки стояли в ряд, и страница была шире экрана. */
+    .dash-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .dash-kpis > :first-child, .dash-kpis > .kpi-week { grid-column: 1 / -1; }
+    .dash-kpis > .kpi-week { order: 1; }
+    .kpi { min-width: 0; }
+    .kpi-value { font-size: 1.7rem; }
+    /* Новые заказы: «Позвонить» и «Открыть» делят ряд под именем. */
+    /* Номер в одной строке с именем и суммой, под ними вся ширина: время, количество, кнопки.
+       Раньше номер стоял отдельной колонкой, и под ним пустовало место (правка пользователя 02.12). */
+    .dash-head h1 { font-size: 1.35rem !important; white-space: nowrap; }
+    .dash-order {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-areas: "num name sum" "meta meta meta" "act act act";
+        gap: 4px 10px; align-items: baseline;
+    }
+    .dash-order-who { display: contents; }
+    .dash-order-who b { grid-area: name; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dash-order-who small { grid-area: meta; }
+    .dash-order-actions { margin-top: 8px; }
+    .dash-order-actions .btn { flex: 1 1 auto; min-height: 44px; justify-content: center; }
+    /* Мойка сегодня: время слева, имя и услуга, под ними статус (раньше статус сжимал имя в столбик). */
+    .dash-wash { grid-template-columns: 52px minmax(0, 1fr); gap: 4px 12px; align-items: start; }
+    .dash-wash-time { grid-row: 1 / span 2; }
+    .dash-wash > .a-status, .dash-wash > .wash-wait, .dash-wash > .wash-late { grid-column: 2; justify-self: start; }
+    /* «Заканчивается» в одну колонку: в две названия товаров рвались по слову на строку. */
+    .dash-low-wide .dash-list { grid-template-columns: minmax(0, 1fr); }
+    .dash-low-wide .dash-list > li:nth-child(2) { border-top: 1px solid var(--a-line); }
+
+    /* ---------- Заказы: строка таблицы становится карточкой ----------
+       Номер и время слева, сумма справа; кто и куда; внизу статус и кнопка следующего шага. */
+    /* Фильтры по статусу сеткой в две колонки, плитки одной ширины: подпись слева, число справа.
+       Нечётная последняя («Все») во всю ширину. Раньше капсулы разной длины рассыпались лесенкой. */
+    .o-bar { display: block; }
+    .o-bar .o-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .o-bar .o-tab { justify-content: space-between; min-height: 48px; padding: 6px 10px 6px 14px; border-radius: 14px; line-height: 1.2; }
+    .o-bar .o-tab:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .o-tab { min-height: 40px; }
+    .o-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "num sum" "who who" "get get" "act act";
+        gap: 10px 12px; padding: 14px 16px;
+    }
+    .o-num { grid-area: num; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+    .o-num b { font-size: 1.15rem; }
+    .o-num small { display: inline; }
+    .o-pics { display: none; }
+    .o-who { grid-area: who; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+    .o-who b { max-width: 100%; }
+    .o-phone { margin-top: 0; }
+    .o-get { grid-area: get; }
+    .o-get small { white-space: normal; }
+    .o-sum { grid-area: sum; text-align: right; }
+    .o-sum b { font-size: 1.15rem; }
+    .o-act { grid-area: act; flex-direction: row; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px solid var(--a-line); }
+    .o-act form { flex: 1 1 auto; min-width: 0; }
+    .o-act .btn { width: 100%; min-height: 44px; justify-content: center; white-space: normal; text-align: center; }
+    .o-search { width: 100%; }
+    .o-search .field { flex: 1 1 auto; width: auto; min-width: 0; }
+
+    /* ---------- Карточка заказа ---------- */
+    .od-flow { flex-direction: column; align-items: stretch; gap: 14px; }
+    /* Шаги заказа столбиком: в четыре колонки подписи «Подтверждён», «Доставляется» рвались посреди слова. */
+    .od-steps { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .od-steps li { flex-direction: row; align-items: center; gap: 12px; font-size: .95rem; }
+    .od-steps i { flex: none; width: 36px; }
+    .od-next .btn, .od-flow > form .btn { width: 100%; min-height: 50px; justify-content: center; }
+    .od-form-cols { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    /* Количество: таблица в карточки. Название и сумма сверху, «− 2 +» и «Убрать» под ними. */
+    .od-qty, .od-qty tbody { display: block; }
+    .od-qty tr {
+        display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px;
+        margin-bottom: 8px; padding: 12px; border-radius: 14px; background: var(--a-bg);
+    }
+    .od-qty td, .od-qty td:first-child, .od-qty td:last-child { display: block; width: auto; min-width: 0; padding: 0; border-radius: 0; background: none; }
+    .od-qty tr.row-edited { background: #fff3b0; box-shadow: inset 4px 0 0 var(--a-ink); }
+    .od-qty tr.row-edited > td, .od-qty tr.row-edited > td:first-child { background: none !important; box-shadow: none; }
+    .od-qty td.od-qty-item { display: flex; grid-column: 1; grid-row: 1; align-items: flex-start; gap: 10px; }
+    .od-qty-sum { grid-column: 2; grid-row: 1; align-self: start; min-width: 0; }
+    .od-qty-step { grid-column: 1; grid-row: 2; }
+    .od-qty-del { grid-column: 2; grid-row: 2; }
+
+    /* ---------- Мойка: расписание ---------- */
+    /* Пояснение про адрес, часы и Telegram на телефоне не показываем (правка пользователя 02.12):
+       администратор его знает, а на телефоне оно отодвигало расписание вниз. На компьютере остаётся. */
+    .wash-lead { display: none; }
+    /* Пять дней без прокрутки вбок: три в первом ряду, два во втором. */
+    .wash-days { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-bottom: 18px; }
+    .wash-day { grid-column: span 2; padding: 10px 10px 12px; border-radius: 14px; }
+    .wash-day:nth-child(n+4) { grid-column: span 3; }
+    .wash-day-name { font-size: .9rem; }
+    .wash-day-date, .wash-day-count { font-size: .8rem; }
+    .wash-day-count { margin-top: 4px; }
+    .wash-day-wait { font-size: .72rem; }
+    /* Стрелки и дата в одну строку, подсказка под ними. */
+    .wash-daybar { flex-wrap: wrap; gap: 8px 10px; }
+    .admin-main .wash-daybar .wash-title { flex: 1 1 0; min-width: 0; font-size: 1.05rem; text-align: center; }
+    .wash-arrow { width: 44px; height: 44px; flex: none; }
+    .wash-daybar-hint { flex-basis: 100%; order: 3; margin-left: 0; }
+    /* Календарь по местам: уже колонка часов, подписи мест меньше. */
+    .wash-cal { padding: 12px 8px 12px; }
+    .wash-cal-head, .wash-cal-body { grid-template-columns: 40px repeat(var(--boxes), minmax(0, 1fr)); }
+    .wash-cal-box { min-width: 0; padding: 0 4px; font-size: .8rem; overflow-wrap: anywhere; }
+    .wash-cal-box small { font-size: .7rem; }
+    .wash-cblock { left: 2px; right: 2px; }
+    .wash-cblock-time { padding: 3px 6px; }
+    .wash-cblock b { padding: 3px 6px 0; font-size: .8rem; }
+    .wash-cblock small { padding: 0 6px; font-size: .72rem; }
+    .wash-legend { gap: 6px 14px; }
+    /* Неделя: названия дней («Пятница», «Воскресенье») в узкие колонки не входят, остаются даты «2 дек.»;
+       названия дней видны в карточках над календарём. */
+    .wash-week { padding: 12px 8px 12px; }
+    .wash-week-head, .wash-week-body { grid-template-columns: 40px repeat(5, minmax(0, 1fr)); }
+    .wash-week-head a { min-width: 0; padding: 0 4px; font-size: 0; }
+    .wash-week-head small { font-size: .78rem; white-space: nowrap; }
+    .wash-week-head a.is-today small { font-weight: 700; }
+
+    /* Список записей: карточка. Время и цена сверху, клиент и услуга, внизу статус и кнопки во всю ширину. */
+    .wash-card {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "time money" "who who" "service service" "actions actions";
+        gap: 10px 12px; padding: 14px 16px 16px 14px;
+    }
+    .wash-card-time { grid-area: time; display: flex; align-items: baseline; gap: 10px; }
+    .wash-card-time b { font-size: 1.35rem; }
+    .wash-card-time span { margin-top: 0; }
+    .wash-card-who { grid-area: who; }
+    .wash-card-service { grid-area: service; }
+    .wash-card-money { grid-area: money; text-align: right; }
+    .wash-card-actions { grid-area: actions; padding-top: 12px; border-top: 1px solid var(--a-line); }
+    body.admin .wash-card-actions .btn { height: 48px; min-height: 48px; }
+    body.admin .wash-card-actions .btn.wash-second { height: 44px; min-height: 44px; }
+
+    /* ---------- Клиенты мойки: строка в карточку ----------
+       Имя и машина, телефон, три числа в ряд (помыли, не приехал, оплатил), внизу последний визит. */
+    .wc-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px; padding: 14px 16px; }
+    .wc-ava { display: none; }
+    .wc-who, .wc-row > .o-phone, .wc-when { grid-column: 1 / -1; }
+    .wc-row > .o-phone { justify-self: start; margin-top: -4px; }
+    .wc-num { padding-top: 10px; border-top: 1px solid var(--a-line); }
+    .wc-when { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .wc-when small { order: -1; }
+
+    /* Карточка клиента: пять чисел плитками (главное во всю ширину, остальные по две),
+       визиты вместо таблицы в пять колонок строками: дата и статус, услуга и цена, оплата. */
+    .wc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .wc-kpis .is-main { grid-column: 1 / -1; }
+    .wc-kpis div { min-width: 0; padding: 12px 14px; }
+    .wc-kpis b { font-size: 1.25rem; }
+    .wc-table, .wc-table tbody { display: block; }
+    .wc-table thead { display: none; }
+    .wc-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--a-line); }
+    .wc-table td, .wc-table td:last-child { display: block; min-width: 0; padding: 0; border: 0; text-align: left; }
+    .wc-table td:nth-child(1) { grid-column: 1; grid-row: 1; }
+    .wc-table td:nth-child(5) { grid-column: 2; grid-row: 1; }
+    .wc-table td:nth-child(2) { grid-column: 1; grid-row: 2; color: var(--a-ink-soft); }
+    .wc-table td:nth-child(3) { grid-column: 2; grid-row: 2; text-align: right; font-weight: 600; white-space: nowrap; }
+    .wc-table td:nth-child(4) { grid-column: 1 / -1; grid-row: 3; color: var(--a-muted); font-size: .86rem; }
+    .wc-table td:nth-child(4)::before { content: "Оплата: "; }
+    /* «Записать снова» во всю ширину, «Позвонить» и «WhatsApp» делят ряд под ней. */
+    .wc-actions { gap: 8px; }
+    .wc-actions .btn { flex: 1 1 40%; justify-content: center; min-height: 48px; }
+    .wc-actions .btn:first-child { flex-basis: 100%; }
+    /* Следующая запись: значок и текст в строку, статус под текстом. */
+    .wc-nextbox { grid-template-columns: 44px minmax(0, 1fr); gap: 6px 12px; align-items: start; }
+    .wc-nextbox-mark { width: 44px; height: 44px; }
+    .wc-nextbox > .a-status { grid-column: 2; justify-self: start; }
+
+    /* ---------- Запись: карточка и форма ---------- */
+    .wash-facts { grid-template-columns: 96px minmax(0, 1fr); }
+    .wf-price { max-width: none; }
+    .wf-date { margin: 10px 0 0 !important; }
+    .wf-times { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .wf-time span { height: 44px; }
+
+    /* Панель «Сохранить» внизу экрана: главная кнопка шире «Отмены», пояснение мелко под ними. */
+    .savebar { border-radius: 22px; padding: 10px; gap: 8px; }
+    .savebar .btn { min-height: 48px; padding: 0 14px; white-space: nowrap; }
+    .savebar .btn:first-child { flex: 2 1 0; }
+    .savebar .note { padding: 0 6px; font-size: .82rem; line-height: 1.35; }
+}
+/* Узкие телефоны (до 374 px), этап 8: фильтры заказов мельче, график недели уже. */
+@media (max-width: 374px) {
+    .o-bar .o-tab { gap: 6px; padding: 6px 8px 6px 10px; font-size: .8rem; }
+    .o-bar .o-tab span { min-width: 22px; padding: 0 5px; }
+    .kpi-week { padding-right: 128px; }
+    .kpi-bars { right: 14px; width: 108px; gap: 4px; }
+    .kpi-bar small { font-size: .62rem; }
+}
+
+/* ==========================================================================
+   Мобильная версия, этап 8, дополнение (02.12.2026, решение пользователя):
+   на телефоне в панели только Главная, Заказы, Записи на мойку, Отчёты и Отзывы.
+   Остальные разделы (товары, цены, 1С, настройки сайта) из меню телефона скрыты (класс .pc-only),
+   если такой раздел открыли по ссылке, сверху подсказка .admin-pc-note. На компьютере всё как было.
+   ========================================================================== */
+.admin-nav-note, .admin-pc-note { display: none; }
+@media (max-width: 760px) {
+    .admin-nav .pc-only, .admin-main .pc-only { display: none !important; }
+    .admin-nav-note.admin-nav-note { display: block; margin: 8px 0 0; padding: 10px 12px 0; border-top: 1px solid #2a2a27; color: #8f8f87; font-size: .84rem; line-height: 1.4; }
+    .admin-pc-note { display: flex; align-items: flex-start; gap: 10px; margin: 4px 0 16px; padding: 12px 14px; border-radius: 14px; background: #fff8e0; border: 1px solid #f2dc8a; font-size: .9rem; line-height: 1.4; }
+    .admin-pc-note svg { flex: none; margin-top: 1px; }
+    /* На короткой странице чёрная шапка растягивалась на пол-экрана: высота строк сетки по содержимому. */
+    .admin-shell { grid-template-rows: auto 1fr; }
+
+    /* ---------- Отзывы ---------- */
+    /* Фото и текст отзыва рядом, кнопки «Опубликовать», «Отклонить», «Удалить» под ними во всю ширину. */
+    .rv-card { grid-template-columns: 52px minmax(0, 1fr); gap: 12px 14px; padding: 14px 16px 16px 14px; }
+    .rv-card .pl-thumb { width: 52px; height: 52px; }
+    .rv-actions { grid-column: 1 / -1; min-width: 0; padding-top: 12px; border-top: 1px solid var(--a-line); }
+    body.admin .rv-actions .btn { min-height: 46px; }
+
+    /* ---------- Отчёты ---------- */
+    .rp-period { display: block; }
+    .rp-period .o-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .rp-period .o-tab { justify-content: center; min-height: 44px; }
+    /* Свои даты: «с» и «по» в одну строку, «Показать» под ними во всю ширину. */
+    .rp-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 10px; border-radius: 18px; }
+    .rp-dates label { min-width: 0; }
+    .rp-dates input { min-width: 0; width: 100%; font-size: 16px; padding: 0 4px; }
+    .rp-dates .btn { grid-column: 1 / -1; margin: 0; min-height: 44px; justify-content: center; }
+    .rp-range b { font-size: 1rem; }
+    /* Итоги: выручка во всю ширину, остальные по две. */
+    .rp-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .rp-kpi { min-width: 0; padding: 14px 16px; }
+    .rp-kpi-main { grid-column: 1 / -1; }
+    .rp-kpi .v { font-size: 1.35rem; }
+    .rp-kpi-main .v { font-size: 1.8rem; }
+    .rp-kpi p { margin-top: 10px; }
+    /* График по дням: подпись у каждого пятого дня, иначе даты налезают друг на друга. */
+    .rp-chart .bars { height: 180px; gap: 2px; }
+    .rp-chart .bar:not(:nth-child(5n+1)) .bar-label { display: none; }
+    .rp-chart .dash-card-head { flex-wrap: wrap; }
+    .rp-max { margin-left: 0; flex-basis: 100%; }
+    /* «Как получают» и «Категории» друг под другом. */
+    .rp-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .rp-legend li { grid-template-columns: 12px minmax(0, 1fr) auto 44px; gap: 10px; }
+    /* «Что покупают»: место и фото слева, название, под ним штуки и выручка с полоской. */
+    .rp-toplist li { grid-template-columns: 22px 44px minmax(0, 1fr) auto; grid-template-areas: "n pic name name" "n pic qty rev"; gap: 6px 10px; }
+    .rp-toplist li::before { grid-area: n; }
+    .rp-toplist img, .rp-toplist .rp-nophoto { grid-area: pic; }
+    .rp-toplist .rp-name { grid-area: name; }
+    .rp-toplist .rp-qty { grid-area: qty; text-align: left; align-self: center; }
+    .rp-toplist .rp-rev { grid-area: rev; min-width: 120px; }
+    /* Мойка: пять чисел плитками по две (первая во всю ширину), три списка друг под другом. */
+    .rp-wash-top { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .rp-wash-top div { min-width: 0; padding: 12px 14px; }
+    .rp-wash-top div:first-child { grid-column: 1 / -1; }
+    .rp-wash-top b { font-size: 1.3rem; }
+    .rp-wash-cols { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+}

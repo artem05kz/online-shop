@@ -13,6 +13,9 @@
     var washWaiting = await Db.WashBookings.CountAsync(b => b.Status == WashBookingStatus.New && b.StartsAt >= washDay);
     var userName = User.Identity?.Name ?? "";
     string Active(string name) => section == name ? "active" : "";
+    // Телефон (02.12.2026, решение пользователя): под телефон сделаны только эти разделы, остальные в меню телефона скрыты.
+    // Если такой раздел всё же открыли с телефона по ссылке, сверху подсказка «удобнее на компьютере».
+    var mobileReady = section is null or "home" or "orders" or "wash" or "reports" or "reviews";
 }
 <!DOCTYPE html>
 <html lang="ru">
@@ -63,23 +66,24 @@
                 <span class="a-count" title="Ждут подтверждения" data-live="washWaiting" @(washWaiting > 0 ? "" : "hidden")>@washWaiting</span>
             </a>
             <a class="@Active("reports")" href="/admin/reports">@Icons.Get("chart") <span>Отчёты</span></a>
-            <h4>Каталог</h4>
-            <a class="@Active("products")" href="/admin/products">@Icons.Get("package") <span>Товары</span></a>
-            <a class="@Active("variants")" href="/admin/variants">@Icons.Get("tag") <span>Цены и остатки</span></a>
-            <a class="@Active("categories")" href="/admin/categories">@Icons.Get("layers") <span>Бренды и категории</span></a>
-            <a class="@Active("banners")" href="/admin/banners">@Icons.Get("image") <span>Баннеры</span></a>
+            <h4 class="pc-only">Каталог</h4>
+            <a class="pc-only @Active("products")" href="/admin/products">@Icons.Get("package") <span>Товары</span></a>
+            <a class="pc-only @Active("variants")" href="/admin/variants">@Icons.Get("tag") <span>Цены и остатки</span></a>
+            <a class="pc-only @Active("categories")" href="/admin/categories">@Icons.Get("layers") <span>Бренды и категории</span></a>
+            <a class="pc-only @Active("banners")" href="/admin/banners">@Icons.Get("image") <span>Баннеры</span></a>
             <a class="@Active("reviews")" href="/admin/reviews">@Icons.Get("star") <span>Отзывы</span>
                 <span class="a-count" title="Ждут проверки" data-live="pendingReviews" @(pendingReviews > 0 ? "" : "hidden")>@pendingReviews</span>
             </a>
-            <h4>Из 1С</h4>
-            <a class="@Active("import")" href="/admin/import">@Icons.Get("upload") <span>Загрузить товары</span></a>
-            <a class="@Active("import-stock")" href="/admin/import/stock">@Icons.Get("refresh") <span>Обновить остатки</span></a>
-            <h4>Сайт</h4>
-            <a class="@Active("stores")" href="/admin/stores">@Icons.Get("pin") <span>Адреса магазинов</span></a>
-            <a class="@Active("contacts")" href="/admin/contacts">@Icons.Get("phone") <span>Контакты</span></a>
-            <a class="@Active("users")" href="/admin/users">@Icons.Get("users") <span>Покупатели</span></a>
-            <a class="@Active("addresses")" href="/admin/addresses">@Icons.Get("truck") <span>Адреса доставки</span></a>
-            <a class="@Active("telegram")" href="/admin/telegram">@Icons.Get("send") <span>Уведомления в Telegram</span></a>
+            <h4 class="pc-only">Из 1С</h4>
+            <a class="pc-only @Active("import")" href="/admin/import">@Icons.Get("upload") <span>Загрузить товары</span></a>
+            <a class="pc-only @Active("import-stock")" href="/admin/import/stock">@Icons.Get("refresh") <span>Обновить остатки</span></a>
+            <h4 class="pc-only">Сайт</h4>
+            <a class="pc-only @Active("stores")" href="/admin/stores">@Icons.Get("pin") <span>Адреса магазинов</span></a>
+            <a class="pc-only @Active("contacts")" href="/admin/contacts">@Icons.Get("phone") <span>Контакты</span></a>
+            <a class="pc-only @Active("users")" href="/admin/users">@Icons.Get("users") <span>Покупатели</span></a>
+            <a class="pc-only @Active("addresses")" href="/admin/addresses">@Icons.Get("truck") <span>Адреса доставки</span></a>
+            <a class="pc-only @Active("telegram")" href="/admin/telegram">@Icons.Get("send") <span>Уведомления в Telegram</span></a>
+            <p class="admin-nav-note">Товары, цены, 1С и настройки сайта открывайте на компьютере.</p>
             }
         </nav>
         <div class="admin-me">
@@ -125,6 +129,10 @@
                     <span class="admin-flash-text">@string.Join(" ", flash.Where(m => m.Level == FlashLevel.Success).Select(m => m.Text))</span>
                     <button type="button" class="admin-flash-close" aria-label="Закрыть">×</button>
                 </div>
+            }
+            @if (!mobileReady)
+            {
+                <p class="admin-pc-note">@Icons.Get("info", 18) <span>Этот раздел сделан для компьютера. С телефона удобнее заказы, мойка и отчёты.</span></p>
             }
             @RenderBody()
         </main>

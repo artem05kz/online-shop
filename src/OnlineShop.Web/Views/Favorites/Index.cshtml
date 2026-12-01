@@ -12,10 +12,20 @@
     <nav class="cat-crumbs" aria-label="Вы здесь">
         <a asp-controller="Catalog" asp-action="Home">Главная</a>
         <span aria-hidden="true">/</span>
+        @if (signedIn)
+        {
+            <a href="@ShopUrls.Profile">Профиль</a>
+            <span aria-hidden="true">/</span>
+        }
         <span>Избранное</span>
     </nav>
     <h1>Избранное</h1>
     <p class="cat-count">@(Model.Count == 0 ? "Пока ничего не отмечено" : $"{Model.Count} {Plural.Products(Model.Count)}")</p>
+    @* 01.12.2026: из кабинета в избранное попадают через меню кабинета, обратно нужна явная кнопка (просьба пользователя). *@
+    @if (signedIn)
+    {
+        <a class="fav-back" href="@ShopUrls.Profile">@Icons.Get("arrow-left", 16) В профиль</a>
+    }
     @if (Model.Count > 0 && !signedIn)
     {
         <p class="fav-note">@Icons.Get("heart", 16)<span>Избранное сохранено в этом браузере. <a href="@ShopUrls.Login?ReturnUrl=/favorites">Войдите</a>, чтобы оно было видно и с телефона, и с компьютера, а о поступлении товаров, которых сейчас нет, приходило письмо.</span></p>

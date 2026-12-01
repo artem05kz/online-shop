@@ -162,8 +162,9 @@
     </div>
 </div>
 
-<h2 class="dash-section">Что сделать</h2>
-<div class="quick-grid">
+@* На телефоне «Что сделать» и «Каталог» скрыты (02.12.2026): их плитки ведут в разделы для компьютера. *@
+<h2 class="dash-section pc-only">Что сделать</h2>
+<div class="quick-grid pc-only">
     <a class="quick-card" href="/admin/variants">
         <span class="qc-icon">@Icons.Get("tag", 24)</span>
         <span class="qc-title">Поменять цену или остаток</span>
@@ -210,8 +211,8 @@
     }
 </section>
 
-<h2 class="dash-section">Каталог</h2>
-<div class="stats">
+<h2 class="dash-section pc-only">Каталог</h2>
+<div class="stats pc-only">
     <a class="stat" href="/admin/products"><div class="v">@Model.Products</div><div class="l">товаров всего</div></a>
     <a class="stat@(Model.NoPhoto > 0 ? " is-warn" : "")" href="/admin/products?filter=nophoto"><div class="v">@Model.NoPhoto</div><div class="l">без фото</div></a>
     <a class="stat@(Model.NoPrice > 0 ? " is-warn" : "")" href="/admin/products?filter=noprice"><div class="v">@Model.NoPrice</div><div class="l">с фасовкой без цены</div></a>

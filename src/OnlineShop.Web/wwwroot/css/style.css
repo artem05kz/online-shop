@@ -3816,10 +3816,10 @@ html:has(body.storefront) { scroll-behavior: smooth; }
     .storefront .wash-upsell .section-head h2 { font-size: 1.25rem; }
 }
 @media (max-width: 760px) {
-    /* Кабинет на телефоне (временно, до этапа 7): одна колонка, сначала содержимое страницы, меню кабинета под ним.
+    /* Кабинет на телефоне: одна колонка (меню кабинета сверху плитками, см. «этап 7» ниже).
        Раньше меню стояло слева, как на компьютере, и страница была шире экрана (745 px при 390). */
     .storefront .acc { grid-template-columns: minmax(0, 1fr); gap: 16px; margin: 12px 0 32px; }
-    .storefront .acc-main { order: -1; min-width: 0; }
+    .storefront .acc-main { min-width: 0; }
     .storefront .acc-side { position: static; }
 
     /* «Записи на мойку» в кабинете: ближайшая запись и прошедшие в столбик, кнопки во всю ширину. */
@@ -3888,3 +3888,123 @@ html:has(body.storefront) { scroll-behavior: smooth; }
 .storefront .wash-booked.is-cancelled .placed-ico { background: var(--accent-strong); color: #fff; }
 .storefront .wash-booked.is-cancelled .wash-ticket { opacity: .55; }
 .storefront .wash-booked.is-cancelled .wash-ticket dd b { text-decoration: line-through; text-decoration-thickness: 2px; }
+
+
+/* ==========================================================================
+   Мобильная версия, этап 7 (01.12.2026): вход, регистрация, кабинет, политика, ошибки.
+   Вход и регистрация в одну колонку (форма сверху, чёрный блок «Аккаунт по желанию» под ней).
+   Меню кабинета сверху страницы: имя и «Выйти» в одной строке, разделы плитками 3 + 2.
+   Заказы, адреса и форма адреса в одну колонку, главные кнопки во всю ширину.
+   ========================================================================== */
+@media (max-width: 760px) {
+    /* Вход, регистрация, пароль, почта */
+    .storefront .auth { margin: 12px 0 32px; }
+    .storefront .auth-split { grid-template-columns: minmax(0, 1fr); width: 100%; }
+    .storefront .auth-card { padding: 28px 20px; }
+    .storefront .auth-card h1 { font-size: 1.6rem; }
+    .storefront .auth-lead { margin-bottom: 20px; }
+    .storefront .auth-two { grid-template-columns: minmax(0, 1fr); }
+    .storefront .auth-aside { padding: 28px 20px; }
+    .storefront .auth-aside h2 { font-size: 1.25rem; }
+    .storefront .auth-aside > p { margin-bottom: 20px; }
+    .storefront .auth-perks { gap: 12px; }
+    .storefront .auth-perks li { font-size: .94rem; }
+    .storefront .auth-aside-link { padding-top: 24px; }
+    /* Поля 16 px и от 44 px высотой: иначе iPhone увеличивает страницу при вводе. */
+    .storefront .auth .field, .storefront .auth .select,
+    .storefront .acc .field, .storefront .acc .select { font-size: 16px; min-height: 48px; }
+
+    /* Меню кабинета: сверху страницы, компактно */
+    .storefront .acc-side { position: relative; top: auto; padding: 14px; }
+    .storefront .acc-me { padding: 0 96px 14px 4px; margin-bottom: 12px; gap: 10px; }
+    .storefront .acc-avatar { width: 40px; height: 40px; font-size: .9rem; }
+    .storefront .acc-logout { position: absolute; top: 14px; right: 14px; margin: 0; padding: 0; border: 0; }
+    .storefront .acc-logout button { width: auto; min-height: 40px; padding: 0 14px; gap: 6px; border-radius: 999px; background: var(--bg); font-size: .88rem; }
+    /* Пять разделов: три в первом ряду, два во втором (сетка на 6 частей). Не листается вбок. */
+    .storefront .acc-nav { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+    .storefront .acc-nav a {
+        grid-column: span 2; position: relative;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+        min-height: 72px; padding: 10px 6px; border-radius: 16px; background: var(--bg);
+        text-align: center; font-size: .8rem; line-height: 1.2;
+    }
+    .storefront .acc-nav a:nth-child(n+4) { grid-column: span 3; }
+    .storefront .acc-nav em { position: absolute; top: 6px; right: 6px; padding: 1px 7px; font-size: .72rem; background: var(--surface); }
+
+    /* Личные данные: строки «Логин, Почта, Пароль» в две строки: подпись сверху, значение и действие под ней. */
+    .storefront .acc-card { padding: 22px 18px; }
+    .storefront .acc-save { width: 100%; min-height: 50px; }
+    .storefront .acc-facts li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 14px 0; }
+    .storefront .acc-fact-label { grid-column: 1 / -1; font-size: .84rem; }
+    .storefront .acc-fact-value { min-width: 0; overflow-wrap: anywhere; }
+    .storefront .acc-fact-note, .storefront .acc-fact-action { justify-self: end; text-align: right; }
+    /* Почта: длинный адрес и метка «подтверждена» переносятся, а не вылезают за экран на 320 px. */
+    .storefront .acc-email .email-state { flex-wrap: wrap; overflow-wrap: anywhere; }
+    .storefront .acc-empty { padding: 32px 18px; }
+    .storefront .acc-empty .btn { width: 100%; justify-content: center; }
+
+    /* Мои заказы */
+    .storefront .oh-card { padding: 20px 16px; }
+    .storefront .oh-body { gap: 12px; margin-top: 16px; }
+    .storefront .oh-thumbs { gap: 8px; min-width: 0; }
+    .storefront .oh-thumbs li { width: 60px; height: 60px; flex: none; }
+    .storefront .oh-total strong { font-size: 1.3rem; white-space: nowrap; }
+    .storefront .oh-actions { flex-direction: column; gap: 8px; margin-top: 16px; padding-top: 16px; }
+    .storefront .oh-actions .st-btn, .storefront .oh-actions .btn { width: 100%; min-height: 50px; justify-content: center; }
+
+    /* Адреса доставки: карточки одна под другой, кнопки «Изменить» и «Удалить» делят ряд. */
+    .storefront .addr-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .storefront .addr-card { padding: 20px 18px; }
+    .storefront .addr-actions { gap: 8px; }
+    .storefront .addr-actions > a, .storefront .addr-actions > form { flex: 1 1 0; }
+    .storefront .addr-actions .addr-btn { width: 100%; min-height: 44px; justify-content: center; }
+    .storefront .addr-add { min-height: 0; padding: 22px 18px; }
+
+    /* Новый адрес и изменение адреса: карта сверху, поля по одному-два в ряд. */
+    .storefront .ae { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .storefront .ae-map #map { height: 300px; }
+    .storefront .ae-fields { gap: 12px; }
+    .storefront .ae-card { padding: 20px 16px; }
+    .storefront .ae-row-main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .storefront .ae-row-small { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .storefront .ae-row-two { grid-template-columns: minmax(0, 1fr); }
+    .storefront .ae-actions { flex-direction: column; align-items: stretch; gap: 8px; }
+    .storefront .ae-actions .btn, .storefront .ae-actions .st-btn { width: 100%; min-height: 50px; justify-content: center; }
+
+    /* Политика: оглавление карточкой над текстом, текст шире. */
+    .storefront .policy-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 32px; }
+    .storefront .policy-toc { grid-column: 1 / -1; padding: 10px; border-radius: var(--radius-xl); background: var(--surface); }
+    .storefront .policy-toc a { padding: 9px 10px; }
+    .storefront .policy.co-card { grid-column: 1 / -1; padding: 24px 18px; font-size: .96rem; }
+    .storefront .policy h2 { font-size: 1.1rem; margin-top: 26px; }
+
+    /* Страницы ошибок: текст во всю ширину, кнопки одна под другой. */
+    .storefront .err { flex-direction: column; align-items: stretch; min-height: 0; margin: 12px 0 32px; padding: 28px 20px 32px; }
+    .storefront .err h1 { font-size: 1.8rem; }
+    .storefront .err p { font-size: .98rem; }
+    /* Контурный номер ошибки над заголовком, а не под кнопками (на кнопке телефона его было плохо видно). */
+    .storefront .err-code { position: static; transform: none; display: block; margin: 0 0 4px; font-size: 5.5rem; }
+    .storefront .err-search { max-width: none; }
+    .storefront .err-search input { font-size: 16px; }
+    .storefront .err-actions { flex-direction: column; }
+    .storefront .err-actions .btn { width: 100%; min-height: 50px; justify-content: center; }
+}
+
+/* Избранное (01.12.2026): у вошедшего покупателя кнопка «В профиль» в чёрной шапке, как «Ещё N» у разделов. */
+.storefront .fav-back { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; margin-top: 14px; padding: 0 16px; border: 1.5px solid rgba(255, 255, 255, .4);
+    border-radius: 999px; color: #fff; font-size: .9rem; font-weight: 600; text-decoration: none; transition: border-color .15s, background .15s; }
+.storefront .fav-back:hover { border-color: #fff; background: rgba(255, 255, 255, .08); color: #fff; }
+@media (max-width: 760px) {
+    .storefront .fav-back { min-height: 44px; }
+    /* Менеджер и администратор мойки (01.12.2026): значок «Админка» в шапке телефона рядом с корзиной и профилем,
+       раньше панель открывалась только из меню каталога. У покупателей значка нет. */
+    .storefront .header-actions .header-link-admin { display: flex; }
+    /* С четвёртым значком шапка у сотрудника теснее: значки ближе друг к другу, чтобы всё стояло в одну строку на 375. */
+    .storefront .header:has(.header-link-admin) .header-link { padding: 8px 3px; }
+    .storefront .header:has(.header-link-admin) .container { column-gap: 2px; }
+}
+@media (max-width: 374px) {
+    /* Узкий телефон у сотрудника: со значком «Админка» шапка не помещалась в одну строку,
+       поэтому остаётся только солнце-логотип без надписи. У покупателей шапка как была. */
+    .storefront .header:has(.header-link-admin) .logo-text { display: none; }
+}

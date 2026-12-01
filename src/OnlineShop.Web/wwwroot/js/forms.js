@@ -182,6 +182,7 @@
 })();
 
 // Глазок у поля пароля (просьба заказчицы 28.11.2026): нажатие показывает введённый пароль, ещё одно прячет.
+// Значок показывает состояние (01.12.2026, просьба пользователя): пароль скрыт, глаз закрыт; пароль виден, глаз открыт.
 // Делается для всех полей пароля на сайте и в панели, разметку страниц менять не нужно.
 (function () {
     var eye = '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>';
@@ -198,11 +199,11 @@
         btn.type = 'button';
         btn.className = 'pw-toggle';
         btn.setAttribute('aria-label', 'Показать пароль');
-        btn.innerHTML = svg(eye);
+        btn.innerHTML = svg(eyeOff);
         btn.addEventListener('click', function () {
             var show = input.type === 'password';
             input.type = show ? 'text' : 'password';
-            btn.innerHTML = svg(show ? eyeOff : eye);
+            btn.innerHTML = svg(show ? eye : eyeOff);
             btn.setAttribute('aria-label', show ? 'Скрыть пароль' : 'Показать пароль');
             input.focus();
         });
