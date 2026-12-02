@@ -87,7 +87,7 @@ public class PrivacyTests(TempShopFactory factory) : IClassFixture<TempShopFacto
 
         var refused = await Post(client, "/orders/checkout", token, address);
         Assert.Contains("без согласия на обработку данных", await Text(refused));
-        Assert.False(Db(db => db.Orders.Any(o => o.User.UserName == "старый-покупатель")));
+        Assert.False(Db(db => db.Orders.Any(o => o.User!.UserName == "старый-покупатель")));
 
         var placed = await Post(client, "/orders/checkout", token, [.. address, ("Form.AcceptPrivacy", "true")]);
         Assert.Equal(HttpStatusCode.Redirect, placed.StatusCode);

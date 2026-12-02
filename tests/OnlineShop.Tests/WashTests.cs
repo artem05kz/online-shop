@@ -150,6 +150,14 @@ public class WashTests(TempShopFactory factory) : IClassFixture<TempShopFactory>
         Assert.Contains("уже занято", await Text(await Book(client, token, wash, "12:00", name, past)));           // вчера
         Assert.Contains("Нужно согласие", await Text(await Book(client, token, wash, "12:00", name, Tomorrow, consent: false)));
 
+        // Неверный или пустой день при выбранном времени: подсказка, а не ошибка 500 (страница печатает итог записи).
+        foreach (var badDate in new[] { "2026-13-45", "мусор", "" })
+        {
+            var bad = await Book(client, token, wash, "12:00", name, badDate);
+            Assert.Equal(HttpStatusCode.OK, bad.StatusCode);
+            Assert.Contains("Выберите время.", await Text(bad));
+        }
+
         // Пустые имя и телефон: страница с подсказками, а не страница ошибки.
         var empty = await Post(client, "/wash", token, ("Form.Wash", wash), ("Form.Service", "complex"), ("Form.Date", Tomorrow),
             ("Form.Time", "12:00"), ("Form.Name", ""), ("Form.Phone", ""), ("Form.AcceptPrivacy", "true"));

@@ -167,7 +167,7 @@
                 <dl class="wash-summary-list">
                     <dt>Мойка</dt><dd id="sum-wash">@Model.Wash?.Name</dd>
                     <dt>Услуга</dt><dd id="sum-service">@Model.Service?.Name</dd>
-                    <dt>Когда</dt><dd id="sum-when">@(form.Time.Length > 0 ? $"{DateOnly.ParseExact(form.Date, "yyyy-MM-dd", CultureInfo.InvariantCulture).ToString("dddd, d MMMM", ru)}, {form.Time}" : "выберите время")</dd>
+                    <dt>Когда</dt><dd id="sum-when">@(form.Time.Length > 0 && DateOnly.TryParseExact(form.Date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var summaryDay) ? $"{summaryDay.ToString("dddd, d MMMM", ru)}, {form.Time}" : "выберите время")</dd>
                 </dl>
                 <partial name="_PrivacyConsent" model="@("Form.AcceptPrivacy")" />
                 <span class="errorlist" asp-validation-for="Form.AcceptPrivacy"></span>
