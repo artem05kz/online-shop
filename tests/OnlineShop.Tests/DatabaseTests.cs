@@ -21,6 +21,19 @@ public class DatabaseTests : IDisposable
     }
 
     [Fact]
+    public void Order_numbers_start_from_1001()
+    {
+        using var db = _testDb.Create();
+        var first = new Order { ContactName = "Иван", ContactPhone = "+7", City = "Актау", StreetAndDetails = "1" };
+        var second = new Order { ContactName = "Иван", ContactPhone = "+7", City = "Актау", StreetAndDetails = "2" };
+        db.Orders.Add(first);
+        db.SaveChanges();
+        db.Orders.Add(second);
+        db.SaveChanges();
+        Assert.Equal((Order.FirstNumber, Order.FirstNumber + 1), (first.Id, second.Id));
+    }
+
+    [Fact]
     public void Manager_role_is_seeded()
     {
         using var db = _testDb.Create();

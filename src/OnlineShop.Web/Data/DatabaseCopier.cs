@@ -109,8 +109,11 @@ public static class DatabaseCopier
             var table = entity.GetTableName();
             var column = id.GetColumnName();
 #pragma warning disable EF1002 // Имена таблиц и столбцов берутся из модели, а не из ввода пользователя.
-            await db.Database.ExecuteSqlRawAsync(
-                $"SELECT setval(pg_get_serial_sequence('\"{table}\"', '{column}'), COALESCE(MAX(\"{column}\"), 1), MAX(\"{column}\") IS NOT NULL) FROM \"{table}\"");
+            // Номера заказов не ниже Order.FirstNumber, даже если в переносимой базе заказов меньше тысячи.
+            var sql = entity.ClrType == typeof(Order)
+                ? $"SELECT setval(pg_get_serial_sequence('\"{table}\"', '{column}'), GREATEST(COALESCE(MAX(\"{column}\"), 0), {Order.FirstNumber - 1})) FROM \"{table}\""
+                : $"SELECT setval(pg_get_serial_sequence('\"{table}\"', '{column}'), COALESCE(MAX(\"{column}\"), 1), MAX(\"{column}\") IS NOT NULL) FROM \"{table}\"";
+            await db.Database.ExecuteSqlRawAsync(sql);
 #pragma warning restore EF1002
         }
     }

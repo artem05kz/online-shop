@@ -59,6 +59,8 @@ public sealed class DatabaseCopierTests : IDisposable
             db.Users.Add(user);
             db.Products.Add(product);
             db.SaveChanges();
+            // Старая база с заказами от №1, как до миграции OrderNumbersFrom1001.
+            db.Database.ExecuteSql($"UPDATE sqlite_sequence SET seq = 0 WHERE name = 'Orders'");
             var order = new Order
             {
                 User = user, ContactName = "Иван", ContactPhone = "+7 700", City = "Актау", StreetAndDetails = "14 мкр",
@@ -100,6 +102,13 @@ public sealed class DatabaseCopierTests : IDisposable
             db.Brands.Add(new Brand { Name = "Новый бренд" });
             db.SaveChanges();
             Assert.True(db.Brands.Max(b => b.Id) > 1);
+
+            // Заказов в базе меньше тысячи, но номера новых заказов на сервере всё равно с 1001.
+            Assert.Equal(1, orderId);
+            var next = new Order { ContactName = "Пётр", ContactPhone = "+7 701", City = "Актау", StreetAndDetails = "1" };
+            db.Orders.Add(next);
+            db.SaveChanges();
+            Assert.Equal(Order.FirstNumber, next.Id);
         }
 
         // Повторный перенос в непустую базу запрещён: иначе получились бы дубли.
