@@ -1,4 +1,5 @@
 @model MyWashViewModel
+@inject WashCatalog Catalog
 @{
     ViewData["Title"] = "Мои записи на мойку";
     ViewData["AccountTab"] = "wash";
@@ -40,7 +41,7 @@ else
             </div>
             <div class="wb-what">
                 <b>@b.ServiceName</b>
-                <span>@b.WashName@(CarWashes.Find(b.WashKey) is { } w ? $", {w.Address}" : "")</span>
+                <span>@b.WashName@(Catalog.Find(b.WashKey) is { } w ? $", {w.Address}" : "")</span>
                 @if (b.Car.Length > 0) { <span>@b.Car</span> }
             </div>
             <span class="status wb-status status-@b.Status.Code()">@b.Status.Text()</span>

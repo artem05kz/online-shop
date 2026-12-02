@@ -1,4 +1,5 @@
 @model StoreListViewModel
+@inject WashCatalog Catalog
 @inject StorefrontLayout StorefrontLayout
 @{
     ViewData["Title"] = "Адреса магазинов";
@@ -119,7 +120,7 @@
             </article>
         }
         @* Мойка (24.11) — тоже точка в городе: карточка в том же стиле, главная кнопка — запись онлайн. *@
-        @foreach (var wash in CarWashes.All)
+        @foreach (var wash in Catalog.Washes)
         {
             <partial name="_WashStoreCard" model="wash" />
         }
@@ -136,7 +137,7 @@ else
         </div>
     </section>
     <div class="st-grid">
-        @foreach (var wash in CarWashes.All)
+        @foreach (var wash in Catalog.Washes)
         {
             <partial name="_WashStoreCard" model="wash" />
         }

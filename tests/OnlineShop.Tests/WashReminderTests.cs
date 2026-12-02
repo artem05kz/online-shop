@@ -12,8 +12,8 @@ public class WashReminderTests
 
     private static WashBooking Booking(string name, DateTime startsLocal, WashBookingStatus status, DateTime createdUtc) => new()
     {
-        WashKey = CarWashes.All[0].Key, WashName = CarWashes.All[0].Name,
-        ServiceKey = CarWashes.Services[0].Key, ServiceName = CarWashes.Services[0].Name, Minutes = 60,
+        WashKey = CarWashes.FirstWash().Key, WashName = CarWashes.FirstWash().Name,
+        ServiceKey = CarWashes.FirstServices()[0].Key, ServiceName = CarWashes.FirstServices()[0].Name, Minutes = 60,
         StartsAt = startsLocal, Name = name, Phone = "77015550101", Status = status, CreatedAt = createdUtc,
     };
 
@@ -84,10 +84,12 @@ public class WashReminderTests
     public void Client_reminder_text_has_day_time_and_service()
     {
         var b = Booking("Айгерим", new DateTime(2027, 3, 11, 14, 30, 0), WashBookingStatus.Confirmed, DateTime.UtcNow);
-        var text = BookingMessage.ClientReminder(b);
+        var text = BookingMessage.ClientReminder(b, "10-й микрорайон, 3/1");
         Assert.Contains("Айгерим", text);
         Assert.Contains("11 марта в 14:30", text);
-        Assert.StartsWith("https://wa.me/77015550101?text=", BookingMessage.WhatsAppReminder(b));
+        Assert.Contains("адрес: 10-й микрорайон, 3/1", text);
+        Assert.DoesNotContain("адрес", BookingMessage.ClientReminder(b, null));
+        Assert.StartsWith("https://wa.me/77015550101?text=", BookingMessage.WhatsAppReminder(b, null));
     }
 
     [Fact]

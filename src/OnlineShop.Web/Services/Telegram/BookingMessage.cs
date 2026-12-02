@@ -40,9 +40,8 @@ public static class BookingMessage
     /// Текст напоминания клиенту накануне (CRM, шаг 2, 25.11). Бот не может написать клиенту сам —
     /// у клиента нет чата с ботом, — поэтому администратор отправляет этот текст в WhatsApp одной кнопкой.
     /// </summary>
-    public static string ClientReminder(WashBooking booking)
+    public static string ClientReminder(WashBooking booking, string? address)
     {
-        var address = CarWashes.Find(booking.WashKey)?.Address;
         return $"Здравствуйте, {booking.Name}! Напоминаем: {booking.StartsAt.ToString("d MMMM", Russian)} в {booking.StartsAt:HH:mm} " +
             $"вы записаны на мойку ({booking.ServiceName.ToLowerInvariant()})" +
             (string.IsNullOrEmpty(address) ? "" : $", адрес: {address}") +
@@ -50,8 +49,8 @@ public static class BookingMessage
     }
 
     /// <summary>Ссылка WhatsApp с готовым текстом напоминания.</summary>
-    public static string WhatsAppReminder(WashBooking booking) =>
-        $"https://wa.me/{booking.Phone}?text={Uri.EscapeDataString(ClientReminder(booking))}";
+    public static string WhatsAppReminder(WashBooking booking, string? address) =>
+        $"https://wa.me/{booking.Phone}?text={Uri.EscapeDataString(ClientReminder(booking, address))}";
 
     /// <summary>Сообщение клиенту, когда машину помыли (25.11): администратор отправляет его в WhatsApp одной кнопкой.</summary>
     public static string CarReady(WashBooking booking) =>

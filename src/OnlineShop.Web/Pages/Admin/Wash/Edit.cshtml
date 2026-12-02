@@ -118,7 +118,7 @@
             }
             @if (b.Status is WashBookingStatus.New or WashBookingStatus.Confirmed && b.StartsAt > WashSlots.Now())
             {
-                <a class="btn btn-ghost wc-remind" href="@OnlineShop.Web.Services.Telegram.BookingMessage.WhatsAppReminder(b)" target="_blank" rel="noopener">@Icons.Get("send", 18) Напомнить о записи в WhatsApp</a>
+                <a class="btn btn-ghost wc-remind" href="@OnlineShop.Web.Services.Telegram.BookingMessage.WhatsAppReminder(b, Model.Wash.Address)" target="_blank" rel="noopener">@Icons.Get("send", 18) Напомнить о записи в WhatsApp</a>
                 <p class="wc-remind-note">Откроется WhatsApp с готовым текстом: день, время, услуга и адрес.</p>
             }
         </section>

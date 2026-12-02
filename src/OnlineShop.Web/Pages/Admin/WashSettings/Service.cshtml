@@ -1,0 +1,57 @@
+@page "/admin/wash-settings/service/{id:int?}"
+@model OnlineShop.Web.Pages.Admin.WashSettings.ServiceModel
+@{
+    ViewData["Title"] = Model.Id is null ? "Новая услуга мойки" : "Услуга мойки";
+    ViewData["AdminSection"] = "wash-settings";
+}
+<div class="admin-head">
+    <h1>@(Model.Id is null ? "Новая услуга мойки" : Model.Input.Name)</h1>
+    <a class="btn btn-ghost" asp-page="Index">@Icons.Get("arrow-left", 18) К услугам</a>
+</div>
+
+<form method="post" class="fe-form">
+    <div class="admin-box">
+        <div class="form-row">
+            <label asp-for="Input.Name"></label>
+            <input class="field" asp-for="Input.Name" placeholder="Например: Комплексная мойка">
+            <span class="errorlist" asp-validation-for="Input.Name"></span>
+        </div>
+        <div class="form-row">
+            <label asp-for="Input.Text"></label>
+            <input class="field" asp-for="Input.Text" placeholder="Кузов, коврики, пылесос и протирка салона">
+            <span class="help">Одна строка под названием услуги на странице записи.</span>
+            <span class="errorlist" asp-validation-for="Input.Text"></span>
+        </div>
+        <div class="form-grid">
+            <div class="form-row">
+                <label asp-for="Input.Minutes"></label>
+                <input class="field" asp-for="Input.Minutes" type="number" min="10" max="600" step="5">
+                <span class="help">На это время место на мойке занято.</span>
+                <span class="errorlist" asp-validation-for="Input.Minutes"></span>
+            </div>
+            <div class="form-row">
+                <label asp-for="Input.PriceFrom"></label>
+                <input class="field" name="Input.PriceFrom" id="Input_PriceFrom" type="text" inputmode="numeric"
+                       value="@(Model.Input.PriceFrom?.ToString("0", System.Globalization.CultureInfo.InvariantCulture))" placeholder="Например: 5000">
+                <span class="help">Пусто: на сайте будет написано, что цену назовёт администратор при звонке.</span>
+                <span class="errorlist" asp-validation-for="Input.PriceFrom"></span>
+            </div>
+            <div class="form-row">
+                <label asp-for="Input.SortOrder"></label>
+                <input class="field" asp-for="Input.SortOrder" type="number" min="0">
+                <span class="help">Услуги идут по этому числу от меньшего к большему.</span>
+                <span class="errorlist" asp-validation-for="Input.SortOrder"></span>
+            </div>
+        </div>
+        <label class="pe-switch-row fe-switch">
+            <span class="vl-switch"><input asp-for="Input.IsActive"><span aria-hidden="true"></span></span>
+            <span>Показывать на сайте<small class="pe-switch-help">Скрытую услугу нельзя выбрать в новой записи. Прошлые записи с ней остаются.</small></span>
+        </label>
+        <span class="errorlist" asp-validation-for="Input.IsActive"></span>
+    </div>
+
+    <div class="savebar">
+        <button class="btn" type="submit">@Icons.Get("check") Сохранить</button>
+        <a class="btn btn-ghost" asp-page="Index">Отмена</a>
+    </div>
+</form>

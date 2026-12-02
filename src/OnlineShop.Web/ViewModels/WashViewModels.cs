@@ -53,14 +53,18 @@ public class WashPageViewModel
     /// <summary>Закрытые дни мойки (26.11.2026): день и причина («непогода», «ремонт»).</summary>
     public IReadOnlyDictionary<DateOnly, string> Closed { get; init; } = new Dictionary<DateOnly, string>();
 
-    public CarWash? Wash => CarWashes.Find(Form.Wash);
-    public WashService? Service => CarWashes.FindService(Form.Service);
+    /// <summary>Мойки и услуги для выбора (из базы, 03.12.2026).</summary>
+    public required IReadOnlyList<CarWash> Washes { get; init; }
+    public required IReadOnlyList<WashService> Services { get; init; }
+
+    public CarWash? Wash => Washes.FirstOrDefault(w => w.Key == Form.Wash);
+    public WashService? Service => Services.FirstOrDefault(s => s.Key == Form.Service);
 }
 
 public class WashBookedViewModel
 {
     public required WashBooking Booking { get; init; }
-    public CarWash? Wash => CarWashes.Find(Booking.WashKey);
+    public CarWash? Wash { get; init; }
     public required IReadOnlyList<Product> Products { get; init; }
     public bool JustBooked { get; init; }
     /// <summary>Клиент только что сам отменил запись на этой странице (01.12.2026).</summary>

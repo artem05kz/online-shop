@@ -13,12 +13,12 @@ namespace OnlineShop.Web.Pages.Admin.Wash;
 /// (Подтвердить → Приехал → Помыли; «Не приехал», «Отменить»). Ниже клиент с телефоном и его прошлые визиты
 /// по этому номеру, и форма: перенести, сменить место или услугу, цена и оплата, заметка.
 /// </summary>
-public class EditModel(ShopDbContext db, WashSlots slots) : PageModel
+public class EditModel(ShopDbContext db, WashSlots slots, WashCatalog catalog) : PageModel
 {
     [BindProperty] public WashInput Input { get; set; } = new();
 
     public WashBooking Booking { get; private set; } = null!;
-    public CarWash Wash => CarWashes.All[0];
+    public CarWash Wash => catalog.Find(Booking?.WashKey) ?? catalog.Main;
 
     /// <summary>Другие записи этого клиента (по телефону): сколько раз был, сколько не приехал.</summary>
     public List<WashBooking> History { get; private set; } = [];
@@ -39,7 +39,7 @@ public class EditModel(ShopDbContext db, WashSlots slots) : PageModel
         {
             return NotFound();
         }
-        var checkedInput = await Input.ValidateAsync(ModelState, slots, Wash, exceptId: id);
+        var checkedInput = await Input.ValidateAsync(ModelState, slots, catalog, exceptId: id, keepService: Booking.ServiceKey);
         if (checkedInput is not { } ok || !ModelState.IsValid)
         {
             return Page();

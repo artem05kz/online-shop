@@ -55,9 +55,11 @@ public class WashInput
     /// Возвращает начало, услугу и место, если всё в порядке. exceptId — сама запись при правке.
     /// </summary>
     public async Task<(DateTime Start, WashService Service, int Box, string Phone)?> ValidateAsync(
-        ModelStateDictionary state, WashSlots slots, CarWash wash, int exceptId = 0)
+        ModelStateDictionary state, WashSlots slots, WashCatalog catalog, int exceptId = 0, string? keepService = null)
     {
-        var service = CarWashes.FindService(Service);
+        var wash = catalog.Main;
+        // Скрытую услугу в новую запись не выбрать, но у старой записи она остаётся, пока её не сменили.
+        var service = Service == keepService ? catalog.FindAnyService(Service) : catalog.FindService(Service);
         if (service is null)
         {
             state.AddModelError("Input.Service", "Выберите услугу.");

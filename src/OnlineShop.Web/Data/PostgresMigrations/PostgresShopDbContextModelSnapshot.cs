@@ -448,6 +448,70 @@ namespace OnlineShop.Web.Data.PostgresMigrations
                     b.ToTable("Brands");
                 });
 
+            modelBuilder.Entity("OnlineShop.Web.Models.CarWash", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("Boxes")
+                        .HasColumnType("integer");
+
+                    b.Property<TimeOnly>("Closes")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<string>("MapUrl")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<TimeOnly>("Opens")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Key")
+                        .IsUnique();
+
+                    b.ToTable("CarWashes");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Address = "10-й микрорайон, 3/1",
+                            Boxes = 4,
+                            Closes = new TimeOnly(21, 0, 0),
+                            Key = "wash-1",
+                            MapUrl = "https://2gis.kz/aktau/firm/70000001109684189",
+                            Name = "Автомойка Grass",
+                            Opens = new TimeOnly(9, 0, 0),
+                            Phone = "77757000888"
+                        });
+                });
+
             modelBuilder.Entity("OnlineShop.Web.Models.CartItem", b =>
                 {
                     b.Property<int>("Id")
@@ -1265,6 +1329,91 @@ namespace OnlineShop.Web.Data.PostgresMigrations
                         .IsUnique();
 
                     b.ToTable("WashClosedDays");
+                });
+
+            modelBuilder.Entity("OnlineShop.Web.Models.WashService", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<int>("Minutes")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<decimal?>("PriceFrom")
+                        .HasColumnType("numeric");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Key")
+                        .IsUnique();
+
+                    b.ToTable("WashServices");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            IsActive = true,
+                            Key = "express",
+                            Minutes = 30,
+                            Name = "Экспресс-мойка",
+                            SortOrder = 1,
+                            Text = "Кузов с пеной, ополаскивание, сушка"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            IsActive = true,
+                            Key = "complex",
+                            Minutes = 60,
+                            Name = "Комплексная мойка",
+                            SortOrder = 2,
+                            Text = "Кузов, коврики, пылесос и протирка салона"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            IsActive = true,
+                            Key = "wax",
+                            Minutes = 90,
+                            Name = "Мойка с воском",
+                            SortOrder = 3,
+                            Text = "Комплексная мойка и защитный воск для блеска"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            IsActive = true,
+                            Key = "interior",
+                            Minutes = 180,
+                            Name = "Химчистка салона",
+                            SortOrder = 4,
+                            Text = "Сиденья, потолок, ковры и пластик"
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>

@@ -68,6 +68,12 @@ public static class DatabaseCopier
         await Copy<Review>("отзывов");
         await Copy<WashBooking>("записей на мойку");
         await Copy<WashClosedDay>("закрытых дней мойки");
+        // Мойку и услуги новая база получает из миграции, но в старой их могли поправить в панели:
+        // берём старые целиком, иначе цены и часы вернулись бы к первоначальным.
+        await target.WashServices.ExecuteDeleteAsync();
+        await target.CarWashes.ExecuteDeleteAsync();
+        await Copy<CarWash>("моек");
+        await Copy<WashService>("услуг мойки");
         // Ключи входа: после переноса покупатели и менеджеры остаются в аккаунтах.
         await Copy<DataProtectionKey>("");
 

@@ -6,8 +6,8 @@
     var form = Model.Form;
     var today = Model.Days[0];
     // Мойка одна — шаг «Мойка» не нужен: она выбрана скрытым полем, адрес и часы в шапке. Номера шагов идут подряд.
-    var choosePlace = CarWashes.All.Count > 1;
-    var place = Model.Wash ?? CarWashes.All[0];
+    var choosePlace = Model.Washes.Count > 1;
+    var place = Model.Wash ?? Model.Washes[0];
     var step = 0;
 }
 @*
@@ -49,7 +49,7 @@
             <section class="co-card co-section">
                 <h2><span class="co-num">@(++step)</span>Мойка</h2>
                 <div class="wash-places">
-                    @foreach (var wash in CarWashes.All)
+                    @foreach (var wash in Model.Washes)
                     {
                         <label class="choice-tile wash-place">
                             <input type="radio" name="Form.Wash" value="@wash.Key" checked="@(form.Wash == wash.Key)" data-name="@wash.Name">
@@ -69,7 +69,7 @@
             <section class="co-card co-section">
                 <h2><span class="co-num">@(++step)</span>Что сделать</h2>
                 <div class="wash-services">
-                    @foreach (var service in CarWashes.Services)
+                    @foreach (var service in Model.Services)
                     {
                         <label class="choice-tile wash-service">
                             <input type="radio" name="Form.Service" value="@service.Key" checked="@(form.Service == service.Key)"
@@ -88,7 +88,7 @@
                         </label>
                     }
                 </div>
-                @if (CarWashes.Services.Any(s => s.PriceFrom is null))
+                @if (Model.Services.Any(s => s.PriceFrom is null))
                 {
                     <p class="wash-note">Цена зависит от размера машины, администратор назовёт её при звонке.</p>
                 }

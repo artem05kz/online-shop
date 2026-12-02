@@ -70,6 +70,9 @@ public sealed class DatabaseCopierTests : IDisposable
             db.Favorites.Add(new Favorite { UserId = user.Id, ProductId = product.Id, CreatedAt = created });
             db.TelegramRecipients.Add(new TelegramRecipient { Phone = "77010000001", ChatId = 42, CreatedAt = created });
             db.UserRoles.Add(new() { UserId = user.Id, RoleId = 1 });
+            // Цены мойки поправили в панели: на сервер должны уехать они, а не начальные из миграции.
+            db.WashServices.Single(w => w.Key == "complex").PriceFrom = 6500m;
+            db.WashServices.Add(new WashService { Key = "s-engine", Name = "Мойка двигателя", Minutes = 45, SortOrder = 5 });
             db.SaveChanges();
             // Дата из прошлого, как у старого заказа: при переносе она не должна стать сегодняшней.
             db.Database.ExecuteSql($"UPDATE Orders SET CreatedAt = {created}, UpdatedAt = {created}");
@@ -97,6 +100,11 @@ public sealed class DatabaseCopierTests : IDisposable
             Assert.Equal(42, db.TelegramRecipients.Single().ChatId);
             Assert.Single(db.Favorites);
             Assert.Equal(2, db.Roles.Count());
+            Assert.Equal(6500m, db.WashServices.Single(w => w.Key == "complex").PriceFrom);
+            Assert.Equal(5, db.WashServices.Count());
+            db.WashServices.Add(new WashService { Key = "s-after", Name = "После переноса", Minutes = 30 });
+            db.SaveChanges();
+            Assert.Equal(6, db.WashServices.Max(w => w.Id));
 
             // Счётчики номеров продолжаются после перенесённых: новая запись не упирается в занятый номер.
             db.Brands.Add(new Brand { Name = "Новый бренд" });

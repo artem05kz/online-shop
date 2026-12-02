@@ -1,0 +1,73 @@
+@page "/admin/wash-settings"
+@model OnlineShop.Web.Pages.Admin.WashSettings.IndexModel
+@{
+    ViewData["Title"] = "Мойка: услуги и цены";
+    ViewData["AdminSection"] = "wash-settings";
+}
+<div class="admin-head">
+    <h1>Мойка: услуги и цены</h1>
+    <a class="btn btn-ghost" href="/admin/wash">@Icons.Get("car", 18) Записи на мойку</a>
+</div>
+<p class="admin-count">Всё, что здесь сохранено, сразу видно на странице записи, в панели и в сообщениях бота. Перезапускать сайт не нужно.</p>
+
+<h2 class="tg-title">Услуги <span>@Model.Services.Count(s => s.IsActive)</span></h2>
+<p class="hint">Клиент выбирает услугу на сайте. Длительность нужна, чтобы занять место на это время. Уже сделанные записи сохраняют свою услугу и цену, правка их не меняет.</p>
+<ul class="o-list fe-form">
+    @foreach (var s in Model.Services)
+    {
+        <li class="ad-row ws-row@(s.IsActive ? "" : " is-off")">
+            <span class="ct-ico">@Icons.Get("car", 20)</span>
+            <div class="ct-main">
+                <a class="ct-title" href="/admin/wash-settings/service/@s.Id">@s.Name</a>
+                <small>@(s.Text.Length > 0 ? s.Text : "без описания")</small>
+            </div>
+            <span class="ws-num">@s.Minutes мин, @(s.PriceFrom is { } p ? "от " + Format.Money(p) : "цена не указана")</span>
+            <span class="tg-state@(s.IsActive ? " is-on" : "")">@(s.IsActive ? "на сайте" : "скрыта")</span>
+        </li>
+    }
+</ul>
+<p style="margin:14px 0 28px;"><a class="btn" href="/admin/wash-settings/service">@Icons.Get("plus", 18) Добавить услугу</a></p>
+
+<form method="post" asp-page-handler="Wash" class="admin-box fe-form">
+    <h3>Мойка</h3>
+    <div class="form-grid">
+        <div class="form-row">
+            <label asp-for="Wash.Name"></label>
+            <input class="field" asp-for="Wash.Name">
+            <span class="errorlist" asp-validation-for="Wash.Name"></span>
+        </div>
+        <div class="form-row">
+            <label asp-for="Wash.Address"></label>
+            <input class="field" asp-for="Wash.Address">
+            <span class="errorlist" asp-validation-for="Wash.Address"></span>
+        </div>
+        <div class="form-row">
+            <label asp-for="Wash.Opens"></label>
+            <input class="field" asp-for="Wash.Opens" inputmode="numeric" placeholder="9:00">
+            <span class="errorlist" asp-validation-for="Wash.Opens"></span>
+        </div>
+        <div class="form-row">
+            <label asp-for="Wash.Closes"></label>
+            <input class="field" asp-for="Wash.Closes" inputmode="numeric" placeholder="21:00">
+            <span class="help">К этому времени машина должна быть готова.</span>
+            <span class="errorlist" asp-validation-for="Wash.Closes"></span>
+        </div>
+        <div class="form-row">
+            <label asp-for="Wash.Boxes"></label>
+            <input class="field" asp-for="Wash.Boxes" type="number" min="1" max="20">
+            <span class="help">Столько записей можно принять на одно время.</span>
+            <span class="errorlist" asp-validation-for="Wash.Boxes"></span>
+        </div>
+        <div class="form-row">
+            <label asp-for="Wash.Phone"></label>
+            <input class="field" asp-for="Wash.Phone" type="tel" placeholder="+7 775 700-08-88">
+            <span class="errorlist" asp-validation-for="Wash.Phone"></span>
+        </div>
+    </div>
+    <div class="form-row">
+        <label asp-for="Wash.MapUrl"></label>
+        <input class="field" asp-for="Wash.MapUrl" placeholder="https://2gis.kz/...">
+        <span class="errorlist" asp-validation-for="Wash.MapUrl"></span>
+    </div>
+    <button class="btn" type="submit">@Icons.Get("check") Сохранить мойку</button>
+</form>
