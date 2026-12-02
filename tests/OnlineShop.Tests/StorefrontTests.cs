@@ -763,7 +763,7 @@ public class StorefrontTests : IClassFixture<StorefrontTests.ShopFactory>
         using (var scope = _factory.Services.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<ShopDbContext>();
-            var wash = OnlineShop.Web.Infrastructure.CarWashes.All[0];
+            var wash = OnlineShop.Web.Infrastructure.CarWashes.FirstWash();
             db.WashBookings.Add(new WashBooking
             {
                 WashKey = wash.Key, WashName = wash.Name, ServiceKey = "complex", ServiceName = "Комплексная мойка", Minutes = 60,
@@ -788,7 +788,7 @@ public class StorefrontTests : IClassFixture<StorefrontTests.ShopFactory>
     public async Task Stores_page_shows_the_car_wash()
     {
         var page = await Page(Client(), "/addresses");
-        Assert.Contains(OnlineShop.Web.Infrastructure.CarWashes.All[0].Address, page);
+        Assert.Contains(OnlineShop.Web.Infrastructure.CarWashes.FirstWash().Address, page);
         Assert.Contains("href=\"/wash\"", page);
     }
 }

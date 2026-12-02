@@ -44,8 +44,8 @@ public class WashTests(TempShopFactory factory) : IClassFixture<TempShopFactory>
     {
         var html = await Page(factory.Browser(), "/wash");
         Assert.Contains("Запись на мойку", html);
-        foreach (var wash in CarWashes.All) Assert.Contains(wash.Name, html);
-        foreach (var service in CarWashes.Services) Assert.Contains(service.Name, html);
+        foreach (var wash in new[] { CarWashes.FirstWash() }) Assert.Contains(wash.Name, html);
+        foreach (var service in CarWashes.FirstServices()) Assert.Contains(service.Name, html);
         Assert.Contains("Сегодня", html);
         Assert.Contains("name=\"Form.Time\"", html);
         // Кнопка в шапке и приглашение на главной.
@@ -62,7 +62,7 @@ public class WashTests(TempShopFactory factory) : IClassFixture<TempShopFactory>
             db.TelegramRecipients.Add(new TelegramRecipient { Name = "Мойка", Phone = "77015550001", ChatId = WashAdminChat, CreatedAt = DateTime.UtcNow, LinkedAt = DateTime.UtcNow });
             return db.SaveChanges();
         });
-        var wash = CarWashes.All[0];
+        var wash = CarWashes.FirstWash();
         var name = $"Клиент-{Interlocked.Increment(ref _counter)}";
         var client = factory.Browser();
         var token = await TokenFrom(client, "/wash");
@@ -120,7 +120,7 @@ public class WashTests(TempShopFactory factory) : IClassFixture<TempShopFactory>
     {
         // Issue #5: десять человек жмут «Записаться» на одно время одновременно. Мест столько, сколько боксов,
         // остальные видят «Это время уже занято», а не лишнюю запись поверх.
-        var wash = CarWashes.All[0];
+        var wash = CarWashes.FirstWash();
         var date = DateOnly.FromDateTime(WashSlots.Now()).AddDays(3).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         var name = $"Разом-{Interlocked.Increment(ref _counter)}";
         var visitors = new List<(HttpClient Client, string Token)>();
@@ -141,7 +141,7 @@ public class WashTests(TempShopFactory factory) : IClassFixture<TempShopFactory>
     {
         var client = factory.Browser();
         var token = await TokenFrom(client, "/wash");
-        var wash = CarWashes.All[0].Key;
+        var wash = CarWashes.FirstWash().Key;
         var name = $"Ошибка-{Interlocked.Increment(ref _counter)}";
 
         Assert.Contains("уже занято", await Text(await Book(client, token, wash, "06:00", name, Tomorrow)));       // до открытия
@@ -172,7 +172,7 @@ public class WashTests(TempShopFactory factory) : IClassFixture<TempShopFactory>
         var name = $"Панель-{Interlocked.Increment(ref _counter)}";
         var client = factory.Browser();
         var token = await TokenFrom(client, "/wash");
-        await Book(client, token, CarWashes.All[0].Key, "15:00", name, Tomorrow, service: "express");
+        await Book(client, token, CarWashes.FirstWash().Key, "15:00", name, Tomorrow, service: "express");
         var id = Db(db => db.WashBookings.Single(b => b.Name == name).Id);
 
         var manager = await Manager();
@@ -224,7 +224,7 @@ public class WashTests(TempShopFactory factory) : IClassFixture<TempShopFactory>
         Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync("/admin/wash/clients")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync("/admin/live")).StatusCode);
         Assert.Equal("/admin/wash", (await admin.GetAsync("/admin")).Headers.Location?.OriginalString);
-        foreach (var closed in new[] { "/admin/products", "/admin/orders", "/admin/users", "/admin/reports", "/admin/telegram" })
+        foreach (var closed in new[] { "/admin/products", "/admin/orders", "/admin/users", "/admin/reports", "/admin/telegram", "/admin/wash-settings", "/admin/wash-settings/service/1" })
         {
             Assert.NotEqual(HttpStatusCode.OK, (await admin.GetAsync(closed)).StatusCode);
         }
@@ -243,7 +243,7 @@ public class WashTests(TempShopFactory factory) : IClassFixture<TempShopFactory>
     {
         // 26.11.2026: «Закрыть запись на день» (непогода, ремонт). Берём день, на который другие тесты не пишут.
         var manager = await Manager();
-        var wash = CarWashes.All[0];
+        var wash = CarWashes.FirstWash();
         var day = DateOnly.FromDateTime(WashSlots.Now()).AddDays(4).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         var token = await TokenFrom(manager, $"/admin/wash?date={day}");
         Assert.Contains("Закрыть запись на этот день", await Page(manager, $"/admin/wash?date={day}"));
@@ -286,7 +286,7 @@ public class WashTests(TempShopFactory factory) : IClassFixture<TempShopFactory>
         var name = $"Кнопка-{Interlocked.Increment(ref _counter)}";
         var client = factory.Browser();
         var token = await TokenFrom(client, "/wash");
-        await Book(client, token, CarWashes.All[0].Key, "16:00", name, Tomorrow, service: "express");
+        await Book(client, token, CarWashes.FirstWash().Key, "16:00", name, Tomorrow, service: "express");
         var id = Db(db => db.WashBookings.Single(b => b.Name == name).Id);
         Assert.True(Db(db => db.WashBookings.Single(b => b.Id == id).Box) > 0);
 
@@ -352,7 +352,7 @@ public class WashTests(TempShopFactory factory) : IClassFixture<TempShopFactory>
         {
             WashBooking B(DateTime at, WashBookingStatus status, decimal? price, bool paid, string method = "") => new()
             {
-                WashKey = CarWashes.All[0].Key, WashName = CarWashes.All[0].Name, ServiceKey = "complex", ServiceName = "Комплекс",
+                WashKey = CarWashes.FirstWash().Key, WashName = CarWashes.FirstWash().Name, ServiceKey = "complex", ServiceName = "Комплекс",
                 Minutes = 60, StartsAt = at, Name = name, Phone = phone, Car = "Kia Rio", Status = status, CreatedAt = DateTime.UtcNow,
                 Price = price, IsPaid = paid, PaymentMethod = method, Source = WashSources.WhatsApp,
             };

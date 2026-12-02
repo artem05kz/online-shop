@@ -44,6 +44,8 @@ public class ShopDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int
     public DbSet<Review> Reviews => Set<Review>();
     public DbSet<WashBooking> WashBookings => Set<WashBooking>();
     public DbSet<WashClosedDay> WashClosedDays => Set<WashClosedDay>();
+    public DbSet<CarWash> CarWashes => Set<CarWash>();
+    public DbSet<WashService> WashServices => Set<WashService>();
 
     // Ключи, которыми подписаны куки входа. В базе, а не в памяти: иначе после перезапуска сайта
     // всех покупателей и менеджеров выкидывало бы из аккаунта.
@@ -76,6 +78,18 @@ public class ShopDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int
 
         // Один день мойки закрывается один раз.
         builder.Entity<WashClosedDay>().HasIndex(d => new { d.WashKey, d.Day }).IsUnique();
+
+        // Мойка и услуги в базе с 03.12.2026; заполняются тем, что раньше было в коде (CarWashes.cs).
+        builder.Entity<CarWash>(e =>
+        {
+            e.HasIndex(w => w.Key).IsUnique();
+            e.HasData(Infrastructure.CarWashes.FirstWash());
+        });
+        builder.Entity<WashService>(e =>
+        {
+            e.HasIndex(s => s.Key).IsUnique();
+            e.HasData(Infrastructure.CarWashes.FirstServices());
+        });
 
         builder.Entity<Brand>(e =>
         {
@@ -235,6 +249,7 @@ public class ShopDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int
         });
         builder.Entity<OrderItem>().Property(i => i.Price).HasConversion(money);
         builder.Entity<WashBooking>().Property(b => b.Price).HasConversion(money);
+        builder.Entity<WashService>().Property(s => s.PriceFrom).HasConversion(money);
         builder.Entity<Order>().Property(o => o.DeliveryFee).HasConversion(money);
     }
 

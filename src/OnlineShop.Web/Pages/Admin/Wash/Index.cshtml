@@ -27,6 +27,10 @@
         <a class="o-tab@(Model.IsWeek ? " is-on" : "")" href="?date=@Value(Model.Day)&view=week">Неделя</a>
     </nav>
     <a class="btn btn-ghost" href="/admin/wash/clients">@Icons.Get("users", 18) Клиенты</a>
+    @if (AdminAccess.IsManager(User))
+    {
+        <a class="btn btn-ghost" href="/admin/wash-settings">@Icons.Get("tag", 18) Услуги и цены</a>
+    }
     <a class="btn" href="/admin/wash/add?date=@Value(Model.Day)">@Icons.Get("plus", 18) Новая запись</a>
 </div>
 <p class="wash-lead">@Model.Wash.Name · @Model.Wash.Address · @Model.Wash.Opens.ToString("H:mm")-@Model.Wash.Closes.ToString("H:mm") · @Model.Wash.Boxes @Plural.Choose(Model.Wash.Boxes, "место", "места", "мест"). О новой записи бот пишет в Telegram: позвоните клиенту и нажмите «Подтвердить». <a href="@OnlineShop.Web.Controllers.WashController.PageUrl" target="_blank" rel="noopener">Страница записи для клиентов</a></p>

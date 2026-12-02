@@ -14,7 +14,7 @@ namespace OnlineShop.Web.Pages.Admin.Wash;
 /// «Подтвердить», «Помыли», «Отменить»; «Неделя» — календарь на все дни записи, где видно занятое время
 /// по боксам. Сверху у каждого дня — сколько записей, сколько ждут подтверждения и насколько занята мойка.
 /// </summary>
-public class IndexModel(ShopDbContext db) : PageModel
+public class IndexModel(ShopDbContext db, WashCatalog catalog) : PageModel
 {
     [BindProperty(SupportsGet = true)] public string? Date { get; set; }
     [BindProperty(SupportsGet = true)] public string? View { get; set; }
@@ -29,7 +29,7 @@ public class IndexModel(ShopDbContext db) : PageModel
 
     public IReadOnlyDictionary<DateOnly, DayInfo> Info { get; private set; } = new Dictionary<DateOnly, DayInfo>();
     public IReadOnlyDictionary<DateOnly, List<Block>> Week { get; private set; } = new Dictionary<DateOnly, List<Block>>();
-    public CarWash Wash => CarWashes.All[0];
+    public CarWash Wash => catalog.Main;
 
     /// <summary>Календарь дня по местам (CRM, 24.11): номер места → записи. Отменённые не показываются.</summary>
     public IReadOnlyDictionary<int, List<WashBooking>> ByBox { get; private set; } = new Dictionary<int, List<WashBooking>>();

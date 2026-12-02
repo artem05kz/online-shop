@@ -1,7 +1,10 @@
 @model OnlineShop.Web.Pages.Admin.Wash.WashInput
+@inject WashCatalog Catalog
 @using System.Globalization
 @{
-    var wash = CarWashes.All[0];
+    var wash = Catalog.Main;
+    // Скрытая услуга видна только у записи, где она уже выбрана.
+    var services = Catalog.AllServices.Where(s => s.IsActive || s.Key == Model.Service).ToList();
     var ru = CultureInfo.GetCultureInfo("ru-RU");
     var today = DateOnly.FromDateTime(WashSlots.Now());
     var days = Enumerable.Range(0, 7).Select(today.AddDays).ToList();
@@ -49,7 +52,7 @@
     <fieldset class="wf-group">
         <legend>Услуга</legend>
         <div class="wf-services">
-            @foreach (var s in CarWashes.Services)
+            @foreach (var s in services)
             {
                 <label class="wf-service">
                     <input type="radio" name="Input.Service" value="@s.Key" @(s.Key == Model.Service ? "checked" : "") data-price="@(s.PriceFrom?.ToString(CultureInfo.InvariantCulture))">

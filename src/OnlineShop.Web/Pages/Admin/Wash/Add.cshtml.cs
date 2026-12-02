@@ -13,11 +13,11 @@ namespace OnlineShop.Web.Pages.Admin.Wash;
 /// или приехал сам. Запись сразу подтверждена — с клиентом уже договорились. Место можно выбрать
 /// или оставить «любое свободное». День, время и место приходят из календаря (нажатие на свободное время).
 /// </summary>
-public class AddModel(ShopDbContext db, WashSlots slots) : PageModel
+public class AddModel(ShopDbContext db, WashSlots slots, WashCatalog catalog) : PageModel
 {
     [BindProperty] public WashInput Input { get; set; } = new();
 
-    public CarWash Wash => CarWashes.All[0];
+    public CarWash Wash => catalog.Main;
 
     public void OnGet(string? date, string? time, int box = 0, string? name = null, string? phone = null, string? car = null)
     {
@@ -27,8 +27,8 @@ public class AddModel(ShopDbContext db, WashSlots slots) : PageModel
             : now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         Input.Time = time ?? "";
         Input.Box = box;
-        Input.Service = CarWashes.Services[0].Key;
-        Input.Price = CarWashes.Services[0].PriceFrom;
+        Input.Service = catalog.Services[0].Key;
+        Input.Price = catalog.Services[0].PriceFrom;
         // «Записать снова» из карточки клиента (CRM, шаг 2): имя, телефон и машина уже заполнены.
         Input.Name = name;
         Input.Phone = PhoneNumbers.Normalize(phone) is { Length: > 0 } digits ? PhoneNumbers.Display(digits) : phone;
@@ -37,7 +37,7 @@ public class AddModel(ShopDbContext db, WashSlots slots) : PageModel
 
     public async Task<IActionResult> OnPostAsync()
     {
-        var checkedInput = await Input.ValidateAsync(ModelState, slots, Wash);
+        var checkedInput = await Input.ValidateAsync(ModelState, slots, catalog);
         if (checkedInput is not { } ok || !ModelState.IsValid)
         {
             return Page();

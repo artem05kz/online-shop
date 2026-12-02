@@ -37,8 +37,8 @@ public class TelegramRoleTests : IDisposable
         using var db = _test.Create();
         var booking = new WashBooking
         {
-            WashKey = CarWashes.All[0].Key, WashName = CarWashes.All[0].Name,
-            ServiceKey = CarWashes.Services[0].Key, ServiceName = CarWashes.Services[0].Name, Minutes = 60,
+            WashKey = CarWashes.FirstWash().Key, WashName = CarWashes.FirstWash().Name,
+            ServiceKey = CarWashes.FirstServices()[0].Key, ServiceName = CarWashes.FirstServices()[0].Name, Minutes = 60,
             StartsAt = DateTime.Today.AddDays(2).AddHours(10), Name = "Клиент мойки", Phone = "77015550101",
             Status = WashBookingStatus.New, CreatedAt = DateTime.UtcNow,
         };
@@ -90,8 +90,8 @@ public class TelegramRoleTests : IDisposable
         {
             db.WashBookings.Add(new WashBooking
             {
-                WashKey = CarWashes.All[0].Key, WashName = CarWashes.All[0].Name,
-                ServiceKey = CarWashes.Services[0].Key, ServiceName = CarWashes.Services[0].Name, Minutes = 60,
+                WashKey = CarWashes.FirstWash().Key, WashName = CarWashes.FirstWash().Name,
+                ServiceKey = CarWashes.FirstServices()[0].Key, ServiceName = CarWashes.FirstServices()[0].Name, Minutes = 60,
                 StartsAt = DateTime.Today.AddDays(1).AddHours(10), Name = "Завтрашний", Phone = "77015550102",
                 Status = WashBookingStatus.Confirmed, CreatedAt = evening.AddDays(-1),
             });

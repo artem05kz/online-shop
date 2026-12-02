@@ -15,7 +15,7 @@ namespace OnlineShop.Web.Controllers;
 /// время (второй человек его уже не выберет) и уходит администратору в Telegram. Клиент видит свою запись
 /// по ссылке и может её отменить.
 /// </summary>
-public class WashController(ShopDbContext db, WashSlots slots, OrderAlerts alerts) : Controller
+public class WashController(ShopDbContext db, WashSlots slots, OrderAlerts alerts, WashCatalog catalog) : Controller
 {
     public const string PageUrl = "/wash";
     private const int ProductsShown = 5;
@@ -26,12 +26,12 @@ public class WashController(ShopDbContext db, WashSlots slots, OrderAlerts alert
         var now = WashSlots.Now();
         var form = new WashForm
         {
-            Wash = (CarWashes.Find(wash) ?? CarWashes.All[0]).Key,
-            Service = (CarWashes.FindService(service) ?? CarWashes.Services[0]).Key,
+            Wash = (catalog.Find(wash) ?? catalog.Main).Key,
+            Service = (catalog.FindService(service) ?? catalog.Services[0]).Key,
         };
         // День: из адреса или первый, где есть свободное время.
-        var chosen = CarWashes.Find(form.Wash)!;
-        var svc = CarWashes.FindService(form.Service)!;
+        var chosen = catalog.Find(form.Wash)!;
+        var svc = catalog.FindService(form.Service)!;
         var days = WashSlots.Days(now);
         DateOnly day;
         if (!TryDay(date, out day) || !days.Contains(day))
@@ -54,7 +54,7 @@ public class WashController(ShopDbContext db, WashSlots slots, OrderAlerts alert
     [HttpGet(PageUrl + "/slots")]
     public async Task<IActionResult> Slots(string? wash, string? service, string? date)
     {
-        if (CarWashes.Find(wash) is not { } w || CarWashes.FindService(service) is not { } s || !TryDay(date, out var day))
+        if (catalog.Find(wash) is not { } w || catalog.FindService(service) is not { } s || !TryDay(date, out var day))
         {
             return BadRequest();
         }
@@ -67,8 +67,8 @@ public class WashController(ShopDbContext db, WashSlots slots, OrderAlerts alert
     public async Task<IActionResult> Book([Bind(Prefix = "Form")] WashForm form)
     {
         var now = WashSlots.Now();
-        var wash = CarWashes.Find(form.Wash);
-        var service = CarWashes.FindService(form.Service);
+        var wash = catalog.Find(form.Wash);
+        var service = catalog.FindService(form.Service);
         if (wash is null) ModelState.AddModelError("Form.Wash", "Выберите мойку.");
         if (service is null) ModelState.AddModelError("Form.Service", "Выберите услугу.");
         // Пустое поле приходит как null (а не ""): ошибку «обязательное поле» уже показывает [Required].
@@ -186,6 +186,7 @@ public class WashController(ShopDbContext db, WashSlots slots, OrderAlerts alert
         return View(new WashBookedViewModel
         {
             Booking = booking,
+            Wash = catalog.Find(booking.WashKey),
             Products = products,
             JustBooked = TempData["WashBooked"] is true,
             JustCancelled = TempData["WashCancelled"] is true,
@@ -215,13 +216,15 @@ public class WashController(ShopDbContext db, WashSlots slots, OrderAlerts alert
 
     private async Task<WashPageViewModel> Page(WashForm form, DateTime now)
     {
-        var wash = CarWashes.Find(form.Wash) ?? CarWashes.All[0];
-        var service = CarWashes.FindService(form.Service) ?? CarWashes.Services[0];
+        var wash = catalog.Find(form.Wash) ?? catalog.Main;
+        var service = catalog.FindService(form.Service) ?? catalog.Services[0];
         var days = WashSlots.Days(now);
         var day = TryDay(form.Date, out var d) && days.Contains(d) ? d : days[0];
         return new WashPageViewModel
         {
             Form = form,
+            Washes = catalog.Washes,
+            Services = catalog.Services,
             Days = days,
             Slots = await slots.ForDayAsync(wash, service, day, now),
             Closed = await slots.ClosedAsync(wash.Key, days),

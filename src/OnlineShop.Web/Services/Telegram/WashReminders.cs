@@ -66,6 +66,7 @@ public class WashReminders(ShopDbContext db, TelegramNotifier notifier)
         {
             return 0;
         }
+        var addresses = await db.CarWashes.ToDictionaryAsync(w => w.Key, w => w.Address, ct);
         var text = new StringBuilder();
         text.Append("📅 <b>Завтра на мойке: ").Append(list.Count).Append(' ')
             .Append(Plural.Choose(list.Count, "запись", "записи", "записей")).Append("</b>\n");
@@ -79,7 +80,7 @@ public class WashReminders(ShopDbContext db, TelegramNotifier notifier)
             {
                 text.Append(" · <i>ещё не подтверждена</i>");
             }
-            text.Append("\n<a href=\"").Append(OrderMessage.H(BookingMessage.WhatsAppReminder(b))).Append("\">WhatsApp</a>");
+            text.Append("\n<a href=\"").Append(OrderMessage.H(BookingMessage.WhatsAppReminder(b, addresses.GetValueOrDefault(b.WashKey)))).Append("\">WhatsApp</a>");
             if (siteUrl is not null)
             {
                 text.Append(" · <a href=\"").Append(OrderMessage.H($"{siteUrl}/admin/wash/{b.Id}")).Append("\">запись</a>");

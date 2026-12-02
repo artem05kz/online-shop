@@ -1,23 +1,11 @@
+using OnlineShop.Web.Models;
+
 namespace OnlineShop.Web.Infrastructure;
 
-/// <summary>Автомойка, на которую можно записаться с сайта.</summary>
-/// <param name="Key">Короткое имя для адреса и базы (не меняется, иначе старые записи «потеряют» мойку).</param>
-/// <param name="Opens">Первая запись не раньше.</param>
-/// <param name="Closes">Машина должна быть готова к закрытию.</param>
-/// <param name="Boxes">Сколько машин моют одновременно: столько записей может быть на одно время.</param>
-public record CarWash(string Key, string Name, string Address, TimeOnly Opens, TimeOnly Closes, int Boxes,
-    string Phone = "", string MapUrl = "");
-
-/// <summary>Услуга мойки.</summary>
-/// <param name="Minutes">Сколько времени занимает: на это время бокс занят.</param>
-/// <param name="PriceFrom">Цена «от»; пусто — цену называет администратор.</param>
-public record WashService(string Key, string Name, string Text, int Minutes, decimal? PriceFrom = null);
-
 /// <summary>
-/// Мойки и услуги для записи. Адрес, часы и телефон мойки — из 2ГИС; 4 места, запись на 5 дней вперёд
-/// не позже чем за 2 часа — ответы заказчицы (24.11.2026). Услуги и цены пришлют списком — пока условные. Вторая мойка GRASS (самообслуживание, Промзона 1, 67/1,
-/// круглосуточно) сюда не входит: на неё не записываются. Когда придут данные, правим здесь
-/// (или переносим в панель — это к Артёму).
+/// Правила записи на мойку: 5 дней вперёд, не позже чем за 2 часа, 15 минут на опоздание (ответы
+/// заказчицы 24.11.2026). Сами мойка и услуги с 03.12.2026 лежат в базе и правятся в панели
+/// (<see cref="Services.WashCatalog"/>); здесь только то, с чем база заполнилась в первый раз.
 /// </summary>
 public static class CarWashes
 {
@@ -33,21 +21,23 @@ public static class CarWashes
     /// <summary>Сколько ждём опоздавшего; потом место может занять другой клиент (пишем на странице записи).</summary>
     public const int LateMinutes = 15;
 
-    public static readonly IReadOnlyList<CarWash> All =
+    /// <summary>
+    /// Мойка при первом заполнении базы (миграция WashInDatabase). Адрес, часы и телефон из 2ГИС,
+    /// 4 места по ответу заказчицы. Дальше меняется только в панели.
+    /// </summary>
+    public static CarWash FirstWash() => new()
+    {
+        Id = 1, Key = "wash-1", Name = "Автомойка Grass", Address = "10-й микрорайон, 3/1",
+        Opens = new(9, 0), Closes = new(21, 0), Boxes = 4,
+        Phone = "77757000888", MapUrl = "https://2gis.kz/aktau/firm/70000001109684189",
+    };
+
+    /// <summary>Услуги при первом заполнении базы. Цены условные: настоящий список заказчица пришлёт позже.</summary>
+    public static WashService[] FirstServices() =>
     [
-        new("wash-1", "Автомойка Grass", "10-й микрорайон, 3/1", new(9, 0), new(21, 0), 4,
-            Phone: "77757000888", MapUrl: "https://2gis.kz/aktau/firm/70000001109684189"),
+        new() { Id = 1, Key = "express", Name = "Экспресс-мойка", Text = "Кузов с пеной, ополаскивание, сушка", Minutes = 30, SortOrder = 1 },
+        new() { Id = 2, Key = "complex", Name = "Комплексная мойка", Text = "Кузов, коврики, пылесос и протирка салона", Minutes = 60, SortOrder = 2 },
+        new() { Id = 3, Key = "wax", Name = "Мойка с воском", Text = "Комплексная мойка и защитный воск для блеска", Minutes = 90, SortOrder = 3 },
+        new() { Id = 4, Key = "interior", Name = "Химчистка салона", Text = "Сиденья, потолок, ковры и пластик", Minutes = 180, SortOrder = 4 },
     ];
-
-    public static readonly IReadOnlyList<WashService> Services =
-    [
-        new("express", "Экспресс-мойка", "Кузов с пеной, ополаскивание, сушка", 30),
-        new("complex", "Комплексная мойка", "Кузов, коврики, пылесос и протирка салона", 60),
-        new("wax", "Мойка с воском", "Комплексная мойка и защитный воск для блеска", 90),
-        new("interior", "Химчистка салона", "Сиденья, потолок, ковры и пластик", 180),
-    ];
-
-    public static CarWash? Find(string? key) => All.FirstOrDefault(w => w.Key == key);
-
-    public static WashService? FindService(string? key) => Services.FirstOrDefault(s => s.Key == key);
 }
