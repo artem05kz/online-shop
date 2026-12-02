@@ -1,12 +1,13 @@
 using Microsoft.EntityFrameworkCore;
 using OnlineShop.Web.Data;
 using OnlineShop.Web.Infrastructure;
+using OnlineShop.Web.Models;
 
 namespace OnlineShop.Web.Services.Telegram;
 
 /// <summary>
 /// Разговор с ботом: человек нажимает «Старт», затем кнопку «Отправить мой номер».
-/// Если номер есть в списке панели, чат запоминается и туда приходят заказы.
+/// Если номер есть в списке панели, чат запоминается и туда приходит то, что положено его роли.
 /// </summary>
 public class TelegramLinker(ShopDbContext db, ITelegramApi api)
 {
@@ -37,20 +38,22 @@ public class TelegramLinker(ShopDbContext db, ITelegramApi api)
             }
             await db.SaveChangesAsync(ct);
             await api.SendMessageAsync(chatId,
-                "Уведомления о заказах отключены. Чтобы включить снова, отправьте /start.", TelegramKeyboards.Remove, ct);
+                "Уведомления отключены. Чтобы включить снова, отправьте /start.", TelegramKeyboards.Remove, ct);
             return;
         }
 
         // /start и любой другой текст.
-        if (await db.TelegramRecipients.AnyAsync(r => r.ChatId == chatId, ct))
+        var linkedRole = await db.TelegramRecipients.Where(r => r.ChatId == chatId)
+            .Select(r => (TelegramRole?)r.Role).FirstOrDefaultAsync(ct);
+        if (linkedRole is { } role)
         {
             await api.SendMessageAsync(chatId,
-                "Этот чат уже получает уведомления о новых заказах. Отключить: /stop", null, ct);
+                $"Этот чат уже подключён. Сюда приходят {role.What()}. Отключить: /stop", null, ct);
             return;
         }
         await api.SendMessageAsync(chatId,
-            "Бот присылает уведомления о новых заказах магазина IFOAM.\n\n" +
-            "Нажмите кнопку «Отправить мой номер» внизу. Если номер есть в списке магазина, заказы начнут приходить сюда.",
+            "Бот присылает уведомления магазина IFOAM и автомойки.\n\n" +
+            "Нажмите кнопку «Отправить мой номер» внизу. Если номер есть в списке магазина, уведомления начнут приходить сюда.",
             TelegramKeyboards.SharePhone, ct);
     }
 
@@ -82,6 +85,6 @@ public class TelegramLinker(ShopDbContext db, ITelegramApi api)
         await db.SaveChangesAsync(ct);
         var name = recipient.Name.Length > 0 ? $", {OrderMessage.H(recipient.Name)}" : "";
         await api.SendMessageAsync(chatId,
-            $"Готово{name}. Сюда будут приходить новые заказы. Отключить: /stop", TelegramKeyboards.Remove, ct);
+            $"Готово{name}. Сюда будут приходить {recipient.Role.What()}. Отключить: /stop", TelegramKeyboards.Remove, ct);
     }
 }

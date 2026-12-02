@@ -7,8 +7,9 @@ namespace OnlineShop.Web.Services.Telegram;
 
 /// <summary>
 /// Кнопки под уведомлением о записи на мойку (CRM, 24.11): «Подтвердить» и «Отменить» прямо в Telegram.
-/// Нажимать могут только подключённые получатели уведомлений (их чаты есть в списке «Уведомления в Telegram»).
-/// Отмена — в два нажатия. О результате бот пишет всем получателям, чтобы два человека не звонили одному клиенту.
+/// Нажимать могут только подключённые номера с ролью «Мойка» или «Магазин и мойка» (список «Уведомления
+/// в Telegram»): менеджер магазина записей не получает и кнопки не нажмёт, даже из пересланного сообщения.
+/// Отмена в два нажатия. О результате бот пишет всем получателям мойки, чтобы два человека не звонили одному клиенту.
 /// </summary>
 public class WashTelegramActions(ShopDbContext db, ITelegramApi api, TelegramNotifier notifier)
 {
@@ -21,7 +22,8 @@ public class WashTelegramActions(ShopDbContext db, ITelegramApi api, TelegramNot
             return;
         }
         var chatId = message.Chat.Id;
-        var who = await db.TelegramRecipients.Where(r => r.ChatId == chatId).Select(r => r.Name).FirstOrDefaultAsync(ct);
+        var who = await db.TelegramRecipients.Where(r => r.ChatId == chatId && r.Role != TelegramRole.Shop)
+            .Select(r => r.Name).FirstOrDefaultAsync(ct);
         if (who is null)
         {
             await api.AnswerCallbackAsync(query.Id, "Эта кнопка только для администраторов мойки.", ct);
@@ -58,14 +60,14 @@ public class WashTelegramActions(ShopDbContext db, ITelegramApi api, TelegramNot
                 await db.SaveChangesAsync(ct);
                 await api.EditReplyMarkupAsync(chatId, message.MessageId, null, ct);
                 await api.AnswerCallbackAsync(query.Id, "Запись подтверждена.", ct);
-                await notifier.SendToAllAsync($"✅ <b>Подтверждена</b>: {OrderMessage.H(label)}\nПодтвердил(а): {OrderMessage.H(who)}", ct);
+                await notifier.SendAsync(TelegramRole.Wash, $"✅ <b>Подтверждена</b>: {OrderMessage.H(label)}\nПодтвердил(а): {OrderMessage.H(who)}", ct);
                 return;
             case "cancel" when booking.Status is WashBookingStatus.New or WashBookingStatus.Confirmed:
                 booking.Status = WashBookingStatus.Cancelled;
                 await db.SaveChangesAsync(ct);
                 await api.EditReplyMarkupAsync(chatId, message.MessageId, null, ct);
                 await api.AnswerCallbackAsync(query.Id, "Запись отменена, время освободилось.", ct);
-                await notifier.SendToAllAsync($"❌ <b>Отменена</b>: {OrderMessage.H(label)}\nОтменил(а): {OrderMessage.H(who)}", ct);
+                await notifier.SendAsync(TelegramRole.Wash, $"❌ <b>Отменена</b>: {OrderMessage.H(label)}\nОтменил(а): {OrderMessage.H(who)}", ct);
                 return;
             default:
                 // Уже обработали — здесь или другой администратор.

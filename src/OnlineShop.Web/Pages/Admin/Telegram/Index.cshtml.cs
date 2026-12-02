@@ -9,7 +9,11 @@ using OnlineShop.Web.Services.Telegram;
 
 namespace OnlineShop.Web.Pages.Admin.Telegram;
 
-/// <summary>Список номеров, на которые бот присылает новые заказы, и состояние бота.</summary>
+/// <summary>
+/// Список номеров, на которые бот присылает заказы и записи на мойку, роль каждого номера
+/// (что ему приходит) и состояние бота. Страница только для менеджера: администратор мойки
+/// не может сам себе включить заказы.
+/// </summary>
 public class IndexModel(ShopDbContext db, TelegramOptions options, TelegramBot bot, TelegramNotifier notifier) : PageModel
 {
     public class AddInput
@@ -21,6 +25,9 @@ public class IndexModel(ShopDbContext db, TelegramOptions options, TelegramBot b
         [Display(Name = "Номер телефона")]
         [Required(ErrorMessage = "Напишите номер телефона.")]
         public string Phone { get; set; } = "";
+
+        [Display(Name = "Что получает")]
+        public TelegramRole Role { get; set; } = TelegramRole.Shop;
     }
 
     [BindProperty] public AddInput Input { get; set; } = new();
@@ -39,6 +46,10 @@ public class IndexModel(ShopDbContext db, TelegramOptions options, TelegramBot b
         {
             ModelState.AddModelError("Input.Phone", "Это не похоже на номер телефона. Пример: +7 701 123-45-67.");
         }
+        if (!Enum.IsDefined(Input.Role))
+        {
+            ModelState.AddModelError("Input.Role", "Выберите, что получает номер.");
+        }
         if (ModelState.IsValid && await db.TelegramRecipients.AnyAsync(r => r.Phone == phone))
         {
             ModelState.AddModelError("Input.Phone", $"Номер {PhoneNumbers.Display(phone)} уже есть в списке.");
@@ -53,6 +64,7 @@ public class IndexModel(ShopDbContext db, TelegramOptions options, TelegramBot b
         {
             Name = Input.Name?.Trim() ?? "",
             Phone = phone,
+            Role = Input.Role,
             CreatedAt = DateTime.UtcNow,
         });
         await db.SaveChangesAsync();
@@ -67,8 +79,27 @@ public class IndexModel(ShopDbContext db, TelegramOptions options, TelegramBot b
         {
             db.TelegramRecipients.Remove(recipient);
             await db.SaveChangesAsync();
-            TempData.Flash($"Номер {PhoneNumbers.Display(recipient.Phone)} удалён, заказы туда больше не приходят.");
+            TempData.Flash($"Номер {PhoneNumbers.Display(recipient.Phone)} удалён, уведомления туда больше не приходят.");
         }
+        return RedirectToPage();
+    }
+
+    public async Task<IActionResult> OnPostRoleAsync(int id, string? role)
+    {
+        // Роль разбираем сами: привязка к enum превращает непонятное значение в 0, а это
+        // «Магазин и мойка», то есть номер молча получил бы всё.
+        if (!Enum.TryParse<TelegramRole>(role, out var newRole) || !Enum.IsDefined(newRole))
+        {
+            return BadRequest();
+        }
+        var recipient = await db.TelegramRecipients.FindAsync(id);
+        if (recipient is null)
+        {
+            return NotFound();
+        }
+        recipient.Role = newRole;
+        await db.SaveChangesAsync();
+        TempData.Flash($"На {PhoneNumbers.Display(recipient.Phone)} теперь приходят {newRole.What()}.");
         return RedirectToPage();
     }
 
@@ -78,8 +109,9 @@ public class IndexModel(ShopDbContext db, TelegramOptions options, TelegramBot b
         {
             return RedirectToPage();
         }
-        var report = await notifier.SendToAllAsync(
-            "<b>Пробное сообщение</b>\nТак будут приходить новые заказы магазина IFOAM.", ct);
+        // Пробное уходит на все подключённые номера, какая бы ни была роль: проверяем, что бот доходит.
+        var report = await notifier.SendAsync(TelegramRole.All,
+            "<b>Пробное сообщение</b>\nБот магазина IFOAM и автомойки работает.", ct);
         if (report.Sent + report.Failed + report.Unlinked == 0)
         {
             TempData.Flash("Отправлять некуда: никто из списка ещё не подключил телефон.", FlashLevel.Error);

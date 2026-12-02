@@ -1,6 +1,7 @@
 using System.Threading.Channels;
 using Microsoft.EntityFrameworkCore;
 using OnlineShop.Web.Data;
+using OnlineShop.Web.Models;
 
 namespace OnlineShop.Web.Services.Telegram;
 
@@ -41,7 +42,10 @@ public sealed class OrderAlerts(TelegramOptions options)
 
 public record SendReport(int Sent, int Failed, int Unlinked);
 
-/// <summary>Рассылка во все подключённые чаты из списка.</summary>
+/// <summary>
+/// Рассылка в подключённые чаты из списка с учётом роли номера: заказы получают роли «Магазин»
+/// и «Магазин и мойка», всё о мойке получают «Мойка» и «Магазин и мойка» (03.12.2026).
+/// </summary>
 public class TelegramNotifier(ShopDbContext db, ITelegramApi api, ILogger<TelegramNotifier> logger)
 {
     public async Task<SendReport> SendOrderAsync(OrderAlert alert, CancellationToken ct)
@@ -51,7 +55,7 @@ public class TelegramNotifier(ShopDbContext db, ITelegramApi api, ILogger<Telegr
         {
             return new SendReport(0, 0, 0);
         }
-        return await SendToAllAsync(OrderMessage.Build(order, $"{alert.SiteUrl}/admin/orders/{order.Id}"), ct);
+        return await SendAsync(TelegramRole.Shop, OrderMessage.Build(order, $"{alert.SiteUrl}/admin/orders/{order.Id}"), ct);
     }
 
     public async Task<SendReport> SendBookingAsync(OrderAlert alert, CancellationToken ct)
@@ -63,13 +67,19 @@ public class TelegramNotifier(ShopDbContext db, ITelegramApi api, ILogger<Telegr
         }
         // Под новой записью — кнопки «Подтвердить / Отменить» (CRM, 24.11). Ссылка ведёт прямо в карточку записи.
         var markup = alert.BookingCancelled || booking.Status != Models.WashBookingStatus.New ? null : TelegramKeyboards.Booking(booking.Id);
-        return await SendToAllAsync(BookingMessage.Build(booking, $"{alert.SiteUrl}/admin/wash/{booking.Id}", alert.BookingCancelled), ct, markup);
+        return await SendAsync(TelegramRole.Wash, BookingMessage.Build(booking, $"{alert.SiteUrl}/admin/wash/{booking.Id}", alert.BookingCancelled), ct, markup);
     }
 
-    public async Task<SendReport> SendToAllAsync(string html, CancellationToken ct, object? markup = null)
+    /// <summary>
+    /// Отправить сообщение раздела <paramref name="section"/>: Shop (заказы) или Wash (мойка).
+    /// All отправляет всем подключённым номерам, это нужно только пробному сообщению из панели.
+    /// </summary>
+    public async Task<SendReport> SendAsync(TelegramRole section, string html, CancellationToken ct, object? markup = null)
     {
         int sent = 0, failed = 0, unlinked = 0;
-        var recipients = await db.TelegramRecipients.Where(r => r.ChatId != null).ToListAsync(ct);
+        var recipients = await db.TelegramRecipients
+            .Where(r => r.ChatId != null && (section == TelegramRole.All || r.Role == section || r.Role == TelegramRole.All))
+            .ToListAsync(ct);
         foreach (var recipient in recipients)
         {
             try
