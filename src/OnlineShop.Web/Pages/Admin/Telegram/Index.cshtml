@@ -1,5 +1,6 @@
 @page "/admin/telegram"
 @model OnlineShop.Web.Pages.Admin.Telegram.IndexModel
+@using OnlineShop.Web.Models
 @{
     ViewData["Title"] = "Уведомления в Telegram";
     ViewData["AdminSection"] = "telegram";
@@ -8,7 +9,12 @@
 <div class="admin-head">
     <h1>Уведомления в Telegram</h1>
 </div>
-<p class="admin-count">О каждом новом заказе бот пишет на все подключённые телефоны из списка: состав, сумма, телефон и адрес покупателя.</p>
+<p class="admin-count">
+    Один бот для магазина и мойки. Что приходит на номер, зависит от его роли:
+    «Магазин» получает новые заказы (состав, сумма, телефон и адрес покупателя),
+    «Мойка» получает записи на мойку, напоминания и кнопки «Подтвердить / Отменить»,
+    «Магазин и мойка» получает всё.
+</p>
 
 <div class="admin-box fe-form">
     <h3>Бот</h3>
@@ -38,7 +44,7 @@
 <div class="admin-box fe-form">
     <h3>Как подключить телефон</h3>
     <ol class="tg-steps">
-        <li>Добавьте номер в список ниже.</li>
+        <li>Добавьте номер в список ниже и выберите, что он получает.</li>
         <li>На этом телефоне откройте в Telegram @botName и нажмите «Старт».</li>
         <li>Нажмите кнопку «Отправить мой номер». Напротив номера в списке появится «Подключён».</li>
     </ol>
@@ -56,6 +62,16 @@
             <label asp-for="Input.Name"></label>
             <input class="field" asp-for="Input.Name" placeholder="Например: Марат, склад">
             <span class="errorlist" asp-validation-for="Input.Name"></span>
+        </div>
+        <div class="form-row">
+            <label asp-for="Input.Role"></label>
+            <select class="field" asp-for="Input.Role">
+                @foreach (var role in TelegramRoleInfo.InPanelOrder)
+                {
+                    <option value="@role" selected="@(Model.Input.Role == role)">@role.Text()</option>
+                }
+            </select>
+            <span class="errorlist" asp-validation-for="Input.Role"></span>
         </div>
     </div>
     <button class="btn" type="submit">@Icons.Get("plus", 18) Добавить</button>
@@ -85,8 +101,18 @@ else
                 {
                     <span class="tg-state">@Icons.Get("clock", 15) Ждёт «Старт» в боте</span>
                 }
+                <form class="ad-role-form" method="post" asp-page-handler="Role" asp-route-id="@row.Id">
+                    <select class="field" name="role" aria-label="Что получает @PhoneNumbers.Display(row.Phone)" data-autosubmit
+                            data-confirm-change="Поменять роль номера @PhoneNumbers.Display(row.Phone) на «{value}»? Магазин получает заказы, мойка получает записи на мойку, «Магазин и мойка» получает всё.">
+                        @foreach (var role in TelegramRoleInfo.InPanelOrder)
+                        {
+                            <option value="@role" selected="@(row.Role == role)">@role.Text()</option>
+                        }
+                    </select>
+                    <noscript><button class="btn btn-sm" type="submit">Сохранить</button></noscript>
+                </form>
                 <form method="post" asp-page-handler="Delete" asp-route-id="@row.Id"
-                      data-confirm="Удалить номер @PhoneNumbers.Display(row.Phone)? Заказы туда больше не будут приходить.">
+                      data-confirm="Удалить номер @PhoneNumbers.Display(row.Phone)? Уведомления туда больше не будут приходить.">
                     <button class="btn btn-sm wash-second is-cancel" type="submit" title="Удалить номер">@Icons.Get("trash", 16) Удалить</button>
                 </form>
             </li>

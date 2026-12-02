@@ -183,6 +183,39 @@ public class TelegramTests(TempShopFactory factory) : IClassFixture<TempShopFact
     }
 
     [Fact]
+    public async Task Manager_sets_role_when_adding_and_changes_it_later()
+    {
+        var client = await Manager(factory);
+        var token = await TokenFrom(client, "/admin/telegram");
+
+        await Post(client, "/admin/telegram?handler=Add", token,
+            ("Input.Phone", "+7 701 000-07-01"), ("Input.Name", "Мойка Айгуль"), ("Input.Role", "Wash"));
+        var recipient = Db(db => db.TelegramRecipients.Single(r => r.Phone == "77010000701"));
+        Assert.Equal(TelegramRole.Wash, recipient.Role);
+
+        // Роли нет в списке (запрос подделан, в панели такую не выбрать): номер не добавляется.
+        var bad = await Post(client, "/admin/telegram?handler=Add", token, ("Input.Phone", "+7 701 000-07-02"), ("Input.Role", "7"));
+        Assert.Equal(HttpStatusCode.OK, bad.StatusCode);
+        Assert.False(Db(db => db.TelegramRecipients.Any(r => r.Phone == "77010000702")));
+
+        var changed = await Post(client, $"/admin/telegram?handler=Role&id={recipient.Id}", token, ("role", "All"));
+        Assert.Equal(HttpStatusCode.Redirect, changed.StatusCode);
+        Assert.Equal(TelegramRole.All, Db(db => db.TelegramRecipients.Single(r => r.Id == recipient.Id).Role));
+        Assert.Contains("приходят новые заказы магазина и записи на мойку", await Page(client, "/admin/telegram"));
+
+        await Post(client, $"/admin/telegram?handler=Role&id={recipient.Id}", token, ("role", "Shop"));
+        Assert.Equal(TelegramRole.Shop, Db(db => db.TelegramRecipients.Single(r => r.Id == recipient.Id).Role));
+
+        // Непонятная роль не превращается в «Магазин и мойка»: номер остаётся как был.
+        foreach (var wrong in new[] { "9", "", "superadmin" })
+        {
+            var wrongRole = await Post(client, $"/admin/telegram?handler=Role&id={recipient.Id}", token, ("role", wrong));
+            Assert.Equal(HttpStatusCode.BadRequest, wrongRole.StatusCode);
+            Assert.Equal(TelegramRole.Shop, Db(db => db.TelegramRecipients.Single(r => r.Id == recipient.Id).Role));
+        }
+    }
+
+    [Fact]
     public async Task Without_token_panel_explains_and_orders_are_not_queued()
     {
         using var site = new TempShopFactory { BotToken = "" };

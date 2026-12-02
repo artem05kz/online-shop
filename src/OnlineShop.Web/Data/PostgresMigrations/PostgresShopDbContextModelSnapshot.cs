@@ -1103,6 +1103,9 @@ namespace OnlineShop.Web.Data.PostgresMigrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<int>("Role")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ChatId");

@@ -1485,7 +1485,13 @@ body.admin .btn.fe-delete { width: auto; gap: 6px; }
 .tg-steps { margin: 0; padding-left: 1.4em; font-size: 1rem; line-height: 1.7; }
 .tg-title { display: flex; align-items: center; gap: 10px; }
 .tg-title span { display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 8px; border-radius: 999px; background: var(--a-ink); color: #fff; font-size: .9rem; }
-.tg-row { grid-template-columns: 44px minmax(0, 1fr) auto auto; }
+.tg-row { grid-template-columns: 44px minmax(0, 1fr) auto 200px auto; }
+/* Роль номера (03.12): на узком экране выбор роли и «Удалить» уходят второй строкой, телефон не сжимается. */
+@media (max-width: 1100px) {
+    .tg-row { grid-template-columns: 44px minmax(0, 1fr) auto; row-gap: 10px; }
+    .tg-row .ad-role-form { grid-row: 2; grid-column: 2; max-width: 260px; }
+    .tg-row form:last-child { grid-row: 2; grid-column: 3; }
+}
 .tg-row.is-waiting { border-left: 4px solid var(--a-sun); }
 .tg-state { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 999px; background: var(--st-low); color: var(--a-ink); font-size: .84rem; font-weight: 700; white-space: nowrap; }
 .tg-state.is-on { background: var(--st-ok); color: #fff; }

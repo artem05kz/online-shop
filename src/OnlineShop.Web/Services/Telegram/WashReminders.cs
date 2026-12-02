@@ -47,7 +47,7 @@ public class WashReminders(ShopDbContext db, TelegramNotifier notifier)
             {
                 text.Append("\nОткрыть запись: ").Append(OrderMessage.H($"{siteUrl}/admin/wash/{b.Id}"));
             }
-            await notifier.SendToAllAsync(text.ToString(), ct, TelegramKeyboards.Booking(b.Id));
+            await notifier.SendAsync(TelegramRole.Wash, text.ToString(), ct, TelegramKeyboards.Booking(b.Id));
             b.WaitReminderSent = true;
             await db.SaveChangesAsync(ct);
         }
@@ -87,7 +87,7 @@ public class WashReminders(ShopDbContext db, TelegramNotifier notifier)
             text.Append('\n');
             b.ClientReminderSent = true;
         }
-        await notifier.SendToAllAsync(text.ToString(), ct);
+        await notifier.SendAsync(TelegramRole.Wash, text.ToString(), ct);
         await db.SaveChangesAsync(ct);
         return list.Count;
     }
