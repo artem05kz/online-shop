@@ -98,10 +98,19 @@ public class TelegramTests(TempShopFactory factory) : IClassFixture<TempShopFact
         Assert.StartsWith("<b>Новый заказ №12</b>\n06.10.2026, 14:30", text);
         Assert.Contains("Шампунь, 1 л: 2 × 1 890 ₸ = 3 780 ₸", text);
         Assert.Contains("Воск: 1 × 500 ₸", text);
-        Assert.Contains("<b>Итого: 4 280 ₸</b>", text);
+        // Заказ до записи доставки в базу: доставку по Актау считаем по правилу, 4 280 + 500 = 4 780.
+        Assert.Contains("Доставка: 500 ₸", text);
+        Assert.Contains("<b>К оплате: 4 780 ₸</b>", text);
         Assert.Contains("Получатель: Иван &lt;Петров&gt;", text);
         Assert.Contains("Комментарий: A &amp; B", text);
         Assert.EndsWith("Открыть в панели: https://shop.kz/admin/orders/12", text);
+        Assert.DoesNotContain("Оплата:", text);   // заказ до выбора оплаты
+
+        // 28.11.2026: способ оплаты в сообщении; по счёту Kaspi жирным, менеджеру нужно выставить счёт.
+        order.PaymentMethod = PaymentMethod.KaspiInvoice;
+        Assert.Contains("<b>Оплата: Переводом по счёту Kaspi, выставьте счёт</b>", OrderMessage.Build(order, "u"));
+        order.PaymentMethod = PaymentMethod.Card;
+        Assert.Contains("Оплата: Картой при получении\n", OrderMessage.Build(order, "u"));
     }
 
     [Fact]

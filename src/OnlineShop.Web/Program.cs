@@ -118,7 +118,10 @@ builder.Services.Configure<PasswordHasherOptions>(options =>
     options.IterationCount = builder.Configuration.GetValue("Security:PasswordHashIterations", 210_000));
 
 builder.Services.AddAuthorization(options =>
-    options.AddPolicy(RoleNames.Manager, policy => policy.RequireRole(RoleNames.Manager)));
+{
+    options.AddPolicy(RoleNames.Manager, policy => policy.RequireRole(RoleNames.Manager));
+    options.AddAdminPolicy();
+});
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton(new MediaStorage(mediaRoot));
@@ -126,6 +129,8 @@ builder.Services.AddSingleton<Thumbnails>();
 builder.Services.AddSingleton(new ImportUploads(Path.Combine(appDataDir, "imports")));
 builder.Services.AddScoped<ImportApplier>();
 builder.Services.AddScoped<Cart>();
+builder.Services.AddScoped<WashSlots>();
+builder.Services.AddScoped<GuestOrders>();
 builder.Services.AddScoped<StockReservations>();
 builder.Services.AddSingleton<SearchSpelling>();
 builder.Services.AddSingleton<SiteAddress>();
@@ -160,6 +165,9 @@ builder.Services.AddHostedService<EmailWorker>();
 builder.Services.AddScoped<AccountMail>();
 builder.Services.AddScoped<TelegramLinker>();
 builder.Services.AddScoped<TelegramNotifier>();
+builder.Services.AddScoped<WashTelegramActions>();
+builder.Services.AddScoped<WashReminders>();
+builder.Services.AddHostedService<WashReminderWorker>();
 
 builder.Services.AddControllersWithViews(options =>
         options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()))
@@ -171,8 +179,8 @@ builder.Services.Configure<MvcViewOptions>(options =>
     options.HtmlHelperOptions.CheckBoxHiddenInputRenderMode = CheckBoxHiddenInputRenderMode.Inline);
 builder.Services.AddRazorPages(options =>
 {
-    // Вся панель управления только для менеджеров.
-    options.Conventions.AuthorizeFolder("/Admin", RoleNames.Manager);
+    // Панель: менеджеру всё, администратору мойки только мойка (Infrastructure/AdminAccess.cs).
+    options.Conventions.AuthorizeFolder("/Admin", RoleNames.AdminPolicy);
 
     // У форм два адреса: новая запись (/add) и правка существующей по номеру. Адрес /add не участвует
     // в построении ссылок, иначе ссылка «Изменить» превращалась бы в /add?id=5.
@@ -182,7 +190,7 @@ builder.Services.AddRazorPages(options =>
             AttributeRouteModel = new AttributeRouteModel { Template = template, SuppressLinkGeneration = true },
         }));
     AddCreateRoute("/Accounts/AddressEdit", "/accounts/profile/addresses/add");
-    foreach (var section in new[] { "Brands", "Categories", "Products", "Variants", "Banners", "Stores", "Contacts" })
+    foreach (var section in new[] { "Brands", "Categories", "Products", "Variants", "Banners", "Slides", "Stores", "Contacts" })
     {
         AddCreateRoute($"/Admin/{section}/Edit", $"/admin/{section.ToLowerInvariant()}/add");
     }

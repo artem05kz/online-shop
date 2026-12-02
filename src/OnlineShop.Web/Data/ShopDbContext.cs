@@ -32,6 +32,7 @@ public class ShopDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int
     public DbSet<ProductVariant> ProductVariants => Set<ProductVariant>();
     public DbSet<ProductImage> ProductImages => Set<ProductImage>();
     public DbSet<Banner> Banners => Set<Banner>();
+    public DbSet<ProductSlide> ProductSlides => Set<ProductSlide>();
     public DbSet<Store> Stores => Set<Store>();
     public DbSet<SiteContact> SiteContacts => Set<SiteContact>();
     public DbSet<Address> Addresses => Set<Address>();
@@ -41,6 +42,8 @@ public class ShopDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int
     public DbSet<Favorite> Favorites => Set<Favorite>();
     public DbSet<CartItem> CartItems => Set<CartItem>();
     public DbSet<Review> Reviews => Set<Review>();
+    public DbSet<WashBooking> WashBookings => Set<WashBooking>();
+    public DbSet<WashClosedDay> WashClosedDays => Set<WashClosedDay>();
 
     // Ключи, которыми подписаны куки входа. В базе, а не в памяти: иначе после перезапуска сайта
     // всех покупателей и менеджеров выкидывало бы из аккаунта.
@@ -57,6 +60,22 @@ public class ShopDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+
+        // Слайд первого экрана удаляется вместе с товаром.
+        builder.Entity<ProductSlide>(e =>
+        {
+            e.HasOne(s => s.Product).WithMany().OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(s => s.SortOrder);
+        });
+
+        builder.Entity<WashBooking>(e =>
+        {
+            e.HasIndex(b => b.AccessToken).IsUnique();
+            e.HasIndex(b => new { b.WashKey, b.StartsAt });
+        });
+
+        // Один день мойки закрывается один раз.
+        builder.Entity<WashClosedDay>().HasIndex(d => new { d.WashKey, d.Day }).IsUnique();
 
         builder.Entity<Brand>(e =>
         {
@@ -111,6 +130,7 @@ public class ShopDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int
                 .HasConversion(s => s.ToCode(), c => OrderStatusInfo.FromCode(c))
                 .HasMaxLength(20);
             e.HasIndex(o => o.CreatedAt);
+            e.HasIndex(o => o.AccessToken).IsUnique();
             // Точку самовывоза можно удалить: заказ хранит её адрес у себя.
             e.HasOne(o => o.PickupStore).WithMany().OnDelete(DeleteBehavior.SetNull);
         });
@@ -159,6 +179,13 @@ public class ShopDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int
             Name = RoleNames.Manager,
             NormalizedName = RoleNames.Manager.ToUpperInvariant(),
             ConcurrencyStamp = "5f0c7a52-3c1e-4d55-9a7b-1f6b2d1e8c01",
+        }, new IdentityRole<int>
+        {
+            // Администратор мойки (26.11.2026): в панели видит только «Записи на мойку».
+            Id = 2,
+            Name = RoleNames.WashAdmin,
+            NormalizedName = RoleNames.WashAdmin.ToUpperInvariant(),
+            ConcurrencyStamp = "8b1d2e44-6a0f-4c3b-9e57-2d7f4a9c1b02",
         });
 
         var lower = builder.HasDbFunction(typeof(SqliteFunctions).GetMethod(nameof(SqliteFunctions.Lower))!);
@@ -181,11 +208,12 @@ public class ShopDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int
             builder.Entity<ProductVariant>(e =>
             {
                 e.Property(v => v.VolumeValue).HasPrecision(10, 3);
-                e.Property(v => v.WholesalePrice).HasPrecision(12, 2);
                 e.Property(v => v.Price).HasPrecision(12, 2);
                 e.Property(v => v.OldPrice).HasPrecision(12, 2);
             });
             builder.Entity<OrderItem>().Property(i => i.Price).HasPrecision(12, 2);
+            builder.Entity<WashBooking>().Property(b => b.Price).HasPrecision(12, 2);
+            builder.Entity<Order>().Property(o => o.DeliveryFee).HasPrecision(12, 2);
             return;
         }
 
@@ -202,11 +230,12 @@ public class ShopDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int
         builder.Entity<ProductVariant>(e =>
         {
             e.Property(v => v.VolumeValue).HasConversion(volume);
-            e.Property(v => v.WholesalePrice).HasConversion(money);
             e.Property(v => v.Price).HasConversion(money);
             e.Property(v => v.OldPrice).HasConversion(money);
         });
         builder.Entity<OrderItem>().Property(i => i.Price).HasConversion(money);
+        builder.Entity<WashBooking>().Property(b => b.Price).HasConversion(money);
+        builder.Entity<Order>().Property(o => o.DeliveryFee).HasConversion(money);
     }
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)

@@ -20,6 +20,10 @@ public static class Media
     /// <summary>Уменьшенная копия фото нужного размера (см. Thumbnails).</summary>
     public static string Thumb(string relativePath, int size) => $"{RequestPath}/thumb/{size}/{relativePath.TrimStart('/')}";
 
+    /// <summary>Фото фасовки, если у неё своё (28.11.2026), иначе фото товара.</summary>
+    public static string PhotoUrl(Product product, ProductVariant? variant, int size = Card) =>
+        variant?.ImagePath is { Length: > 0 } path ? Thumb(path, size) : PhotoUrl(product, size);
+
     public static string PhotoUrl(Product product, int size = Card) =>
         product.PrimaryImage is { } image ? Thumb(image.ImagePath, size) : NoPhoto;
 }

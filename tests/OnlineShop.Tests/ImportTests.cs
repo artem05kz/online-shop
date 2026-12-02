@@ -128,6 +128,73 @@ public class ImportTests : IDisposable
     }
 
     [Fact]
+    public void Horeca_price_list_with_photo_first_is_parsed()
+    {
+        // 28.11.2026: раньше такой файл падал с ошибкой «Не нашёл колонку название».
+        var result = OneCParser.ParsePriceList(OneCFiles.HorecaPriceList(_dir));
+
+        var soap = Assert.Single(result.Products);
+        Assert.Equal(("Ifoam", "Жидкое мыло", "Жидкое гель-мыло ELANO"), (soap.Brand, soap.CategoryPath, soap.Name));
+        Assert.NotNull(soap.ImageBytes);
+        Assert.Equal(new[] { "770503", "775001" }, soap.Variants.Select(v => v.Article));
+        var small = soap.Variants[0];
+        Assert.Equal(("500 мл", (int?)15, (int?)null, (decimal?)665m),
+            (small.PackLabel, small.BoxQty, small.PalletQty, small.Price));
+        Assert.Contains(result.Warnings, w => w.Contains("нет бренда, поставил «Ifoam»"));
+        // 28.11.2026: у каждой фасовки своя картинка в строке: фото фасовок по артикулу.
+        Assert.Equal(new[] { "770503", "775001" }, soap.VariantPhotos.Keys.Order());
+    }
+
+    [Fact]
+    public async Task Pack_photos_from_price_list_are_saved_to_variants()
+    {
+        using (var db = _testDb.Create())
+        {
+            await new ImportApplier(db, Media).ApplyPriceListAsync(OneCParser.ParsePriceList(OneCFiles.HorecaPriceList(_dir)), new ImportStats());
+        }
+        using (var db = _testDb.Create())
+        {
+            var paths = await db.ProductVariants.Where(v => v.Article == "770503" || v.Article == "775001").Select(v => v.ImagePath).ToListAsync();
+            Assert.Equal(2, paths.Count);
+            Assert.All(paths, p => Assert.True(File.Exists(Path.Combine(Media.Root, p!))));
+        }
+        // В обычном прайсе одна картинка на товар: фото фасовок не заводятся, остаётся общее фото товара.
+        Assert.All(OneCParser.ParsePriceList(OneCFiles.PriceList(_dir)).Products, p => Assert.Empty(p.VariantPhotos));
+    }
+
+    [Fact]
+    public async Task Retail_price_list_updates_site_price()
+    {
+        var retail = OneCParser.ParsePriceList(OneCFiles.RetailPriceList(_dir));
+        var first = Assert.Single(retail.Products).Variants[0];
+        Assert.Equal(((decimal?)17500m, (int?)1, (int?)null), (first.Price, first.BoxQty, first.PalletQty));
+
+        using (var db = _testDb.Create())
+        {
+            await new ImportApplier(db, Media).ApplyPriceListAsync(OneCParser.ParsePriceList(OneCFiles.PriceList(_dir)), new ImportStats());
+        }
+        using (var db = _testDb.Create())
+        {
+            await new ImportApplier(db, Media).ApplyPriceListAsync(retail, new ImportStats());
+        }
+        using (var db = _testDb.Create())
+        {
+            var variant = await db.ProductVariants.SingleAsync(v => v.Article == "131122");
+            Assert.Equal(17500m, variant.Price);
+        }
+    }
+
+    [Fact]
+    public void Stock_statement_takes_closing_balance_column()
+    {
+        var result = OneCParser.ParseStock(OneCFiles.StockStatement(_dir));
+
+        // Конечный остаток (15-я колонка), а не начальный (7-я). Пустой конечный остаток: 0 без предупреждения.
+        Assert.Equal(new Dictionary<string, int> { ["131122"] = 2, ["131105"] = 0 }, result.Quantities);
+        Assert.Empty(result.Warnings);
+    }
+
+    [Fact]
     public void Wrong_file_gives_readable_error()
     {
         var error = Assert.Throws<ImportFormatException>(() => OneCParser.ParsePriceList(OneCFiles.Stock(_dir)));
@@ -146,6 +213,10 @@ public class ImportTests : IDisposable
 
         Assert.Equal((3, 4, 4, 0, 6, 0, 1), (stats.Brands, stats.Categories, stats.ProductsCreated, stats.ProductsUpdated,
             stats.VariantsCreated, stats.VariantsUpdated, stats.ImagesAdded));
+        // 28.11.2026: подсказки менеджеру на странице результата.
+        Assert.Contains("Губка", stats.WithoutPhoto);
+        Assert.DoesNotContain("Active Foam Pink", stats.WithoutPhoto);
+        Assert.Contains(stats.WithoutPrice, w => w.Contains("131124"));
 
         using (var db = _testDb.Create())
         {
@@ -153,20 +224,20 @@ public class ImportTests : IDisposable
                 .SingleAsync(p => p.Name == "Active Foam Pink");
             Assert.Equal(("Ifoam", "Автошампуни для ручной мойки"), (foam.Category.Brand.Name, foam.Category.Name));
             var variant = foam.Variants.Single(v => v.Article == "131122");
-            Assert.Equal(15990.5m, variant.WholesalePrice);
-            Assert.Null(variant.Price);
+            Assert.Equal(15990.5m, variant.Price);   // цена из прайса сразу на сайте (28.11.2026)
+            Assert.Null(foam.Variants.Single(v => v.Article == "131124").Price);
             Assert.NotNull(variant.LastPriceImportAt);
             var image = Assert.Single(foam.Images);
             Assert.True(image.IsPrimary);
             Assert.True(File.Exists(Path.Combine(Media.Root, image.ImagePath)));
 
-            // Менеджер поставил розничную цену и описание руками.
+            // Менеджер поменял цену и описание руками.
             variant.Price = 18990m;
             foam.Description = "Описание менеджера";
             await db.SaveChangesAsync();
         }
 
-        // Повторная загрузка того же файла: ничего не дублирует, розничную цену не трогает.
+        // Повторная загрузка того же файла: ничего не дублирует, цена снова из прайса (прайс главнее ручной правки).
         var again = new ImportStats();
         using (var db = _testDb.Create())
         {
@@ -177,7 +248,7 @@ public class ImportTests : IDisposable
         using (var db = _testDb.Create())
         {
             var foam = await db.Products.Include(p => p.Variants).Include(p => p.Images).SingleAsync(p => p.Name == "Active Foam Pink");
-            Assert.Equal(18990m, foam.Variants.Single(v => v.Article == "131122").Price);
+            Assert.Equal(15990.5m, foam.Variants.Single(v => v.Article == "131122").Price);
             // В файле описание есть, поэтому оно снова приходит из 1С, как в Django-версии.
             Assert.Equal("Пена для бесконтактной мойки", foam.Description);
             Assert.Single(foam.Images);
@@ -212,7 +283,7 @@ public class ImportTests : IDisposable
     }
 
     [Fact]
-    public async Task Article_moved_to_another_product_in_1c_follows_it()
+    public async Task Product_with_other_name_is_found_by_article_and_renamed()
     {
         using (var db = _testDb.Create())
         {
@@ -229,9 +300,13 @@ public class ImportTests : IDisposable
         }
         using (var db = _testDb.Create())
         {
-            var variant = await db.ProductVariants.Include(v => v.Product).SingleAsync(v => v.Article == "125333");
-            Assert.Equal("Очиститель дисков", variant.Product.Name);
-            Assert.Equal(1500m, variant.Price);
+            // 28.11.2026: артикул 125333 уже есть у товара с другим названием. Это тот же товар: второй не создаётся
+            // (иначе старый остался бы пустым со своими фото и отзывами), название и категория приходят из прайса.
+            var variant = await db.ProductVariants.Include(v => v.Product).ThenInclude(p => p.Category).SingleAsync(v => v.Article == "125333");
+            Assert.Equal(("Очиститель дисков", "Очистители ГРАСС"), (variant.Product.Name, variant.Product.Category.Name));
+            Assert.False(await db.Products.AnyAsync(p => p.Name == "Старое название"));
+            Assert.Single(await db.Products.Where(p => p.Name == "Очиститель дисков").ToListAsync());
+            Assert.Equal(1290m, variant.Price);   // цена из прайса
         }
     }
 }

@@ -38,6 +38,9 @@ public class EditModel(ShopDbContext db, MediaStorage media) : PageModel
         [Display(Name = "Показывать на сайте")]
         public bool IsActive { get; set; } = true;
 
+        [Display(Name = "Хит продаж")]
+        public bool IsHit { get; set; }
+
         [Display(Name = "Описание")]
         public string? Description { get; set; }
 
@@ -52,7 +55,6 @@ public class EditModel(ShopDbContext db, MediaStorage media) : PageModel
         public int Id { get; set; }
         public string? Article { get; set; }
         public string? PackLabel { get; set; }
-        public string? WholesalePrice { get; set; }
         public string? Price { get; set; }
         public string? OldPrice { get; set; }
         public string? StockQty { get; set; }
@@ -60,7 +62,7 @@ public class EditModel(ShopDbContext db, MediaStorage media) : PageModel
         public bool Delete { get; set; }
 
         public bool IsBlank => Id == 0 && string.IsNullOrWhiteSpace(Article) && string.IsNullOrWhiteSpace(PackLabel)
-            && string.IsNullOrWhiteSpace(Price) && string.IsNullOrWhiteSpace(WholesalePrice)
+            && string.IsNullOrWhiteSpace(Price)
             && string.IsNullOrWhiteSpace(OldPrice) && string.IsNullOrWhiteSpace(StockQty);
     }
 
@@ -98,13 +100,13 @@ public class EditModel(ShopDbContext db, MediaStorage media) : PageModel
             var p = Existing;
             Input = new InputModel
             {
-                Name = p.Name, Slug = p.Slug, CategoryId = p.CategoryId, IsActive = p.IsActive,
+                Name = p.Name, Slug = p.Slug, CategoryId = p.CategoryId, IsActive = p.IsActive, IsHit = p.IsHit,
                 Description = p.Description, Ph = p.Ph,
             };
             Variants = p.Variants.OrderBy(v => v.SortVolume).ThenBy(v => v.Id).Select(v => new VariantRow
             {
                 Id = v.Id, Article = v.Article, PackLabel = v.PackLabel,
-                WholesalePrice = AdminNumbers.Text(v.WholesalePrice), Price = AdminNumbers.Text(v.Price),
+                Price = AdminNumbers.Text(v.Price),
                 OldPrice = AdminNumbers.Text(v.OldPrice), StockQty = v.StockQty.ToString(), IsActive = v.IsActive,
             }).ToList();
             Images = p.Images.OrderBy(i => i.SortOrder).ThenBy(i => i.Id).Select(i => new ImageRow
@@ -150,6 +152,7 @@ public class EditModel(ShopDbContext db, MediaStorage media) : PageModel
         product.Slug = slug;
         product.CategoryId = Input.CategoryId!.Value;
         product.IsActive = Input.IsActive;
+        product.IsHit = Input.IsHit;
         product.Description = Input.Description?.Trim() ?? "";
         product.Ph = Input.Ph ?? "";
         if (product.Id == 0)
@@ -167,7 +170,6 @@ public class EditModel(ShopDbContext db, MediaStorage media) : PageModel
             }
             variant.Article = row.Article!.Trim();
             variant.PackLabel = row.PackLabel?.Trim() ?? "";
-            variant.WholesalePrice = values.Wholesale;
             variant.Price = values.Price;
             variant.OldPrice = values.Old;
             variant.StockQty = values.Stock ?? 0;
@@ -254,7 +256,7 @@ public class EditModel(ShopDbContext db, MediaStorage media) : PageModel
 
     private async Task LoadCategories() => Tree = await CatalogTree.LoadAsync(db);
 
-    private record VariantValues(decimal? Wholesale, decimal? Price, decimal? Old, int? Stock);
+    private record VariantValues(decimal? Price, decimal? Old, int? Stock);
 
     private async Task<List<(VariantRow Row, VariantValues Values)>> ValidateVariants(Product product)
     {
@@ -280,7 +282,7 @@ public class EditModel(ShopDbContext db, MediaStorage media) : PageModel
                     ModelState.AddModelError($"{key}.Article",
                         "Эту фасовку заказывали, удалить её нельзя. Снимите галочку «На сайте», чтобы скрыть.");
                 }
-                result.Add((row, new VariantValues(null, null, null, null)));
+                result.Add((row, new VariantValues(null, null, null)));
                 continue;
             }
 
@@ -319,7 +321,7 @@ public class EditModel(ShopDbContext db, MediaStorage media) : PageModel
                 }
                 return value;
             }
-            var values = new VariantValues(Money(row.WholesalePrice, "WholesalePrice"), Money(row.Price, "Price"),
+            var values = new VariantValues(Money(row.Price, "Price"),
                 Money(row.OldPrice, "OldPrice"), null);
             if (!AdminNumbers.TryInt(row.StockQty, out var stock))
             {

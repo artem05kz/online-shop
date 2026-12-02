@@ -9,34 +9,50 @@
 
 @if (!Model.IsPreview)
 {
-    <h1>Загрузка товаров из 1С</h1>
-    <p>Выберите один или оба файла, которые вы выгрузили из 1С. На следующем шаге можно будет посмотреть,
-       что получилось, и снять галочки с ненужных строк. До подтверждения в базу ничего не запишется.</p>
-    <form method="post" enctype="multipart/form-data" class="admin-box form-narrow" style="max-width:640px;">
-        <div class="form-row">
-            <label for="PriceList">Прайс-лист (название, фото, описание, цена)</label>
-            <input type="file" id="PriceList" name="PriceList" accept=".xlsx">
+    @* Загрузка из 1С (этап 6, 25.11): три шага сверху и два больших поля для файлов — можно перетащить файл мышкой. *@
+    <div class="admin-head"><h1>Загрузка товаров из 1С</h1></div>
+    <ol class="im-steps" aria-label="Шаги">
+        <li class="is-now"><b>1</b>Выберите файлы</li>
+        <li><b>2</b>Проверьте, что получится</li>
+        <li><b>3</b>Загрузите в каталог</li>
+    </ol>
+    <form method="post" enctype="multipart/form-data" class="im-form">
+        <div class="im-drops">
+            <label class="fx-drop" for="PriceList">
+                <span class="fx-drop-icon">@Icons.Get("package", 26)</span>
+                <b>Прайс-листы</b>
+                <small>названия, фото, описания, цены; можно сразу несколько файлов</small>
+                <span class="fx-drop-file" data-empty="Перетащите файлы .xlsx сюда или нажмите, чтобы выбрать">Перетащите файлы .xlsx сюда или нажмите, чтобы выбрать</span>
+                <input type="file" id="PriceList" name="PriceList" accept=".xlsx" multiple class="visually-hidden">
+            </label>
+            <label class="fx-drop" for="Stock">
+                <span class="fx-drop-icon">@Icons.Get("refresh", 26)</span>
+                <b>Остатки</b>
+                <small>артикул и количество на складе</small>
+                <span class="fx-drop-file" data-empty="Перетащите файл .xlsx сюда или нажмите, чтобы выбрать">Перетащите файл .xlsx сюда или нажмите, чтобы выбрать</span>
+                <input type="file" id="Stock" name="Stock" accept=".xlsx" class="visually-hidden">
+            </label>
         </div>
-        <div class="form-row">
-            <label for="Stock">Остатки (артикул, количество на складе)</label>
-            <input type="file" id="Stock" name="Stock" accept=".xlsx">
-        </div>
-        <div class="admin-actions">
-            <button class="btn" type="submit">Посмотреть, что получится</button>
+        <div class="im-foot">
+            <button class="btn" type="submit">Посмотреть, что получится @Icons.Get("arrow-right", 18)</button>
+            <p>Можно выбрать только прайсы, только остатки или всё вместе. До подтверждения на следующем шаге в каталог ничего не запишется.</p>
         </div>
     </form>
     return;
 }
 
-<h1>Проверьте перед записью в базу</h1>
-<p>Пока ничего не сохранено. Название, категорию, бренд и остаток можно поправить прямо здесь, правки уйдут в базу
-   вместе с загрузкой. Снимите галочки с тех строк, которые грузить не нужно, затем нажмите «Загрузить в каталог» внизу.
-   Поиск и клик по заголовку столбца работают на этой странице.</p>
+<div class="admin-head"><h1>Проверьте перед записью в базу</h1></div>
+<ol class="im-steps" aria-label="Шаги">
+    <li class="is-done"><b>1</b>Выберите файлы</li>
+    <li class="is-now"><b>2</b>Проверьте, что получится</li>
+    <li><b>3</b>Загрузите в каталог</li>
+</ol>
+<p class="im-lead">Пока ничего не сохранено. Название, категорию, бренд и остаток можно поправить прямо здесь. Снимите галочки со строк, которые грузить не нужно, и нажмите «Загрузить в каталог» внизу.</p>
 
 <form method="post" asp-page="Confirm">
-    @if (Model.PriceTempName is not null)
+    @foreach (var tempName in Model.PriceTempNames)
     {
-        <input type="hidden" name="PriceTempName" value="@Model.PriceTempName">
+        <input type="hidden" name="PriceTempName" value="@tempName">
     }
     @if (Model.StockTempName is not null)
     {
@@ -47,6 +63,31 @@
     {
         <h2>Прайс-лист: @price.Products.Count @Plural.Products(price.Products.Count), @price.Products.Sum(p => p.Variants.Count) артикулов.
             Бренды: @string.Join(", ", price.Products.Select(p => p.Brand).Distinct().Order())</h2>
+        // 28.11.2026: что видно уже до записи: товары без фото в файле, фасовки без цены, повторы артикулов.
+        var noPhoto = price.Products.Where(p => p.ImageBytes is null).Select(p => p.Name).ToList();
+        var noPrice = price.Products.SelectMany(p => p.Variants.Where(v => v.Price is null).Select(v => $"{p.Name}, {v.PackLabel} (арт. {v.Article})")).ToList();
+        var repeated = price.Products.SelectMany(p => p.Variants).GroupBy(v => v.Article).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
+        @if (noPhoto.Count > 0 || noPrice.Count > 0 || repeated.Count > 0)
+        {
+            <ul class="warnings">
+                @if (noPhoto.Count > 0)
+                {
+                    <li>В файле нет фото у @noPhoto.Count @Plural.Products(noPhoto.Count). Если на сайте фото уже есть, оно останется; новым товарам фото можно добавить потом в «Товары».
+                        <details style="margin-top:6px;"><summary>Показать товары</summary>@string.Join(", ", noPhoto)</details>
+                    </li>
+                }
+                @if (noPrice.Count > 0)
+                {
+                    <li>Без цены @noPrice.Count фасовок: если на сайте цена уже есть, она останется, иначе будет «цена уточняется».
+                        <details style="margin-top:6px;"><summary>Показать фасовки</summary>@string.Join("; ", noPrice)</details>
+                    </li>
+                }
+                @if (repeated.Count > 0)
+                {
+                    <li>Один и тот же артикул встречается несколько раз: @string.Join(", ", repeated). Запишется последний по порядку.</li>
+                }
+            </ul>
+        }
         @if (price.Warnings.Count > 0)
         {
             <ul class="warnings">
@@ -93,6 +134,11 @@
     @if (stock is not null)
     {
         <h2>Остатки: @stock.Quantities.Count артикулов</h2>
+        var zero = stock.Quantities.Count(q => q.Value <= 0);
+        @if (zero > 0)
+        {
+            <p class="vl-hint im-warn">@Icons.Get("alert", 16) <span>У @zero артикулов остаток 0: на сайте они будут «нет в наличии» и пропадут из «Хитов продаж».</span></p>
+        }
         @if (stock.Warnings.Count > 0)
         {
             <ul class="warnings">
@@ -130,8 +176,8 @@
         </div>
     }
 
-    <div class="admin-actions">
-        <button class="btn" type="submit">Загрузить в каталог</button>
+    <div class="savebar">
+        <button class="btn" type="submit">@Icons.Get("check") Загрузить в каталог</button>
         <a class="btn btn-ghost" asp-page="Index">Отмена</a>
     </div>
 </form>

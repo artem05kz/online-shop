@@ -94,7 +94,7 @@ public sealed class DatabaseCopierTests : IDisposable
             Assert.True(db.UserRoles.Any(r => r.UserId == order.UserId && r.RoleId == 1), "Роль менеджера не потерялась.");
             Assert.Equal(42, db.TelegramRecipients.Single().ChatId);
             Assert.Single(db.Favorites);
-            Assert.Single(db.Roles);
+            Assert.Equal(2, db.Roles.Count());
 
             // Счётчики номеров продолжаются после перенесённых: новая запись не упирается в занятый номер.
             db.Brands.Add(new Brand { Name = "Новый бренд" });

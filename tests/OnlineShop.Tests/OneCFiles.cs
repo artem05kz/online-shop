@@ -119,6 +119,87 @@ public static class OneCFiles
         return path;
     }
 
+    /// <summary>
+    /// Прайс HoReCa, как прислала заказчица 28.11.2026: «Фото» первой колонкой, «Наименование», «Шрихкод»,
+    /// без «на паллете», цена «ЦЕНА HoReCa», раздел без бренда стоит в колонке «Фото» объединённой строкой.
+    /// </summary>
+    public static string HorecaPriceList(string dir)
+    {
+        using var wb = new XLWorkbook();
+        var ws = wb.AddWorksheet("Бытовая Химия");
+        string[] header = ["Фото", "Наименование", "Описание товара", "Артикул", "Шрихкод", "Объем", "Фасовка, шт", "ЦЕНА HoReCa"];
+        for (var c = 0; c < header.Length; c++)
+        {
+            ws.Cell(2, c + 1).Value = header[c];
+        }
+        ws.Cell(3, 7).Value = "В коробке";
+        ws.Cell(5, 1).Value = "Жидкое мыло";
+        ws.Range(5, 1, 5, 8).Merge();
+        ws.Cell(6, 2).Value = "Жидкое гель-мыло ELANO"; ws.Cell(6, 3).Value = "Увлажняющее";
+        ws.Cell(6, 4).Value = 770503; ws.Cell(6, 5).Value = 4627088534027; ws.Cell(6, 6).Value = "500 мл"; ws.Cell(6, 7).Value = 15; ws.Cell(6, 8).Value = 665;
+        ws.Cell(7, 4).Value = 775001; ws.Cell(7, 5).Value = 4627088534157; ws.Cell(7, 6).Value = "5 л"; ws.Cell(7, 7).Value = 4; ws.Cell(7, 8).Value = 3780;
+        foreach (var c in new[] { 1, 2, 3 }) ws.Range(6, c, 7, c).Merge();
+        using (var png = new MemoryStream(Png))
+        {
+            ws.AddPicture(png).MoveTo(ws.Cell(6, 1));
+        }
+        using (var png = new MemoryStream(Png))
+        {
+            ws.AddPicture(png).MoveTo(ws.Cell(7, 1));   // своя картинка у фасовки 5 л
+        }
+        var path = Path.Combine(dir, $"horeca-{Guid.NewGuid():N}.xlsx");
+        wb.SaveAs(path);
+        return path;
+    }
+
+    /// <summary>Розничный прайс (28.11.2026): «Название | Фото | ... | Фасовка, шт (В коробке) | Цена розница».</summary>
+    public static string RetailPriceList(string dir)
+    {
+        using var wb = new XLWorkbook();
+        var ws = wb.AddWorksheet("Автохимия");
+        string[] header = ["Название", "Фото", "Описание товара", "PH", "Артикул", "Объем", "Фасовка, шт", "Цена розница "];
+        for (var c = 0; c < header.Length; c++)
+        {
+            ws.Cell(2, c + 1).Value = header[c];
+        }
+        ws.Cell(3, 7).Value = "В коробке";
+        ws.Cell(5, 1).Value = " Автошампуни для ручной мойки ifoam";
+        ws.Cell(6, 1).Value = "Active Foam Pink"; ws.Cell(6, 5).Value = 131122; ws.Cell(6, 6).Value = "22 кг"; ws.Cell(6, 7).Value = 1; ws.Cell(6, 8).Value = 17500;
+        ws.Cell(7, 5).Value = 131105; ws.Cell(7, 6).Value = "5 кг"; ws.Cell(7, 7).Value = 4; ws.Cell(7, 8).Value = 4800;
+        var path = Path.Combine(dir, $"retail-{Guid.NewGuid():N}.xlsx");
+        wb.SaveAs(path);
+        return path;
+    }
+
+    /// <summary>
+    /// Полная «Материальная ведомость» из 1С (28.11.2026): над заголовками группы «Начальный остаток», «Итого приход»,
+    /// «Итого расход», «Конечный остаток», под каждой своё «Количество». Нужен конечный остаток, 15-я колонка.
+    /// </summary>
+    public static string StockStatement(string dir)
+    {
+        using var wb = new XLWorkbook();
+        var ws = wb.AddWorksheet("Лист_1");
+        ws.Cell(1, 1).Value = "ИП Демо";
+        ws.Cell(2, 1).Value = "Материальная ведомость";
+        ws.Cell(9, 1).Value = "Организация"; ws.Cell(9, 6).Value = "Начальный остаток"; ws.Cell(9, 10).Value = "Итого приход";
+        ws.Cell(9, 12).Value = "Итого расход"; ws.Cell(9, 14).Value = "Конечный остаток";
+        string[] header = ["№ п/п", "Номенклатура", "", "", "Артикул", "Учетная цена", "Количество", "", "Сумма",
+            "Количество", "Сумма", "Количество", "Сумма", "Учетная цена", "Количество", "Сумма"];
+        for (var c = 0; c < header.Length; c++)
+        {
+            if (header[c].Length > 0) ws.Cell(10, c + 1).Value = header[c];
+        }
+        ws.Cell(11, 1).Value = "ИП Демо"; ws.Cell(11, 9).Value = 1000;
+        ws.Cell(12, 1).Value = 1; ws.Cell(12, 2).Value = "Автошампуни";
+        ws.Cell(13, 1).Value = 2; ws.Cell(13, 2).Value = "Active Foam Pink 22 кг"; ws.Cell(13, 5).Value = 131122;
+        ws.Cell(13, 7).Value = 5; ws.Cell(13, 12).Value = 3; ws.Cell(13, 15).Value = 2;
+        ws.Cell(14, 1).Value = 3; ws.Cell(14, 2).Value = "Active Foam Pink 5 кг"; ws.Cell(14, 5).Value = "131105 ";
+        ws.Cell(14, 7).Value = 4; ws.Cell(14, 12).Value = 4;
+        var path = Path.Combine(dir, $"statement-{Guid.NewGuid():N}.xlsx");
+        wb.SaveAs(path);
+        return path;
+    }
+
     /// <summary>Остатки: строка организации, заголовки, группа без артикула, повтор и остаток не числом.</summary>
     public static string Stock(string dir, params (object Article, object Qty)[] extra)
     {

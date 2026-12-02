@@ -1,16 +1,92 @@
 @model ProductListViewModel
+@*
+    Страница категории. Шапка в цвете плитки раздела с главной («Для авто», «Для бизнеса»…):
+    видно, куда попал после нажатия на плитку. Внутри шапки — соседние категории этого же раздела.
+    Если категория не входит ни в один раздел, шапка чёрная и показывает все категории бренда.
+*@
 @{
     var category = Model.Category!;
     ViewData["Title"] = category.Name;
+    var hs = HomeSections.All.FirstOrDefault(s => HomeSections.Contains(s, category.Name));
+    var siblings = hs is null
+        ? Model.SideCategories
+        : Model.SideCategories.Where(t => HomeSections.Contains(hs, t.Category.Name)).ToList();
+    // Ссылка «раздела» в крошках ведёт туда же, куда плитка на главной: в самую большую категорию раздела.
+    var sectionHome = siblings.OrderByDescending(t => t.ProductCount).FirstOrDefault();
+    var total = Model.Page.TotalCount;
 }
-<nav class="breadcrumbs">
-    <a asp-action="Home">Главная</a>
-    <span class="sep">/</span>
-    <span>@category.Brand.Name</span>
-    <span class="sep">/</span>
-    <span>@category.Name</span>
-</nav>
+<header class="cat-hero" style="--cat-color:@(hs?.Color ?? "#0f0f0f")">
+    <nav class="cat-crumbs" aria-label="Вы здесь">
+        <a asp-action="Home">Главная</a>
+        <span aria-hidden="true">/</span>
+        @if (hs is not null && sectionHome is not null)
+        {
+            sectionHome.Category.Brand = category.Brand;
+            <a href="@Url.Category(sectionHome.Category)">@hs.Title</a>
+        }
+        else
+        {
+            <span>@category.Brand.Name</span>
+        }
+    </nav>
+    <h1>@Typo.Text(category.Name)</h1>
+    <p class="cat-count">@total @Plural.Products(total)@(Model.Filter.HasActiveFilters ? " по фильтрам" : "")</p>
 
-<h1>@category.Name</h1>
+    @if (siblings.Count > 1)
+    {
+        // 01.12.2026: на телефоне видны первые 4 категории и текущая, остальные под кнопкой «Ещё N», чтобы товары
+        // начинались выше. Скрываем, только если прячется хотя бы 2 кнопки. Переключатель без скрипта: флажок и подпись.
+        const int shownOnPhone = 4;
+        var extraIds = siblings.Select((t, i) => (t, i))
+            .Where(x => x.i >= shownOnPhone && x.t.Category.Id != category.Id)
+            .Select(x => x.t.Category.Id).ToHashSet();
+        if (extraIds.Count < 2) { extraIds.Clear(); }
+        if (extraIds.Count > 0)
+        {
+            <input type="checkbox" class="cat-more-toggle" id="cat-more" aria-label="Показать все категории раздела">
+        }
+        <nav class="cat-tabs" aria-label="Категории раздела">
+            @foreach (var tile in siblings)
+            {
+                tile.Category.Brand = category.Brand;
+                var active = tile.Category.Id == category.Id;
+                var extra = extraIds.Contains(tile.Category.Id);
+                // Категория есть ниже на этой странице: кнопка прокручивает к ней, а не открывает новую страницу.
+                var onPage = Model.MoreGroups.Any(g => g.Category.Id == tile.Category.Id);
+                var href = active ? "#cat-list" : onPage ? $"#cat-{tile.Category.Id}" : Url.Category(tile.Category);
+                <a class="cat-tab@(active ? " is-active" : "")@(extra ? " is-extra" : "")" href="@href" title="@tile.Category.Name"
+                   aria-current="@(active ? "page" : null)">@Typo.Text(CategoryNames.Short(tile.Category.Name)) <span>@tile.ProductCount</span></a>
+            }
+            @if (extraIds.Count > 0)
+            {
+                <label class="cat-tab cat-more" for="cat-more">
+                    <span class="cat-more-open">Ещё @extraIds.Count</span><span class="cat-more-close">Свернуть</span>
+                    @Icons.Get("chevron-down", 16)
+                </label>
+            }
+        </nav>
+    }
+</header>
 
+<partial name="_CategoryNav" model="Model" />
+
+<div id="cat-list" class="cat-anchor"></div>
 <partial name="_ProductList" model="Model" />
+
+@* 28.11.2026: остальные категории раздела ниже, каждая со своим заголовком (идея дизайнера: не прыгать по вкладкам). *@
+@foreach (var group in Model.MoreGroups)
+{
+    group.Category.Brand = category.Brand;
+    <section class="cat-group" id="cat-@group.Category.Id" aria-labelledby="cat-h-@group.Category.Id">
+        <div class="cat-group-head">
+            <h2 id="cat-h-@group.Category.Id">@Typo.Text(group.Category.Name)</h2>
+            <span class="cat-group-count">@group.Products.Count @Plural.Products(group.Products.Count)</span>
+        </div>
+        <div class="product-grid">
+            @foreach (var product in group.Products)
+            {
+                <partial name="_ProductCard" model="product" />
+            }
+        </div>
+    </section>
+}

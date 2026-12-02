@@ -32,8 +32,7 @@ public class EditModel(ShopDbContext db) : PageModel
 
         [Display(Name = "Количество в коробке")] public string? BoxQty { get; set; }
         [Display(Name = "Количество на паллете")] public string? PalletQty { get; set; }
-        [Display(Name = "Оптовая цена")] public string? WholesalePrice { get; set; }
-        [Display(Name = "Розничная цена")] public string? Price { get; set; }
+        [Display(Name = "Цена на сайте")] public string? Price { get; set; }
         [Display(Name = "Цена до скидки")] public string? OldPrice { get; set; }
         [Display(Name = "Остаток на складе")] public string? StockQty { get; set; }
         [Display(Name = "Показывать на сайте")] public bool IsActive { get; set; } = true;
@@ -61,7 +60,7 @@ public class EditModel(ShopDbContext db) : PageModel
                 ProductId = v.ProductId, Article = v.Article, PackLabel = v.PackLabel,
                 VolumeValue = AdminNumbers.Text(v.VolumeValue), VolumeUnit = v.VolumeUnit,
                 BoxQty = v.BoxQty?.ToString(), PalletQty = v.PalletQty?.ToString(),
-                WholesalePrice = AdminNumbers.Text(v.WholesalePrice), Price = AdminNumbers.Text(v.Price),
+                Price = AdminNumbers.Text(v.Price),
                 OldPrice = AdminNumbers.Text(v.OldPrice), StockQty = v.StockQty.ToString(), IsActive = v.IsActive,
             };
         }
@@ -107,7 +106,6 @@ public class EditModel(ShopDbContext db) : PageModel
         var volume = Dec(Input.VolumeValue, nameof(InputModel.VolumeValue));
         var box = Int(Input.BoxQty, nameof(InputModel.BoxQty));
         var pallet = Int(Input.PalletQty, nameof(InputModel.PalletQty));
-        var wholesale = Dec(Input.WholesalePrice, nameof(InputModel.WholesalePrice));
         var price = Dec(Input.Price, nameof(InputModel.Price));
         var oldPrice = Dec(Input.OldPrice, nameof(InputModel.OldPrice));
         var stock = Int(Input.StockQty, nameof(InputModel.StockQty));
@@ -124,7 +122,6 @@ public class EditModel(ShopDbContext db) : PageModel
         variant.VolumeUnit = Input.VolumeUnit?.Trim() ?? "";
         variant.BoxQty = box;
         variant.PalletQty = pallet;
-        variant.WholesalePrice = wholesale;
         variant.Price = price;
         variant.OldPrice = oldPrice;
         variant.StockQty = stock ?? 0;

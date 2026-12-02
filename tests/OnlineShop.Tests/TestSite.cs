@@ -45,6 +45,9 @@ public class TempShopFactory : WebApplicationFactory<Program>
     /// поэтому по умолчанию ограничение снято, а проверяет его отдельный тест.
     /// </summary>
     public int AuthAttemptsPerMinute { get; init; } = 100_000;
+    /// <summary>Заказы и записи на мойку с одного адреса: в тестах почти без ограничения, а проверка идёт отдельным сайтом.</summary>
+    public int OrdersPerMinute { get; init; } = 100_000;
+    public int OrdersPerHour { get; init; } = 100_000;
 
     /// <summary>Повторов в хеше пароля. В тестах меньше, чтобы сотни регистраций не шли минутами.</summary>
     public int? PasswordHashIterations { get; init; } = 1_000;
@@ -66,6 +69,8 @@ public class TempShopFactory : WebApplicationFactory<Program>
         builder.UseSetting("Media:Root", Path.Combine(_dir, "media"));
         builder.UseSetting(TelegramOptions.TokenKey, BotToken);
         builder.UseSetting("Security:AuthAttemptsPerMinute", AuthAttemptsPerMinute.ToString());
+        builder.UseSetting("Security:OrdersPerMinute", OrdersPerMinute.ToString());
+        builder.UseSetting("Security:OrdersPerHour", OrdersPerHour.ToString());
         if (PasswordHashIterations is { } iterations)
         {
             builder.UseSetting("Security:PasswordHashIterations", iterations.ToString());

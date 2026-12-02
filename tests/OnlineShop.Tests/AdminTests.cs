@@ -2,6 +2,8 @@ using System.Net;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
 using OnlineShop.Web;
 using OnlineShop.Web.Data;
 using OnlineShop.Web.Models;
@@ -212,6 +214,38 @@ public class AdminTests(TempShopFactory factory) : IClassFixture<TempShopFactory
     }
 
     [Fact]
+    public async Task Manager_marks_product_as_hit_and_it_shows_in_hits_on_home()
+    {
+        // 26.11.2026: хиты отмечает менеджер переключателем «Хит продаж», а не список слов в коде.
+        var client = await Manager();
+        var (productId, variantId) = SeedProduct($"H{Guid.NewGuid():N}"[..12]);
+        var name = $"Хит-товар {Guid.NewGuid():N}"[..20];
+        var categoryId = Db(db => db.Products.Single(p => p.Id == productId).CategoryId);
+        var article = Db(db => db.ProductVariants.Single(v => v.Id == variantId).Article);
+        var token = await TokenFrom(client, $"/admin/products/{productId}");
+        Assert.Contains("Хит продаж", await Page(client, $"/admin/products/{productId}"));
+
+        var saved = await Post(client, $"/admin/products/{productId}", token,
+            ("Input.Name", name), ("Input.CategoryId", categoryId.ToString()), ("Input.IsActive", "true"), ("Input.IsHit", "true"),
+            ("Variants[0].Id", variantId.ToString()), ("Variants[0].Article", article), ("Variants[0].PackLabel", "1 л"),
+            ("Variants[0].Price", "1500"), ("Variants[0].StockQty", "5"), ("Variants[0].IsActive", "true"));
+        Assert.Equal(HttpStatusCode.Redirect, saved.StatusCode);
+        Assert.True(Db(db => db.Products.Single(p => p.Id == productId).IsHit));
+
+        Assert.Contains(name, await Page(client, "/admin/products?filter=hits"));
+        var home = await Page(factory.Browser(), "/");
+        var hits = home[home.IndexOf("Хиты продаж", StringComparison.Ordinal)..];
+        Assert.Contains(name, hits);
+
+        // 28.11.2026: закончился на складе: из хитов пропадает (галочка «Хит» остаётся, вернётся с остатком).
+        Db(db => { db.ProductVariants.Single(v => v.Id == variantId).StockQty = 0; return db.SaveChanges(); });
+        home = await Page(factory.Browser(), "/");
+        var start = home.IndexOf("Хиты продаж", StringComparison.Ordinal);
+        var end = start < 0 ? -1 : home.IndexOf("Есть в наличии", start, StringComparison.Ordinal);
+        Assert.True(start < 0 || !home[start..(end < 0 ? home.Length : end)].Contains(name));
+    }
+
+    [Fact]
     public async Task Product_form_saves_variants_with_comma_prices_and_checks_articles()
     {
         var client = await Manager();
@@ -361,6 +395,57 @@ public class AdminTests(TempShopFactory factory) : IClassFixture<TempShopFactory
     }
 
     [Fact]
+    public async Task Live_endpoint_gives_counts_to_managers_only()
+    {
+        var manager = await Manager();
+        var response = await manager.GetAsync("/admin/live");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("application/json", response.Content.Headers.ContentType!.MediaType);
+        var json = await response.Content.ReadAsStringAsync();
+        Assert.Contains("\"newOrders\"", json);
+        Assert.Contains("\"stamp\"", json);
+        Assert.Contains("\"waitingBookingIds\"", json);
+        // Панель подключает автообновление.
+        Assert.Contains("admin_live.js", await Page(manager, "/admin"));
+
+        var guest = await factory.Browser().GetAsync("/admin/live");
+        Assert.NotEqual(HttpStatusCode.OK, guest.StatusCode);
+    }
+
+    [Fact]
+    public async Task Next_step_button_moves_the_order_along_and_page_shows_delivery_fee()
+    {
+        var client = await Manager();
+        var (_, variantId) = SeedProduct($"N{Guid.NewGuid():N}"[..12]);
+        var orderId = Db(db =>
+        {
+            var order = new Order
+            {
+                ContactName = "Шаг", ContactPhone = "+7 701 222 33 44", City = "Актау", StreetAndDetails = "5 мкр",
+                Items = [new OrderItem { VariantId = variantId, ProductName = "Товар", Article = "Ш-1", Price = 1000m, Quantity = 1 }],
+            };
+            db.Orders.Add(order);
+            db.SaveChanges();
+            return order.Id;
+        });
+        var card = await Page(client, $"/admin/orders/{orderId}");
+        Assert.Contains("Подтвердить", card);
+        Assert.Contains("tel:+77012223344", card);
+        Assert.Contains("1 500", card.Replace(' ', ' '));   // к оплате: товар 1 000 ₸ и доставка 500 ₸
+        Assert.Contains("Новые", await Page(client, "/admin/orders"));
+
+        var token = await TokenFrom(client, "/admin/orders");
+        Assert.Equal(HttpStatusCode.Redirect, (await Post(client, $"/admin/orders?handler=Next&id={orderId}", token)).StatusCode);
+        Assert.Equal(OrderStatus.Confirmed, Db(db => db.Orders.Single(o => o.Id == orderId).Status));
+        token = await TokenFrom(client, $"/admin/orders/{orderId}");
+        await Post(client, $"/admin/orders/{orderId}?handler=Next", token);
+        Assert.Equal(OrderStatus.Delivering, Db(db => db.Orders.Single(o => o.Id == orderId).Status));
+        await Post(client, $"/admin/orders/{orderId}?handler=Next", token);
+        await Post(client, $"/admin/orders/{orderId}?handler=Next", token);   // дальше «Выполнен» не двигается
+        Assert.Equal(OrderStatus.Completed, Db(db => db.Orders.Single(o => o.Id == orderId).Status));
+    }
+
+    [Fact]
     public async Task Import_through_the_browser_applies_only_checked_rows_with_edits()
     {
         var client = await Manager();
@@ -406,6 +491,37 @@ public class AdminTests(TempShopFactory factory) : IClassFixture<TempShopFactory
     }
 
     [Fact]
+    public async Task Several_price_lists_are_loaded_at_once()
+    {
+        // 28.11.2026: заказчица выбирает сразу все прайсы (розница, HoReCa, клининг), а не по одному.
+        var client = await Manager();
+        var token = await TokenFrom(client, "/admin/import");
+        var preview = await PostFiles(client, "/admin/import", token,
+            [("PriceList", OneCFiles.PriceList(_files), "розница.xlsx"), ("PriceList", OneCFiles.HorecaPriceList(_files), "horeca.xlsx")]);
+        var html = await Text(preview);
+        Assert.Contains("Active Foam Pink", html);
+        Assert.Contains("Жидкое гель-мыло ELANO", html);
+        Assert.Contains("horeca.xlsx: ", html);   // предупреждение подписано именем файла
+        var temps = System.Text.RegularExpressions.Regex.Matches(html, "name=\"PriceTempName\" value=\"([0-9a-f]{32}\\.xlsx)\"")
+            .Select(m => m.Groups[1].Value).ToList();
+        Assert.Equal(2, temps.Count);
+
+        // Все прайсы и остатки сразу: на странице проверки больше 1024 полей (галочка, бренд, категория, название,
+        // остаток на каждую строку). Раньше сайт падал с ошибкой 500 на стандартном пределе в 1024 поля.
+        var many = Enumerable.Range(0, 1500).Select(i => ("SelectedStock", $"none-{i}")).ToArray();
+        var result = await Post(client, "/admin/import/confirm", token,
+            [("PriceTempName", temps[0]), ("PriceTempName", temps[1]),
+            ("SelectedProducts", "131122"), ("SelectedProducts", "770503"), .. many]);
+        Assert.Contains("Готово", await Text(result));
+        Db(db =>
+        {
+            Assert.Equal(665m, db.ProductVariants.Single(v => v.Article == "770503").Price);
+            Assert.True(db.ProductVariants.Any(v => v.Article == "131122"));
+            return 0;
+        });
+    }
+
+    [Fact]
     public async Task Import_rejects_files_that_are_not_1c_reports()
     {
         var client = await Manager();
@@ -447,6 +563,59 @@ public class AdminTests(TempShopFactory factory) : IClassFixture<TempShopFactory
         Assert.NotEqual(banner.ImagePath, replaced);
         Assert.False(File.Exists(firstFile));
         Assert.True(File.Exists(Path.Combine(mediaRoot, replaced)));
+    }
+
+    [Fact]
+    public async Task Banner_is_a_whole_picture_on_the_first_screen_and_list_manages_it()
+    {
+        var client = await Manager();
+        var token = await TokenFrom(client, "/admin/banners/add");
+        var png = Path.Combine(_files, "banner-text.png");
+        await File.WriteAllBytesAsync(png, OneCFiles.Png);
+        var title = $"Герои {Guid.NewGuid():N}"[..16];
+        await PostFiles(client, "/admin/banners/add", token, [("Image", png, "banner.png")],
+            ("Input.Title", title), ("Input.LinkUrl", "/catalog/ifoam/воски"), ("Input.IsActive", "true"));
+        var banner = Db(db => db.Banners.Single(b => b.Title == title));
+        try
+        {
+            // Новый баннер встаёт последним, а на главной — картинкой во весь первый экран, с названием в alt и ссылкой.
+            Assert.Equal(Db(db => db.Banners.Max(b => b.SortOrder)), banner.SortOrder);
+            string Hero(string html) => html[html.IndexOf("id=\"hero\"", StringComparison.Ordinal)..html.IndexOf("</section>", html.IndexOf("id=\"hero\"", StringComparison.Ordinal), StringComparison.Ordinal)];
+            var hero = Hero(await Page(client, "/"));
+            Assert.Contains("hero-slide--banner", hero);
+            Assert.Contains($"alt=\"{title}\"", hero);
+            Assert.Contains("class=\"hero-banner\" href=\"/catalog/ifoam/", hero);
+            // Настройкой показ можно выключить целиком.
+            using var hidden = factory.WithWebHostBuilder(b => b.UseSetting("Storefront:ShowBanners", "false"));
+            Assert.DoesNotContain(title, await Page(hidden.CreateClient(), "/"));
+
+            // Список: карточка в «На сайте»; выключить — сразу, баннер уходит во «Выключены» и пропадает с главной.
+            Assert.Contains(title, await Page(client, "/admin/banners?show=live"));
+            var listToken = await TokenFrom(client, "/admin/banners");
+            await Post(client, $"/admin/banners?handler=Toggle&id={banner.Id}", listToken);
+            Assert.False(Db(db => db.Banners.Single(b => b.Id == banner.Id)).IsActive);
+            Assert.Contains(title, await Page(client, "/admin/banners?show=off"));
+            Assert.DoesNotContain(title, await Page(client, "/"));
+
+            // «Раньше» ставит его перед соседом, очерёдность у всех становится 1, 2, 3…
+            await Post(client, $"/admin/banners?handler=Move&id={banner.Id}&step=-1", listToken);
+            var order = Db(db => db.Banners.OrderBy(b => b.SortOrder).Select(b => new { b.Id, b.SortOrder }).ToList());
+            Assert.Equal(Enumerable.Range(1, order.Count), order.Select(o => o.SortOrder));
+            if (order.Count > 1)
+            {
+                Assert.Equal(banner.Id, order[^2].Id);
+            }
+
+            // «Удалить» в списке убирает баннер вместе с картинкой.
+            var file = Path.Combine(factory.Services.GetRequiredService<Web.Services.MediaStorage>().Root, banner.ImagePath);
+            await Post(client, $"/admin/banners?handler=Delete&id={banner.Id}", listToken);
+            Assert.False(Db(db => db.Banners.Any(b => b.Id == banner.Id)));
+            Assert.False(File.Exists(file));
+        }
+        finally
+        {
+            Db(db => { db.Banners.RemoveRange(db.Banners.Where(b => b.Id == banner.Id)); db.SaveChanges(); return 0; });
+        }
     }
 
     [Fact]
@@ -509,5 +678,17 @@ public class AdminTests(TempShopFactory factory) : IClassFixture<TempShopFactory
 
         var guest = await factory.Browser().GetAsync($"/admin/orders/{orderId}/print");
         Assert.Equal(HttpStatusCode.Redirect, guest.StatusCode);
+    }
+
+    [Fact]
+    public async Task Products_and_prices_have_low_stock_tabs()
+    {
+        var manager = await Manager();
+        foreach (var url in new[] { "/admin/products", "/admin/products?filter=low", "/admin/variants", "/admin/variants?show=low", "/admin/variants?show=out" })
+        {
+            var html = await Page(manager, url);
+            Assert.Contains("Мало осталось", html);
+            Assert.Contains("Нет в наличии", html);
+        }
     }
 }

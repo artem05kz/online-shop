@@ -84,21 +84,77 @@ public class EmailTests(TempShopFactory factory) : IClassFixture<TempShopFactory
     }
 
     [Fact]
-    public async Task Checkout_waits_for_confirmed_email_and_returns_there_after()
+    public async Task Guest_order_moves_to_my_orders_after_registration_in_same_browser()
     {
         var variantId = SeedVariant();
-        var (client, email, _) = await Register();
+        var client = factory.Browser();
+        var token = await TokenFrom(client, "/");
+        await Post(client, $"/orders/cart/add/{variantId}", token);
+        var placed = await Post(client, "/orders/checkout", token, ("Form.ContactName", "Гость"), ("Form.ContactPhone", "+7 702 555"),
+            ("Form.IsPickup", "false"), ("Form.City", "Актау"), ("Form.StreetAndDetails", "5 мкр"), ("Form.AcceptPrivacy", "true"));
+        var link = placed.Headers.Location!.OriginalString;
+
+        // На карточке «Заказ принят» гостю предлагают аккаунт, но не заставляют.
+        Assert.Contains("Создать аккаунт", await Page(client, link));
+
+        var email = $"{Guid.NewGuid():N}@example.com";
+        token = await TokenFrom(client, "/accounts/register");
+        await Post(client, "/accounts/register", token, ("Input.UserName", NewName()), ("Input.Email", email),
+            ("Input.Password", Password), ("Input.ConfirmPassword", Password), ("Input.AcceptPrivacy", "true"));
+
+        var accessToken = link.Split('/').Last();
+        Assert.Equal(Db(db => db.Users.Single(u => u.Email == email).Id), Db(db => db.Orders.Single(o => o.AccessToken == accessToken).UserId));
+        Assert.Contains($"/orders/my/", await Page(client, "/orders/my"));
+    }
+
+    [Fact]
+    public async Task Too_long_order_comment_is_not_accepted()
+    {
+        // 01.12.2026: комментарий к заказу не длиннее 500 знаков, иначе сообщение менеджеру в Telegram не уходит.
+        var variantId = SeedVariant();
+        var client = factory.Browser();
+        var token = await TokenFrom(client, "/");
+        await Post(client, $"/orders/cart/add/{variantId}", token);
+        Assert.Contains("maxlength=\"500\"", await Page(client, "/orders/checkout"));
+        var name = $"Длинный{Guid.NewGuid():N}";
+        var response = await Post(client, "/orders/checkout", token, ("Form.ContactName", name), ("Form.ContactPhone", "+7 702 111"),
+            ("Form.IsPickup", "false"), ("Form.City", "Актау"), ("Form.StreetAndDetails", "5 мкр"), ("Form.AcceptPrivacy", "true"),
+            ("Form.Comment", new string('а', 100_000)));
+        Assert.Null(response.Headers.Location);
+        Assert.Contains("Не длиннее 500 символов", await response.Content.ReadAsStringAsync());
+        Assert.False(Db(db => db.Orders.Any(o => o.ContactName == name)));
+    }
+
+    [Fact]
+    public async Task Buyer_chooses_payment_and_order_page_shows_it()
+    {
+        // 28.11.2026: при оформлении выбирают оплату. На «Заказ принят» нет номера покупателя и есть запись на мойку.
+        var variantId = SeedVariant();
+        var client = factory.Browser();
+        var token = await TokenFrom(client, "/");
+        await Post(client, $"/orders/cart/add/{variantId}", token);
+        Assert.Contains("Переводом по счёту Kaspi", await Page(client, "/orders/checkout"));
+        var placed = await Post(client, "/orders/checkout", token, ("Form.ContactName", "Гость"), ("Form.ContactPhone", "+7 702 777"),
+            ("Form.IsPickup", "false"), ("Form.City", "Актау"), ("Form.StreetAndDetails", "5 мкр"), ("Form.AcceptPrivacy", "true"),
+            ("Form.PaymentMethod", "KaspiInvoice"));
+        var link = placed.Headers.Location!.OriginalString;
+        var page = await Page(client, link);
+
+        Assert.Equal(PaymentMethod.KaspiInvoice, Db(db => db.Orders.Single(o => o.AccessToken == link.Split('/').Last()).PaymentMethod));
+        Assert.Contains("Менеджер выставит счёт в Kaspi", page);
+        Assert.Contains("Пока ждёте заказ, запишитесь на мойку", page);
+        Assert.DoesNotContain("702 777", page.Split("placed-steps")[0]);   // в карточке «Заказ принят» номера нет
+    }
+
+    [Fact]
+    public async Task Checkout_does_not_ask_for_email()
+    {
+        // Заказчица: почта для заказа не нужна, менеджер звонит сам. Без подтверждённой почты оформление открывается.
+        var variantId = SeedVariant();
+        var (client, _, _) = await Register();
         var token = await TokenFrom(client, "/");
         await Post(client, $"/orders/cart/add/{variantId}", token);
 
-        var checkout = await client.GetAsync("/orders/checkout");
-        Assert.Equal(HttpStatusCode.Redirect, checkout.StatusCode);
-        Assert.Equal("/accounts/email?returnUrl=%2Forders%2Fcheckout", checkout.Headers.Location!.OriginalString);
-
-        var code = await factory.Email.CodeFor(email);
-        token = await TokenFrom(client, "/accounts/email");
-        var confirmed = await Post(client, "/accounts/email?handler=Confirm&returnUrl=%2Forders%2Fcheckout", token, ("Code", code));
-        Assert.Equal("/orders/checkout", confirmed.Headers.Location!.OriginalString);
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/orders/checkout")).StatusCode);
     }
 
@@ -197,6 +253,10 @@ public class EmailTests(TempShopFactory factory) : IClassFixture<TempShopFactory
         Assert.Equal($"Заказ №{orderId} принят", letter.Subject);
         Assert.Contains("Шампунь письма, 1 л: 2 × 1 200 ₸", letter.Text);
         Assert.Contains($"/orders/my/{orderId}", letter.Text);
+        // Issue #3: доставка по Актау записана в заказ, и сумма к оплате везде та же, что на сайте (2 400 + 500).
+        Assert.Contains("Доставка: 500 ₸", letter.Text);
+        Assert.Contains("К оплате: 2 900 ₸", letter.Text);
+        Assert.Equal(500m, Db(db => db.Orders.Single(o => o.Id == int.Parse(orderId)).DeliveryFee));
 
         // Менеджер меняет статус в списке заказов: покупателю приходит письмо.
         var manager = factory.Browser();
@@ -210,12 +270,15 @@ public class EmailTests(TempShopFactory factory) : IClassFixture<TempShopFactory
         }
         var mt = await TokenFrom(manager, "/accounts/login");
         await Post(manager, "/accounts/login", mt, ("Input.UserName", login), ("Input.Password", Password));
+        Assert.Contains("2 900 ₸", await Page(manager, $"/admin/orders/{orderId}"));
+        Assert.Contains("2 900 ₸", await Page(manager, $"/admin/orders/{orderId}/print"));
         mt = await TokenFrom(manager, "/admin/orders");
         await Post(manager, "/admin/orders?handler=SaveList", mt, ("Rows[0].Id", orderId), ("Rows[0].Status", "Delivering"));
 
         var status = await factory.Email.WaitFor(email, 3);
         Assert.Equal($"Заказ №{orderId}: доставляется", status.Subject);
         Assert.Contains("передан курьеру", status.Text);
+        Assert.Contains("К оплате: 2 900 ₸", status.Text);
         Assert.Equal(OrderStatus.Delivering, Db(db => db.Orders.Single(o => o.Id == int.Parse(orderId)).Status));
     }
 }

@@ -11,7 +11,9 @@ public record ParsedVariant(
     string VolumeUnit,
     int? BoxQty,
     int? PalletQty,
-    decimal? WholesalePrice);
+    // Цена из прайса идёт в цену на сайте (28.11.2026: заказчица решила, что на сайте цены из прайсов,
+    // в том числе HoReCa; отдельных оптовых и розничных цен нет).
+    decimal? Price);
 
 public class ParsedProduct
 {
@@ -28,6 +30,12 @@ public class ParsedProduct
     public string ImageExt { get; init; } = "";
 
     /// <summary>
+    /// Фото отдельных фасовок по артикулу (28.11.2026): в прайсе HoReCa у 1000 мл и 5 л разные картинки.
+    /// Заполняется, только если у товара в файле хотя бы две картинки; одна картинка остаётся общим фото товара.
+    /// </summary>
+    public Dictionary<string, (byte[] Bytes, string Ext)> VariantPhotos { get; } = [];
+
+    /// <summary>
     /// Устойчивый ключ товара для галочек на странице предпросмотра: артикул первой фасовки.
     /// У каждого разобранного товара есть хотя бы одна фасовка, так парсер и узнаёт строку товара.
     /// </summary>
@@ -41,7 +49,7 @@ public record StockResult(Dictionary<string, int> Quantities, List<string> Warni
 /// <summary>
 /// Разбор двух Excel-отчётов, которые менеджер выгружает из 1С:
 /// «прайс лист» (название, фото, описание, pH, артикул, фасовка, количество в коробке и на паллете,
-/// оптовая цена) и «остатки» (артикул и количество на складе).
+/// цена) и «остатки» (артикул и количество на складе).
 ///
 /// Оба отчёта 1С выгружает плоским листом, где строки-заголовки групп (только название, без данных)
 /// перемешаны со строками товаров. Чистой таблицы нет, поэтому строки разбираются по одной.
@@ -116,9 +124,12 @@ public static partial class OneCParser
         var header = rows[headerIdx];
         var subHeader = headerIdx + 1 < rows.Count ? rows[headerIdx + 1] : [];
 
+        // 28.11.2026: прайсы заказчицы бывают разного вида. Розничный: «Название | Фото | ... | Цена розница»,
+        // без колонки «на паллете». HoReCa: «Фото | Наименование | ... | Шрихкод | ... | ЦЕНА HoReCa»,
+        // названия разделов стоят в колонке «Фото». Колонки ищем по заголовкам, а не по соседству.
         var col = new Dictionary<string, int?>
         {
-            ["name"] = FindCol(header, "название"),
+            ["name"] = FindCol(header, "название") ?? FindCol(header, "наименование"),
             ["description"] = FindCol(header, "описание"),
             ["ph"] = FindCol(header, "ph"),
             ["article"] = FindCol(header, "артикул"),
@@ -128,8 +139,9 @@ public static partial class OneCParser
         // В некоторых выгрузках подзаголовок не повторяется. Тогда «в коробке» сразу после «Объем»:
         // так было во всех выгрузках, что попадались.
         col["box_qty"] ??= (col["pack_label"] ?? 0) + 1;
-        col["pallet_qty"] = col["box_qty"] + 1;
-        col["price"] = col["box_qty"] + 2;
+        var hasPallet = FindCol(subHeader, "на паллете") is not null || FindCol(header, "цена") is null;
+        col["pallet_qty"] = hasPallet ? FindCol(subHeader, "на паллете") ?? col["box_qty"] + 1 : null;
+        col["price"] = FindLastCol(header, "цена") ?? col["box_qty"] + 2;
 
         foreach (var (key, label) in new[] { ("name", "название"), ("article", "артикул") })
         {
@@ -168,8 +180,21 @@ public static partial class OneCParser
         for (var rowIdx = headerIdx + 2; rowIdx < rows.Count; rowIdx++)
         {
             var row = rows[rowIdx];
-            var name = TextAt(row, col["name"]);
+            // В HoReCa название и вкус разделены переносом и десятком пробелов: сжимаем в один пробел (28.11.2026).
+            var name = System.Text.RegularExpressions.Regex.Replace(TextAt(row, col["name"]), @"\s+", " ");
             var article = NormalizeArticle(At(row, col["article"]));
+            if (name.Length == 0 && article.Length == 0)
+            {
+                // Заголовок раздела в прайсе HoReCa стоит в колонке «Фото» (левее названия).
+                for (var c = 0; c < col["name"]!.Value && c < row.Length; c++)
+                {
+                    if (TextAt(row, c).Length > 0)
+                    {
+                        name = TextAt(row, c);
+                        break;
+                    }
+                }
+            }
 
             if (name.Length == 0 && article.Length == 0)
             {
@@ -212,6 +237,7 @@ public static partial class OneCParser
                     ImageExt = photo.Ext ?? "",
                 };
                 current.Variants.Add(variant);
+                if (photo.Bytes is not null) current.VariantPhotos[article] = photo;
                 products.Add(current);
             }
             else if (current is null)
@@ -220,9 +246,24 @@ public static partial class OneCParser
             }
             else
             {
-                // Продолжение: ещё одна фасовка того же товара.
+                // Продолжение: ещё одна фасовка того же товара. Своя картинка в строке: фото этой фасовки.
                 current.Variants.Add(variant);
+                if (photos.TryGetValue(rowIdx, out var packPhoto)) current.VariantPhotos[article] = packPhoto;
             }
+        }
+
+        // Одна картинка на товар: это общее фото, отдельные фото фасовок не нужны.
+        products.Where(p => p.VariantPhotos.Count < 2).ToList().ForEach(p => p.VariantPhotos.Clear());
+
+        // В прайсах HoReCa бренд не дописан к названию раздела. Если в файле есть ровно один узнанный бренд,
+        // ставим его остальным товарам; если ни одного, ставим Ifoam (сайт только IFOAM) и предупреждаем.
+        var known = products.Select(p => p.Brand).Where(b => b != UnknownBrand).Distinct().ToList();
+        var unknown = products.Where(p => p.Brand == UnknownBrand).ToList();
+        if (unknown.Count > 0 && known.Count <= 1)
+        {
+            var fallback = known.Count == 1 ? known[0] : "Ifoam";
+            unknown.ForEach(p => p.Brand = fallback);
+            warnings.Add($"У {unknown.Count} товаров в названии раздела нет бренда, поставил «{fallback}». Если это не так, поправьте бренд ниже.");
         }
 
         // Импорт ищет товар по категории и названию. Два разных товара с одним названием (в прайсе
@@ -249,6 +290,16 @@ public static partial class OneCParser
         var header = rows[headerIdx];
         var articleCol = FindCol(header, "артикул");
         var qtyCol = FindCol(header, "количество");
+        // 28.11.2026: полная «Материальная ведомость» из 1С. Над строкой заголовков группы «Начальный остаток»,
+        // «Итого приход», «Итого расход», «Конечный остаток», и под каждой своё «Количество». Нужен конечный остаток
+        // (15-я колонка в выгрузке заказчицы), а не первое «Количество» (начальный остаток).
+        var statement = false;
+        if (headerIdx > 0 && FindCol(rows[headerIdx - 1], "конечный остаток") is { } endCol)
+        {
+            statement = true;
+            qtyCol = Enumerable.Range(endCol, Math.Max(0, header.Length - endCol))
+                .Cast<int?>().FirstOrDefault(c => Text(header[c!.Value]).ToLowerInvariant().Contains("количество")) ?? qtyCol;
+        }
         if (articleCol is null || qtyCol is null)
         {
             throw new ImportFormatException("Не нашёл колонки «Артикул» и «Количество» в файле остатков.");
@@ -271,7 +322,8 @@ public static partial class OneCParser
             else
             {
                 var raw = At(row, qtyCol);
-                warnings.Add(raw is null
+                // В ведомости пустой конечный остаток значит «всё продали»: это 0, а не ошибка в файле.
+                if (raw is not null || !statement) warnings.Add(raw is null
                     ? $"Артикул {article}: остаток не указан, поставил 0."
                     : $"Артикул {article}: остаток не число ({Text(raw)}), поставил 0.");
                 qty = 0;
@@ -355,7 +407,20 @@ public static partial class OneCParser
         return null;
     }
 
-    private static int? PhotoColumn(object?[] header) => OrPython(FindCol(header, "фото"), () => 1);
+    private static int? FindLastCol(object?[] row, string label)
+    {
+        for (var i = row.Length - 1; i >= 0; i--)
+        {
+            if (row[i] is not null && Text(row[i]).ToLowerInvariant().Contains(label))
+            {
+                return i;
+            }
+        }
+        return null;
+    }
+
+    // «Фото» в первой колонке (прайс HoReCa, 28.11.2026) тоже считается: без OrPython, иначе номер 0 уходил в запасной 1.
+    private static int? PhotoColumn(object?[] header) => FindCol(header, "фото") ?? 1;
 
     /// <summary>
     /// 1С выгружает товар блоком: «Фото», «Описание» и «pH» объединены на все строки его фасовок,
