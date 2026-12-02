@@ -27,7 +27,10 @@ services:
         condition: service_healthy
     environment:
       # GssEncryptionMode=Disable: без него клиент ищет библиотеку Kerberos, которой в образе нет, и шумит в журнале.
-      ConnectionStrings__Shop: Host=db;Database=shop;Username=shop;Password=${POSTGRES_PASSWORD};GssEncryptionMode=Disable
+      # Maximum Pool Size=40: по умолчанию сайт держит до 100 соединений, а у PostgreSQL их всего 100.
+      # В пик (замер 03.12.2026, 200 одновременных) база отвечала «too many clients» и не пускала
+      # резервное копирование. С 40 скорость та же, остальные соединения свободны для копий.
+      ConnectionStrings__Shop: Host=db;Database=shop;Username=shop;Password=${POSTGRES_PASSWORD};GssEncryptionMode=Disable;Maximum Pool Size=40
       Telegram__BotToken: ${TELEGRAM_BOT_TOKEN:-}
       TWOGIS_API_KEY: ${TWOGIS_API_KEY:-}
       # Почта для кодов и писем о заказах. Без SMTP_HOST письма складываются файлами в томе app-data.
