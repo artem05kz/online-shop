@@ -52,6 +52,12 @@ public class Order
     public static readonly IReadOnlyList<OrderStatus> StatusFlow =
         [OrderStatus.New, OrderStatus.Confirmed, OrderStatus.Delivering, OrderStatus.Completed];
 
+    /// <summary>
+    /// Первый номер заказа (02.12.2026): «Заказ №3» выдаёт, что магазин только открылся. Счётчик поднимает
+    /// миграция OrderNumbersFrom1001, перенос базы в PostgreSQL (DatabaseCopier) его не опускает.
+    /// </summary>
+    public const int FirstNumber = 1001;
+
     public int Id { get; set; }
 
     // Покупатель, если он оформлял заказ, войдя в аккаунт. У заказа без регистрации его нет.
