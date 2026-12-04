@@ -14,12 +14,15 @@
     // Заранее выбрана фасовка, которую кладёт в корзину кнопка на карточке: самая дешёвая из тех, что есть.
     var chosen = product.DefaultVariant;
     var canBuy = chosen is { InStock: true };
+    // Превью ссылки у товара своё (блок Head ниже), общую карточку сайта _Layout не выводит.
+    ViewData["OwnPreview"] = true;
 }
 @section Head {
     @{
         var siteUrl = $"{Context.Request.Scheme}://{Context.Request.Host}";
         var productUrl = siteUrl + Url.Product(product);
-        var ogImage = product.PrimaryImage is { } primary ? siteUrl + Media.Thumb(primary.ImagePath, Media.Large) : null;
+        // Без фото товара — общая карточка сайта, чтобы у ссылки всё равно была картинка.
+        var ogImage = product.PrimaryImage is { } primary ? siteUrl + Media.Thumb(primary.ImagePath, Media.Large) : siteUrl + Url.Content("~/img/og.jpg");
     }
     @* Один адрес у страницы товара для поисковиков, даже если её открыли с параметрами. *@
     <link rel="canonical" href="@productUrl">
@@ -28,10 +31,7 @@
     <meta property="og:title" content="@product.Name">
     <meta property="og:description" content="@ViewData["Description"]">
     <meta property="og:url" content="@productUrl">
-    @if (ogImage is not null)
-    {
-        <meta property="og:image" content="@ogImage">
-    }
+    <meta property="og:image" content="@ogImage">
     @Html.Raw(ProductMarkup.ScriptTag(product, productUrl, siteUrl, Model.Reviews))
 }
 <nav class="breadcrumbs">

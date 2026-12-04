@@ -114,6 +114,21 @@ public class StorefrontTests : IClassFixture<StorefrontTests.ShopFactory>
         return client;
     }
 
+    [Fact]
+    public async Task Link_preview_card_on_pages_and_product_keeps_its_own()
+    {
+        // Ссылка на главную в мессенджере: карточка сайта og.jpg 1200×630.
+        var html = await Page(Client(), "/");
+        Assert.Contains("<meta property=\"og:image\" content=\"http://localhost/img/og.jpg\">", html);
+        Assert.Contains("<meta property=\"og:type\" content=\"website\">", html);
+
+        // Ссылка на товар: его название и фото, общей карточки и второго og:image нет.
+        html = await Page(Client(), "/product/шампунь-тест");
+        Assert.Contains("<meta property=\"og:type\" content=\"product\">", html);
+        Assert.Equal(1, html.Split("property=\"og:image\"").Length - 1);
+        Assert.DoesNotContain("og:type\" content=\"website", html);
+    }
+
     [Theory]
     [InlineData("/")]
     [InlineData("/search?q=шампунь")]
