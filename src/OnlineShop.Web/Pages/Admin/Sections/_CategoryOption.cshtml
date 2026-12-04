@@ -1,0 +1,11 @@
+@model (OnlineShop.Web.Pages.Admin.Sections.EditModel.CategoryOption Option, bool Checked)
+@{ var c = Model.Option; }
+<li class="@(c.IsChild ? "is-child" : "")@(c.IsActive ? "" : " is-off")">
+    <label>
+        <input type="checkbox" name="Input.CategoryIds" value="@c.Id" checked="@Model.Checked">
+        <span class="sc-cat-text">
+            <span class="sc-cat-name">@c.Name</span>
+            <small>@c.Products @Plural.Products(c.Products)@(c.OtherSections.Count > 0 ? ", ещё в: " + string.Join(", ", c.OtherSections) : "")</small>
+        </span>
+    </label>
+</li>

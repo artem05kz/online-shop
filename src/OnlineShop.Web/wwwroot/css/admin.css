@@ -2008,3 +2008,38 @@ body.admin .ps-card .bn-actions > .btn, body.admin .ps-card .bn-actions form > .
     .rp-wash-top b { font-size: 1.3rem; }
     .rp-wash-cols { grid-template-columns: minmax(0, 1fr); gap: 18px; }
 }
+
+/* ==========================================================================
+   Разделы главной (05.12.2026): список с цветной меткой, форма «плитка слева, категории справа»,
+   предпросмотр плитки как на главной сайта.
+   ========================================================================== */
+.sc-swatch { width: 36px; height: 36px; border-radius: 12px; justify-self: center; }
+.sc-loose { margin-bottom: 18px; border-color: #f2c94c; background: #fffaf0; }
+.sc-loose h3 { display: flex; align-items: center; gap: 8px; }
+.sc-loose-list { margin: 10px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 18px; }
+.sc-loose-list small { color: var(--a-muted); }
+.sc-grid { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.sc-grid .admin-box { margin: 0; }
+.sc-preview-label { margin: 18px 0 8px; color: var(--a-muted); font-size: .86rem; }
+.sc-preview {
+    position: relative; overflow: hidden; isolation: isolate; width: 190px; aspect-ratio: 3 / 4;
+    display: flex; flex-direction: column; gap: 6px; padding: 18px 16px; border-radius: 26px;
+    background: var(--hs-bg); color: #fff;
+}
+.sc-preview::after { content: ""; position: absolute; z-index: -1; width: 78%; aspect-ratio: 1; right: -14%; bottom: -18%; border-radius: 50%; background: rgba(255, 255, 255, .16); }
+.sc-preview-name { font-family: "Unbounded", sans-serif; font-weight: 700; font-size: 1.05rem; line-height: 1.15; }
+.sc-preview-count { font-size: .84rem; opacity: .85; }
+.sc-preview img { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 76%; object-fit: contain; object-position: bottom center; z-index: -1; }
+.sc-brand { margin: 16px 0 6px; font-size: .95rem; }
+.sc-cats { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 2px 16px; }
+.sc-cats label { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; align-items: start; padding: 8px; border-radius: 10px; cursor: pointer; }
+.sc-cats label:hover { background: #f5f5f0; }
+.sc-cats input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: #0f0f0f; }
+.sc-cats .is-child label { padding-left: 30px; }
+.sc-cats .is-off { opacity: .5; }
+.sc-cat-text { display: flex; flex-direction: column; gap: 2px; line-height: 1.3; }
+.sc-cat-name { font-weight: 500; }
+.sc-cats small { color: var(--a-muted); font-size: .8rem; }
+.sc-colors { grid-template-columns: 1fr; }
+.sc-form .vl-switch { flex: none; }
+@media (max-width: 1100px) { .sc-grid { grid-template-columns: minmax(0, 1fr); } }

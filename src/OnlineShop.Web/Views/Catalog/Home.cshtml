@@ -7,14 +7,14 @@
 }
 
 @* Крупные разделы, как на grass.su: цветные плитки, название сверху, картинка снизу (картинки — позже, рендеры).
-   Какие категории каталога входят в раздел — Infrastructure/HomeSections.cs. Ссылка ведёт на самую большую из них:
+   Какие категории каталога входят в раздел, выбирают в панели («Разделы главной», с 05.12.2026). Ссылка ведёт на самую большую из них:
    на странице категории сверху есть кнопки остальных. *@
 <section class="section hs-section">
     <div class="section-head"><h2>@Tr("Разделы")</h2></div>
     <div class="hs">
-        @foreach (var hs in HomeSections.All)
+        @foreach (var hs in Sections.All)
         {
-            var inside = Model.Tiles.Where(t => HomeSections.Contains(hs, t.Category.Name)).ToList();
+            var inside = Model.Tiles.Where(t => Sections.Contains(hs, t.Category)).ToList();
             var count = inside.Sum(t => t.ProductCount);
             var target = inside.OrderByDescending(t => t.ProductCount).FirstOrDefault();
             var image = hs.Image is null ? null : Url.Content($"~/img/sections/{hs.Image}");

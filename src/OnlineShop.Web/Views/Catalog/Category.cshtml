@@ -7,10 +7,10 @@
 @{
     var category = Model.Category!;
     ViewData["Title"] = Tr(category.Name);
-    var hs = HomeSections.All.FirstOrDefault(s => HomeSections.Contains(s, category.Name));
+    var hs = Sections.Of(category);
     var siblings = hs is null
         ? Model.SideCategories
-        : Model.SideCategories.Where(t => HomeSections.Contains(hs, t.Category.Name)).ToList();
+        : Model.SideCategories.Where(t => Sections.Contains(hs, t.Category)).ToList();
     // Ссылка «раздела» в крошках ведёт туда же, куда плитка на главной: в самую большую категорию раздела.
     var sectionHome = siblings.OrderByDescending(t => t.ProductCount).FirstOrDefault();
     var total = Model.Page.TotalCount;

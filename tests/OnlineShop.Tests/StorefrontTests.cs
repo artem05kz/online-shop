@@ -699,6 +699,11 @@ public class StorefrontTests : IClassFixture<StorefrontTests.ShopFactory>
                 new Product { Category = laundry, Name = "Гель-тест NEATY", Variants = [new ProductVariant { Article = $"L{Guid.NewGuid():N}"[..10], PackLabel = "1000 мл", Price = 1520m, StockQty = 3 }] },
                 new Product { Category = stain, Name = "Пятно-тест OXY", Variants = [new ProductVariant { Article = $"S{Guid.NewGuid():N}"[..10], PackLabel = "500 мл", Price = 900m, StockQty = 3 }] });
             db.SaveChanges();
+            // С 05.12 категории в раздел ставит менеджер галочками («Разделы главной»), раздел 1 «Для стирки».
+            db.HomeSectionCategories.AddRange(
+                new HomeSectionCategory { HomeSectionId = 1, CategoryId = laundry.Id },
+                new HomeSectionCategory { HomeSectionId = 1, CategoryId = stain.Id });
+            db.SaveChanges();
             laundryUrl = $"/catalog/{brand.Slug}/{laundry.Slug}";
             stainUrl = $"/catalog/{brand.Slug}/{stain.Slug}";
             stainId = stain.Id;

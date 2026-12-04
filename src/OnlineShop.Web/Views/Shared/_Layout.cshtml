@@ -137,10 +137,10 @@
     var allCategories = nav.NavBrands.SelectMany(b => b.Categories.Select(c => (Brand: b, Category: c)))
         .Where(x => nav.CountIn(x.Category) > 0).ToList();
     var manyBrands = allCategories.Select(x => x.Brand.Id).Distinct().Count() > 1;
-    var menuSections = HomeSections.All
-        .Select(s => (Key: s.Key, Title: Tr(s.Title), Color: s.Color, Items: allCategories.Where(x => HomeSections.Contains(s, x.Category.Name)).ToList()))
+    var menuSections = Sections.All
+        .Select(s => (Key: s.Key, Title: Tr(s.Title), Color: s.Color, Items: allCategories.Where(x => Sections.Contains(s, x.Category)).ToList()))
         .ToList();
-    var other = allCategories.Where(x => !HomeSections.All.Any(s => HomeSections.Contains(s, x.Category.Name))).ToList();
+    var other = allCategories.Where(x => !Sections.All.Any(s => Sections.Contains(s, x.Category))).ToList();
     if (other.Count > 0)
     {
         menuSections.Add(("other", Tr("Другое"), "#8A8A82", other));
