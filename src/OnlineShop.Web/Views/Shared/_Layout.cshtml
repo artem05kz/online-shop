@@ -17,6 +17,23 @@
     <title>@(title is null ? "IFOAM Актау: автохимия и бытовая химия" : $"{title} | IFOAM Актау")</title>
     <meta name="description" content="@description">
     <link rel="icon" href="~/img/favicon.svg" type="image/svg+xml">
+    @* Превью ссылки в WhatsApp, Telegram и соцсетях (04.12.2026, утвердил дизайнер): карточка IFOAM с товарами
+       (wwwroot/img/og.jpg, исходник design-work/og/og-four.html). Страница товара показывает своё фото и название
+       (ViewData["OwnPreview"]). На карточке нет сумм (05.12): доставку меняют в панели. *@
+    <meta property="og:site_name" content="IFOAM Актау">
+    <meta property="og:locale" content="ru_RU">
+    @if (ViewData["OwnPreview"] is not true)
+    {
+        var siteUrl = $"{Context.Request.Scheme}://{Context.Request.Host}";
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="@(title is null ? "IFOAM Актау: автохимия и бытовая химия" : $"{title} | IFOAM Актау")">
+        <meta property="og:description" content="@description">
+        <meta property="og:url" content="@(siteUrl + Context.Request.Path)">
+        <meta property="og:image" content="@(siteUrl + Url.Content("~/img/og.jpg"))">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+    }
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="stylesheet" href="~/css/style.css" asp-append-version="true">
     @await RenderSectionAsync("Head", required: false)
 </head>
