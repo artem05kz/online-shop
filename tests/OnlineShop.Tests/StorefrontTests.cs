@@ -758,6 +758,44 @@ public class StorefrontTests : IClassFixture<StorefrontTests.ShopFactory>
     }
 
     [Fact]
+    public async Task Wash_form_fills_name_and_phone_for_signed_in_buyer()
+    {
+        // Гость видит пустые поля.
+        var guest = await Page(_factory.Browser(), "/wash");
+        Assert.DoesNotContain("value=\"Иван Петров\"", guest);
+
+        // Без записей на мойку: имя и телефон из адреса по умолчанию, как в оформлении заказа.
+        var other = await Page(Client(_factory.OtherBuyerId), "/wash");
+        Assert.DoesNotContain("value=\"Иван Петров\"", other);
+        Assert.DoesNotContain("value=\"Мойщик Тест\"", other);
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ShopDbContext>();
+            if (!db.WashBookings.Any(b => b.UserId == _factory.BuyerId))
+            {
+                var fromAddress = await Page(Client(_factory.BuyerId), "/wash");
+                Assert.Contains("value=\"Иван Петров\"", fromAddress);
+                Assert.Contains("value=\"+7 700 000-00-00\"", fromAddress);
+            }
+            var wash = OnlineShop.Web.Infrastructure.CarWashes.FirstWash();
+            db.WashBookings.Add(new WashBooking
+            {
+                WashKey = wash.Key, WashName = wash.Name, ServiceKey = "express", ServiceName = "Экспресс-мойка", Minutes = 30,
+                StartsAt = OnlineShop.Web.Services.WashSlots.Now().Date.AddDays(-3).AddHours(12), Name = "Мойщик Тест", Phone = "77017776655",
+                Car = "Камри 123", CreatedAt = DateTime.UtcNow.AddMinutes(5), UserId = _factory.BuyerId,
+            });
+            db.SaveChanges();
+        }
+
+        // После записи на мойку: имя, телефон и машина из последней записи.
+        var again = await Page(Client(_factory.BuyerId), "/wash");
+        Assert.Contains("value=\"Мойщик Тест\"", again);
+        Assert.Contains("value=\"+7 701 777-66-55\"", again);
+        Assert.Contains("value=\"Камри 123\"", again);
+    }
+
+    [Fact]
     public async Task Cabinet_lists_my_wash_bookings_and_denied_page_has_no_empty_name()
     {
         using (var scope = _factory.Services.CreateScope())
