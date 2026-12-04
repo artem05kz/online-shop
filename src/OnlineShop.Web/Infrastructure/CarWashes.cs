@@ -3,23 +3,17 @@ using OnlineShop.Web.Models;
 namespace OnlineShop.Web.Infrastructure;
 
 /// <summary>
-/// Правила записи на мойку: 5 дней вперёд, не позже чем за 2 часа, 15 минут на опоздание (ответы
-/// заказчицы 24.11.2026). Сами мойка и услуги с 03.12.2026 лежат в базе и правятся в панели
-/// (<see cref="Services.WashCatalog"/>); здесь только то, с чем база заполнилась в первый раз.
+/// Мойка и услуги с 03.12.2026 лежат в базе и правятся в панели (<see cref="Services.WashCatalog"/>),
+/// с 05.12.2026 там же правила записи (на сколько дней вперёд, за сколько часов, сколько ждём опоздавшего).
+/// Здесь шаг сетки времени и то, с чем база заполнилась в первый раз.
 /// </summary>
 public static class CarWashes
 {
     /// <summary>Шаг сетки времени, минуты.</summary>
     public const int SlotStep = 30;
 
-    /// <summary>На сколько дней вперёд можно записаться.</summary>
-    public const int DaysAhead = 5;
-
-    /// <summary>Записаться можно не позже, чем за столько минут до начала: администратор должен успеть увидеть запись.</summary>
-    public const int MinLeadMinutes = 120;
-
-    /// <summary>Сколько ждём опоздавшего; потом место может занять другой клиент (пишем на странице записи).</summary>
-    public const int LateMinutes = 15;
+    /// <summary>Сколько дней видит администратор в расписании, даже если клиентам открыто меньше.</summary>
+    public const int AdminDays = 5;
 
     /// <summary>
     /// Мойка при первом заполнении базы (миграция WashInDatabase). Адрес, часы и телефон из 2ГИС,
@@ -29,6 +23,7 @@ public static class CarWashes
     {
         Id = 1, Key = "wash-1", Name = "Автомойка Grass", Address = "10-й микрорайон, 3/1",
         Opens = new(9, 0), Closes = new(21, 0), Boxes = 4,
+        DaysAhead = 5, LeadHours = 2, LateMinutes = 15, // ответы заказчицы 24.11.2026
         Phone = "77757000888", MapUrl = "https://2gis.kz/aktau/firm/70000001109684189",
     };
 

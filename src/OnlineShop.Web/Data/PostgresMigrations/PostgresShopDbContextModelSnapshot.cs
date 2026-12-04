@@ -467,10 +467,19 @@ namespace OnlineShop.Web.Data.PostgresMigrations
                     b.Property<TimeOnly>("Closes")
                         .HasColumnType("time without time zone");
 
+                    b.Property<int>("DaysAhead")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Key")
                         .IsRequired()
                         .HasMaxLength(40)
                         .HasColumnType("character varying(40)");
+
+                    b.Property<int>("LateMinutes")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("LeadHours")
+                        .HasColumnType("integer");
 
                     b.Property<string>("MapUrl")
                         .IsRequired()
@@ -504,7 +513,10 @@ namespace OnlineShop.Web.Data.PostgresMigrations
                             Address = "10-й микрорайон, 3/1",
                             Boxes = 4,
                             Closes = new TimeOnly(21, 0, 0),
+                            DaysAhead = 5,
                             Key = "wash-1",
+                            LateMinutes = 15,
+                            LeadHours = 2,
                             MapUrl = "https://2gis.kz/aktau/firm/70000001109684189",
                             Name = "Автомойка Grass",
                             Opens = new TimeOnly(9, 0, 0),

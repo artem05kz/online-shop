@@ -44,6 +44,18 @@ public class IndexModel(ShopDbContext db) : PageModel
         [StringLength(30, ErrorMessage = TooLong)]
         public string? Phone { get; set; }
 
+        [Display(Name = "Запись на сколько дней вперёд")]
+        [Range(1, 30, ErrorMessage = "От {1} до {2}.")]
+        public int DaysAhead { get; set; } = 5;
+
+        [Display(Name = "Не позже чем за, часов")]
+        [Range(0, 48, ErrorMessage = "От {1} до {2}.")]
+        public int LeadHours { get; set; } = 2;
+
+        [Display(Name = "Ждём опоздавшего, минут")]
+        [Range(0, 120, ErrorMessage = "От {1} до {2}.")]
+        public int LateMinutes { get; set; } = 15;
+
         [Display(Name = "Ссылка на мойку в 2ГИС")]
         [Url(ErrorMessage = "Введите ссылку целиком, начиная с https://"), StringLength(500, ErrorMessage = TooLong)]
         public string? MapUrl { get; set; }
@@ -58,6 +70,7 @@ public class IndexModel(ShopDbContext db) : PageModel
         Wash = new WashInput
         {
             Name = wash.Name, Address = wash.Address, Boxes = wash.Boxes,
+            DaysAhead = wash.DaysAhead, LeadHours = wash.LeadHours, LateMinutes = wash.LateMinutes,
             Opens = wash.Opens.ToString("HH:mm", CultureInfo.InvariantCulture),
             Closes = wash.Closes.ToString("HH:mm", CultureInfo.InvariantCulture),
             Phone = wash.Phone.Length > 0 ? PhoneNumbers.Display(wash.Phone) : "", MapUrl = wash.MapUrl,
@@ -95,6 +108,9 @@ public class IndexModel(ShopDbContext db) : PageModel
         wash.Opens = opens!.Value;
         wash.Closes = closes!.Value;
         wash.Boxes = Wash.Boxes;
+        wash.DaysAhead = Wash.DaysAhead;
+        wash.LeadHours = Wash.LeadHours;
+        wash.LateMinutes = Wash.LateMinutes;
         wash.Phone = phone;
         wash.MapUrl = Wash.MapUrl?.Trim() ?? "";
         await db.SaveChangesAsync();

@@ -30,6 +30,15 @@ public class CarWash
     /// <summary>Сколько машин моют одновременно: столько записей может быть на одно время.</summary>
     public int Boxes { get; set; }
 
+    /// <summary>На сколько дней вперёд можно записаться (05.12.2026: из кода в панель).</summary>
+    public int DaysAhead { get; set; } = 5;
+
+    /// <summary>Записаться можно не позже, чем за столько часов до начала: администратор должен успеть увидеть запись.</summary>
+    public int LeadHours { get; set; } = 2;
+
+    /// <summary>Сколько ждём опоздавшего, минут; потом место может занять другой клиент (пишем на странице записи).</summary>
+    public int LateMinutes { get; set; } = 15;
+
     /// <summary>Только цифры с кодом страны.</summary>
     [StringLength(20)]
     public string Phone { get; set; } = "";

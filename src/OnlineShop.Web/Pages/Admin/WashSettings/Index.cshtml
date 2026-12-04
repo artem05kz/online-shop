@@ -64,6 +64,28 @@
             <span class="errorlist" asp-validation-for="Wash.Phone"></span>
         </div>
     </div>
+    <h3 class="ws-rules-title">Правила записи</h3>
+    <div class="form-grid">
+        <div class="form-row">
+            <label asp-for="Wash.DaysAhead"></label>
+            <input class="field" asp-for="Wash.DaysAhead" type="number" min="1" max="30" inputmode="numeric">
+            <span class="help">Сколько дней, считая сегодня, клиент видит на сайте.</span>
+            <span class="errorlist" asp-validation-for="Wash.DaysAhead"></span>
+        </div>
+        <div class="form-row">
+            <label asp-for="Wash.LeadHours"></label>
+            <input class="field" asp-for="Wash.LeadHours" type="number" min="0" max="48" inputmode="numeric">
+            <span class="help">Чтобы администратор успел увидеть запись. 0: можно на ближайшее свободное время.</span>
+            <span class="errorlist" asp-validation-for="Wash.LeadHours"></span>
+        </div>
+        <div class="form-row">
+            <label asp-for="Wash.LateMinutes"></label>
+            <input class="field" asp-for="Wash.LateMinutes" type="number" min="0" max="120" inputmode="numeric">
+            <span class="help">Клиент видит это на странице записи: после этого место может занять другой.</span>
+            <span class="errorlist" asp-validation-for="Wash.LateMinutes"></span>
+        </div>
+    </div>
+    <h3 class="ws-rules-title">Мойка на карте</h3>
     <div class="form-row">
         <label asp-for="Wash.MapUrl"></label>
         <input class="field" asp-for="Wash.MapUrl" placeholder="https://2gis.kz/...">

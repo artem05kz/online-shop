@@ -21,4 +21,13 @@ public static class Plural
     }
 
     public static string Products(int n) => Choose(n, "товар", "товара", "товаров");
+
+    /// <summary>«5 дней», «1 день» (на казахском «5 күн»): правила записи на мойку из панели.</summary>
+    public static string Days(int n) => $"{n} {Choose(n, "день", "дня", "дней")}";
+
+    /// <summary>«2 часа», «1 час», «5 часов» (на казахском «2 сағат»).</summary>
+    public static string Hours(int n) => $"{n} {Choose(n, "час", "часа", "часов")}";
+
+    /// <summary>«15 минут», «1 минуту», «2 минуты»: после «больше чем на» (на казахском «15 минут»).</summary>
+    public static string MinutesAfterOn(int n) => $"{n} {Choose(n, "минуту", "минуты", "минут")}";
 }

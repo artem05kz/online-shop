@@ -53,7 +53,7 @@ public class IndexModel(ShopDbContext db, WashCatalog catalog) : PageModel
     {
         var now = WashSlots.Now();
         Now = now;
-        Days = WashSlots.Days(now);
+        Days = WashSlots.Days(now, Math.Max(Wash.DaysAhead, CarWashes.AdminDays));
         Day = DateOnly.TryParseExact(Date ?? "", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d : Days[0];
         var from = Day.ToDateTime(TimeOnly.MinValue);
         Bookings = await db.WashBookings.Where(b => b.StartsAt >= from && b.StartsAt < from.AddDays(1))

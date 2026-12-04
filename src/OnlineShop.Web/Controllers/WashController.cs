@@ -32,7 +32,7 @@ public class WashController(ShopDbContext db, WashSlots slots, OrderAlerts alert
         // День: из адреса или первый, где есть свободное время.
         var chosen = catalog.Find(form.Wash)!;
         var svc = catalog.FindService(form.Service)!;
-        var days = WashSlots.Days(now);
+        var days = WashSlots.Days(now, chosen.DaysAhead);
         DateOnly day;
         if (!TryDay(date, out day) || !days.Contains(day))
         {
@@ -218,7 +218,7 @@ public class WashController(ShopDbContext db, WashSlots slots, OrderAlerts alert
     {
         var wash = catalog.Find(form.Wash) ?? catalog.Main;
         var service = catalog.FindService(form.Service) ?? catalog.Services[0];
-        var days = WashSlots.Days(now);
+        var days = WashSlots.Days(now, wash.DaysAhead);
         var day = TryDay(form.Date, out var d) && days.Contains(d) ? d : days[0];
         return new WashPageViewModel
         {

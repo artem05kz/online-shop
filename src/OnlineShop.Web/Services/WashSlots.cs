@@ -17,11 +17,11 @@ public class WashSlots(ShopDbContext db)
     /// <summary>Сейчас по Актау.</summary>
     public static DateTime Now() => Format.ToLocal(DateTime.UtcNow);
 
-    /// <summary>Дни, на которые можно записаться: с сегодня на <see cref="CarWashes.DaysAhead"/> дней.</summary>
-    public static IReadOnlyList<DateOnly> Days(DateTime now)
+    /// <summary>Дни, на которые можно записаться: с сегодня на столько дней, сколько задано у мойки в панели.</summary>
+    public static IReadOnlyList<DateOnly> Days(DateTime now, int daysAhead)
     {
         var today = DateOnly.FromDateTime(now);
-        return Enumerable.Range(0, CarWashes.DaysAhead).Select(today.AddDays).ToList();
+        return Enumerable.Range(0, Math.Max(1, daysAhead)).Select(today.AddDays).ToList();
     }
 
     /// <summary>Закрытые дни мойки (26.11.2026) с причиной: «непогода», «ремонт»… В эти дни с сайта не записаться.</summary>
@@ -48,7 +48,7 @@ public class WashSlots(ShopDbContext db)
             .Select(b => new { b.StartsAt, b.Minutes })
             .ToListAsync(ct);
 
-        var earliest = now.AddMinutes(CarWashes.MinLeadMinutes);
+        var earliest = now.AddHours(wash.LeadHours);
         var slots = new List<WashSlot>();
         var close = day.ToDateTime(wash.Closes);
         for (var start = day.ToDateTime(wash.Opens); start.AddMinutes(service.Minutes) <= close; start = start.AddMinutes(CarWashes.SlotStep))
@@ -64,7 +64,7 @@ public class WashSlots(ShopDbContext db)
     public async Task<bool> IsFreeAsync(CarWash wash, WashService service, DateTime startsAt, DateTime now, CancellationToken ct = default)
     {
         var day = DateOnly.FromDateTime(startsAt);
-        if (!Days(now).Contains(day))
+        if (!Days(now, wash.DaysAhead).Contains(day))
         {
             return false;
         }
