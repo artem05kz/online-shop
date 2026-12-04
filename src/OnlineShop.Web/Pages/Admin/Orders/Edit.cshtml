@@ -93,14 +93,14 @@
             }
             else
             {
-                <div><span>Доставка@(cityDelivery ? " по Актау" : "")</span><span>@(cityDelivery ? (fee == 0 ? "бесплатно" : Format.Money(fee)) : DeliveryPrices.Region + ", назвать при звонке")</span></div>
+                <div><span>Доставка@(cityDelivery ? " по Актау" : "")</span><span>@(cityDelivery ? (fee == 0 ? "бесплатно" : Format.Money(fee)) : Delivery.Region + ", назвать при звонке")</span></div>
             }
             @* Способ оплаты, выбранный покупателем (28.11.2026). По счёту Kaspi счёт выставляет менеджер. *@
             <div><span>Оплата</span><span>@order.PaymentMethod.LabelOrUnknown()</span></div>
             <div class="od-total"><span>К оплате</span><span>@Format.Money(order.ToPay)</span></div>
             @if (cityDelivery && fee > 0)
             {
-                <p class="od-note">Доставка по Актау @DeliveryPrices.CityRule.</p>
+                <p class="od-note">Доставка по Актау @Delivery.CityRule.</p>
             }
         </div>
     </section>

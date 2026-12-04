@@ -46,6 +46,7 @@ public class ShopDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int
     public DbSet<WashClosedDay> WashClosedDays => Set<WashClosedDay>();
     public DbSet<CarWash> CarWashes => Set<CarWash>();
     public DbSet<WashService> WashServices => Set<WashService>();
+    public DbSet<DeliverySettings> DeliverySettings => Set<DeliverySettings>();
 
     // Ключи, которыми подписаны куки входа. В базе, а не в памяти: иначе после перезапуска сайта
     // всех покупателей и менеджеров выкидывало бы из аккаунта.
@@ -90,6 +91,9 @@ public class ShopDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int
             e.HasIndex(s => s.Key).IsUnique();
             e.HasData(Infrastructure.CarWashes.FirstServices());
         });
+
+        // Суммы доставки в базе с 05.12.2026; заполняются правилом заказчицы от 28.11.2026.
+        builder.Entity<DeliverySettings>().HasData(Models.DeliverySettings.First());
 
         builder.Entity<Brand>(e =>
         {

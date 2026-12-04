@@ -786,11 +786,16 @@ public class StorefrontTests : IClassFixture<StorefrontTests.ShopFactory>
     [Fact]
     public async Task Delivery_in_aktau_tops_up_the_order_to_the_minimum()
     {
-        // Минимальный заказ с доставкой по Актау — 7 000 ₸: меньше — доплата до 7 000 ₸, больше — доставка бесплатная.
-        Assert.Equal(500m, DeliveryPrices.CityFee(1890m));   // 28.11.2026: меньше 7 000 ₸, доставка 500 ₸
-        Assert.Equal(500m, DeliveryPrices.CityFee(6999m));
-        Assert.Equal(0m, DeliveryPrices.CityFee(7000m));
-        Assert.Equal(0m, DeliveryPrices.CityFee(9450m));
+        // 28.11.2026: меньше 7 000 ₸, доставка 500 ₸; с 05.12 суммы в базе (миграция DeliveryInDatabase), правятся в панели.
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var rules = scope.ServiceProvider.GetRequiredService<OnlineShop.Web.Services.DeliveryRules>();
+            Assert.Equal(500m, rules.CityFee(1890m));
+            Assert.Equal(500m, rules.CityFee(6999m));
+            Assert.Equal(0m, rules.CityFee(7000m));
+            Assert.Equal(0m, rules.CityFee(9450m));
+        }
+        Assert.Equal(500m, DeliveryPrices.OldCityFee(6999m));
         Assert.True(DeliveryPrices.IsCity("г. Актау"));
         Assert.False(DeliveryPrices.IsCity("Жанаозен"));
 

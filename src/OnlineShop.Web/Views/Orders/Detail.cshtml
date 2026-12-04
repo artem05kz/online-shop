@@ -132,7 +132,7 @@ else if (!byLink)
             @if (!Model.IsPickup)
             {
                 <div class="summary-row od-sub"><span>@Tr("Товары, {0} шт.", Model.TotalQuantity)</span><span>@Format.Money(Model.Total)</span></div>
-                <div class="summary-row od-sub"><span>@Tr(cityDelivery ? "Доставка по Актау" : "Доставка")</span><span>@(cityDelivery ? (cityFee == 0 ? Tr("бесплатно") : Format.Money(cityFee)) : Tr("{0}, назовёт менеджер", Tr(DeliveryPrices.Region)))</span></div>
+                <div class="summary-row od-sub"><span>@Tr(cityDelivery ? "Доставка по Актау" : "Доставка")</span><span>@(cityDelivery ? (cityFee == 0 ? Tr("бесплатно") : Format.Money(cityFee)) : Tr("{0}, назовёт менеджер", Tr(Delivery.Region)))</span></div>
             }
             <div class="summary-row total">
                 <span>@(Model.IsPickup ? Tr("Итого, {0} шт.", Model.TotalQuantity) : Tr("К оплате"))</span>

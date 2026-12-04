@@ -78,10 +78,10 @@ else
                 <h2>@Tr("Итого")</h2>
                 <div class="summary-row"><span>@Tr("Товары, {0} шт.", Model.Count)</span><span>@Format.Money(Model.Total)</span></div>
                 @{
-                    // Доставка по Актау: 500 ₸, от 7 000 ₸ бесплатно (DeliveryPrices, 28.11.2026).
-                    var fee = DeliveryPrices.CityFee(Model.Total);
-                    var toFree = DeliveryPrices.CityMinimum - Model.Total;
-                    var progress = (int)Math.Min(100m, Model.Total / DeliveryPrices.CityMinimum * 100m);
+                    // Доставка по Актау: суммы из панели, раздел «Доставка» (DeliveryRules, 05.12.2026).
+                    var fee = Delivery.CityFee(Model.Total);
+                    var toFree = Delivery.CityMinimum - Model.Total;
+                    var progress = Delivery.CityMinimum > 0 ? (int)Math.Min(100m, Model.Total / Delivery.CityMinimum * 100m) : 100;
                 }
                 <div class="summary-row"><span>@Tr("Доставка по Актау")</span><span>@(fee == 0 ? Tr("бесплатно") : Format.Money(fee))</span></div>
                 <div class="summary-row total"><span>@Tr("К оплате")</span><span>@Format.Money(Model.Total + fee)</span></div>
@@ -89,7 +89,7 @@ else
                 {
                     <div class="free-ship">
                         <div class="free-ship-bar" aria-hidden="true"><i style="width:@(progress)%"></i></div>
-                        <p>@Tr("Доставка по Актау {0}.", DeliveryPrices.CityRule) @Tr("Добавьте товаров ещё на") <b>@Format.Money(toFree)</b>@Tr(", и доставка станет бесплатной.")</p>
+                        <p>@Tr("Доставка по Актау {0}.", Delivery.CityRule) @Tr("Добавьте товаров ещё на") <b>@Format.Money(toFree)</b>@Tr(", и доставка станет бесплатной.")</p>
                     </div>
                 }
                 else
@@ -101,7 +101,7 @@ else
                 <ul class="co-notes">
                     <li>@Icons.Get("check", 16) @Tr("Оплата наличными или картой при получении, или по счёту Kaspi")</li>
                     <li>@Icons.Get("phone", 16) @Tr("Менеджер свяжется, только если нужно что-то уточнить")</li>
-                    <li>@Icons.Get("truck", 16) @Tr("По области доставка {0}, точную сумму назовёт менеджер", Tr(DeliveryPrices.Region))</li>
+                    <li>@Icons.Get("truck", 16) @Tr("По области доставка {0}, точную сумму назовёт менеджер", Tr(Delivery.Region))</li>
                 </ul>
             </div>
         </aside>

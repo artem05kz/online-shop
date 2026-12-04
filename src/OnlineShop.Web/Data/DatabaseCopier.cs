@@ -77,6 +77,9 @@ public static class DatabaseCopier
         await target.CarWashes.ExecuteDeleteAsync();
         await Copy<CarWash>("моек");
         await Copy<WashService>("услуг мойки");
+        // Суммы доставки так же: новая база получает их из миграции, а в старой их могли поменять в панели.
+        await target.DeliverySettings.ExecuteDeleteAsync();
+        await Copy<DeliverySettings>("");
         // Ключи входа: после переноса покупатели и менеджеры остаются в аккаунтах.
         await Copy<DataProtectionKey>("");
 
