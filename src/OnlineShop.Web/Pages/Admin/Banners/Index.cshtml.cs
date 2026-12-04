@@ -65,13 +65,15 @@ public class IndexModel(ShopDbContext db, MediaStorage media) : PageModel
         Cards = string.IsNullOrEmpty(Show) ? All : All.Where(c => Code(c.State) == Show).ToList();
 
         var slides = await db.ProductSlides.Include(s => s.Product).OrderBy(s => s.SortOrder).ThenBy(s => s.Id).AsNoTracking().ToListAsync();
-        var ids = slides.Select(s => s.ProductId).ToList();
+        var ids = slides.Where(s => s.ProductId is not null).Select(s => s.ProductId!.Value).ToList();
         var products = await db.Products.ForListing().Where(p => ids.Contains(p.Id)).AsNoTracking().ToDictionaryAsync(p => p.Id);
         var shown = position;
         Slides = slides.Select(s =>
         {
-            var product = products.GetValueOrDefault(s.ProductId);
-            return new SlideCard(s, product, s.IsActive && product is not null ? ++shown : null);
+            var product = s.ProductId is { } productId ? products.GetValueOrDefault(productId) : null;
+            // Слайд со ссылкой (без товара) на сайте, если ссылка безопасная — как на главной (CatalogController.Index).
+            var visible = s.IsActive && (product is not null || s.IsLinkSlide && SafeLinks.OrNull(s.LinkUrl) is not null);
+            return new SlideCard(s, product, visible ? ++shown : null);
         }).ToList();
     }
 

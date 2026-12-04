@@ -49,10 +49,11 @@
             var i = n++;
             var slide = item.Slide;
             var product = item.Product;
-            var url = Url.Product(product);
+            var url = product is not null ? Url.Product(product) : item.Url!;
             var dark = SlideColors.IsDark(slide.BgColor);
             var colors = $"--hero-bg: {slide.BgColor}; --hero-ink: {SlideColors.Ink(slide.BgColor)}; --hero-script: {slide.ScriptColor}; --hero-script-hi: {SlideColors.Highlight(slide.ScriptColor)}";
-            <article class="hero-slide hero-slide--product@(i == 0 ? " active" : "")" data-tone="@(dark ? "light" : "dark")" style="@colors"
+            @* Слайд без товара (hero-slide--link, 04.12.2026): картинка шире и уходит за край, слово с градиентом, кнопка по ссылке. *@
+            <article class="hero-slide hero-slide--product@(product is null ? " hero-slide--link" : "")@(i == 0 ? " active" : "")" data-tone="@(dark ? "light" : "dark")" style="@colors"
                      aria-roledescription="slide" aria-label="@(i + 1) из @total"
                      aria-hidden="@(i == 0 ? "false" : "true")" inert="@(i == 0 ? null : "inert")">
                 <a class="hero-visual" href="@url" tabindex="-1" aria-hidden="true">
@@ -63,11 +64,15 @@
                 <div class="hero-copy">
                     <h2 class="hero-title">@Typo.Text(slide.Title)</h2>
                     <p class="hero-text">@Typo.Text(slide.Text)</p>
-                    @if (product.MinPrice is { } price)
+                    @if (product?.MinPrice is { } price)
                     {
                         <p class="hero-price">@(product.HasSeveralPacks ? "от " : "")@Format.Money(price)</p>
                     }
-                    @if (product.InStock)
+                    @if (product is null)
+                    {
+                        <a class="btn hero-buy" href="@url">@(string.IsNullOrWhiteSpace(slide.ButtonText) ? ProductSlide.DefaultButtonText : slide.ButtonText)</a>
+                    }
+                    else if (product.InStock)
                     {
                         <a class="btn hero-buy" href="@url">Купить</a>
                     }

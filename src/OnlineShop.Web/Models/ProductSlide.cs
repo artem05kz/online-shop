@@ -12,8 +12,20 @@ public class ProductSlide
 {
     public int Id { get; set; }
 
-    public int ProductId { get; set; }
-    public Product Product { get; set; } = null!;
+    /// <summary>
+    /// Товар слайда. Пусто — слайд со ссылкой (04.12.2026, первый такой — запись на мойку): без цены,
+    /// кнопка ведёт по <see cref="LinkUrl"/> с надписью <see cref="ButtonText"/>.
+    /// </summary>
+    public int? ProductId { get; set; }
+    public Product? Product { get; set; }
+
+    /// <summary>Куда ведёт слайд без товара: адрес страницы сайта («/wash») или полная ссылка https://.</summary>
+    [StringLength(255)]
+    public string? LinkUrl { get; set; }
+
+    /// <summary>Надпись на кнопке слайда без товара («Записаться»).</summary>
+    [StringLength(40)]
+    public string? ButtonText { get; set; }
 
     /// <summary>Рукописное слово за товаром, обычно название линейки («Glass Gloss»).</summary>
     [StringLength(40)]
@@ -45,6 +57,12 @@ public class ProductSlide
     public bool IsActive { get; set; } = true;
 
     public bool IsSiteImage => ImagePath.StartsWith('/');
+
+    /// <summary>Слайд без товара, со своей ссылкой.</summary>
+    public bool IsLinkSlide => ProductId is null;
+
+    /// <summary>Надпись кнопки слайда без товара, если менеджер её не задал.</summary>
+    public const string DefaultButtonText = "Подробнее";
 
     public override string ToString() => Title.Length > 0 ? Title : $"Слайд №{Id}";
 }

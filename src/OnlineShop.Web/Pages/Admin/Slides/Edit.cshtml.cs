@@ -50,6 +50,15 @@ public class EditModel(ShopDbContext db, MediaStorage media) : PageModel
 
         [Display(Name = "Показывать на сайте")]
         public bool IsActive { get; set; } = true;
+
+        /// <summary>Только у слайда без товара: куда ведёт кнопка.</summary>
+        [Display(Name = "Ссылка кнопки")]
+        [StringLength(255, ErrorMessage = "Не длиннее {1} символов.")]
+        public string? LinkUrl { get; set; }
+
+        [Display(Name = "Надпись на кнопке")]
+        [StringLength(40, ErrorMessage = "Не длиннее {1} символов.")]
+        public string? ButtonText { get; set; }
     }
 
     /// <summary>Товар в списке выбора: подсказки для надписей и цена для превью.</summary>
@@ -80,6 +89,7 @@ public class EditModel(ShopDbContext db, MediaStorage media) : PageModel
             {
                 ProductId = slide.ProductId, Script = slide.Script, Title = slide.Title, Text = slide.Text,
                 BgColor = slide.BgColor, ScriptColor = slide.ScriptColor, IsActive = slide.IsActive,
+                LinkUrl = slide.LinkUrl, ButtonText = slide.ButtonText,
             };
         }
         await LoadProductsAsync();
@@ -96,10 +106,26 @@ public class EditModel(ShopDbContext db, MediaStorage media) : PageModel
         }
         CurrentImageUrl = id is null ? null : ImageUrl(slide);
 
+        // Товар не выбран — слайд со ссылкой (запись на мойку и т. п.): нужны заголовок и безопасная ссылка.
         var product = Input.ProductId is { } productId ? await db.Products.FindAsync(productId) : null;
-        if (product is null)
+        if (Input.ProductId is not null && product is null)
         {
-            ModelState.AddModelError("Input.ProductId", "Выберите товар.");
+            ModelState.AddModelError("Input.ProductId", "Такого товара больше нет. Выберите другой.");
+        }
+        if (Input.ProductId is null)
+        {
+            if (string.IsNullOrWhiteSpace(Input.LinkUrl))
+            {
+                ModelState.AddModelError("Input.LinkUrl", "Выберите товар или укажите, куда ведёт кнопка, например /wash.");
+            }
+            else if (!SafeLinks.IsAllowed(Input.LinkUrl))
+            {
+                ModelState.AddModelError("Input.LinkUrl", "Подходит адрес страницы сайта (/wash) или ссылка, которая начинается с https://.");
+            }
+            if (string.IsNullOrWhiteSpace(Input.Title))
+            {
+                ModelState.AddModelError("Input.Title", "У слайда без товара заголовок не подставится сам. Напишите его.");
+            }
         }
         byte[]? upload = null;
         if (Image is { Length: > 0 })
@@ -118,7 +144,7 @@ public class EditModel(ShopDbContext db, MediaStorage media) : PageModel
         }
         else if (slide.Id == 0)
         {
-            ModelState.AddModelError(nameof(Image), "Загрузите 3D-рендер товара.");
+            ModelState.AddModelError(nameof(Image), "Загрузите картинку слайда: 3D-рендер товара или вырезанное фото.");
         }
         if (!ModelState.IsValid)
         {
@@ -149,10 +175,12 @@ public class EditModel(ShopDbContext db, MediaStorage media) : PageModel
         slide.BgColor = SlideColors.IsHex(colors.Bg) ? colors.Bg!.ToLowerInvariant() : slide.Id == 0 ? SlideColors.Fallback : slide.BgColor;
         slide.ScriptColor = SlideColors.IsHex(colors.Script) ? colors.Script!.ToLowerInvariant() : SlideColors.ScriptFor(slide.BgColor);
 
-        slide.ProductId = product!.Id;
-        slide.Title = string.IsNullOrWhiteSpace(Input.Title) ? SlideText.Title(product.Name) : Input.Title.Trim();
+        slide.ProductId = product?.Id;
+        slide.LinkUrl = product is null ? Input.LinkUrl!.Trim() : null;
+        slide.ButtonText = product is null && !string.IsNullOrWhiteSpace(Input.ButtonText) ? Input.ButtonText.Trim() : null;
+        slide.Title = !string.IsNullOrWhiteSpace(Input.Title) ? Input.Title.Trim() : SlideText.Title(product!.Name);
         slide.Script = Input.Script?.Trim() ?? "";
-        slide.Text = string.IsNullOrWhiteSpace(Input.Text) ? SlideText.Text(product.Description) : Input.Text.Trim();
+        slide.Text = !string.IsNullOrWhiteSpace(Input.Text) ? Input.Text.Trim() : product is null ? "" : SlideText.Text(product.Description);
         slide.IsActive = Input.IsActive;
         if (slide.Script.Length > ScriptComfortLength)
         {
@@ -176,8 +204,8 @@ public class EditModel(ShopDbContext db, MediaStorage media) : PageModel
         {
             media.Delete(oldImage);
         }
-        TempData.Flash(product.IsActive ? "Слайд сохранён." : "Слайд сохранён, но товар скрыт в каталоге, поэтому на сайте слайда не будет, пока товар не покажут.",
-            product.IsActive ? FlashLevel.Success : FlashLevel.Info);
+        TempData.Flash(product?.IsActive != false ? "Слайд сохранён." : "Слайд сохранён, но товар скрыт в каталоге, поэтому на сайте слайда не будет, пока товар не покажут.",
+            product?.IsActive != false ? FlashLevel.Success : FlashLevel.Info);
         foreach (var warning in warnings)
         {
             TempData.Flash(warning, FlashLevel.Info);
