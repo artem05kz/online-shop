@@ -15,7 +15,12 @@
     var sectionHome = siblings.OrderByDescending(t => t.ProductCount).FirstOrDefault();
     var total = Model.Page.TotalCount;
 }
-<header class="cat-hero" style="--cat-color:@(hs?.Color ?? "#0f0f0f")">
+@* 04.12.2026: справа в шапке та же картинка товаров, что на плитке раздела главной (на телефоне скрыта). *@
+<header class="cat-hero@(hs?.Image is null ? "" : " cat-hero--img")" style="--cat-color:@(hs?.Color ?? "#0f0f0f")">
+    @if (hs?.Image is not null)
+    {
+        <img class="cat-hero-img" src="@Url.Content($"~/img/sections/{hs.Image}")" alt="" aria-hidden="true" asp-append-version="true">
+    }
     <nav class="cat-crumbs" aria-label="Вы здесь">
         <a asp-action="Home">Главная</a>
         <span aria-hidden="true">/</span>
