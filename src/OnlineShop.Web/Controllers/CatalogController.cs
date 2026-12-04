@@ -76,18 +76,30 @@ public class CatalogController(ShopDbContext db, SearchSpelling spelling, IConfi
             .Take(FeaturedCount)
             .ToList();
 
-        // Первый экран: слайды с товарами из панели. Скрытый товар просто выпадает из слайдов.
+        // Первый экран: слайды из панели. Скрытый товар просто выпадает из слайдов.
+        // Слайд без товара (запись на мойку) показывается, если у него безопасная ссылка.
         var slides = await db.ProductSlides.Where(s => s.IsActive).OrderBy(s => s.SortOrder).ThenBy(s => s.Id)
             .AsNoTracking().ToListAsync();
-        var slideProductIds = slides.Select(s => s.ProductId).ToList();
+        var slideProductIds = slides.Where(s => s.ProductId is not null).Select(s => s.ProductId!.Value).ToList();
         var heroProducts = await db.Products.ForListing()
             .Where(p => slideProductIds.Contains(p.Id))
             .AsNoTracking()
             .ToDictionaryAsync(p => p.Id);
-        var hero = slides
-            .Where(s => heroProducts.ContainsKey(s.ProductId))
-            .Select(s => new HeroSlideView(s, heroProducts[s.ProductId]))
-            .ToList();
+        var hero = new List<HeroSlideView>();
+        foreach (var s in slides)
+        {
+            if (s.ProductId is { } productId)
+            {
+                if (heroProducts.TryGetValue(productId, out var product))
+                {
+                    hero.Add(new HeroSlideView(s, product));
+                }
+            }
+            else if (SafeLinks.OrNull(s.LinkUrl) is { } link)
+            {
+                hero.Add(new HeroSlideView(s, null, link));
+            }
+        }
 
         // «Где нас найти»: первые точки из «Адресов», которые магазин ведёт в панели управления.
         var stores = await db.Stores.Where(s => s.IsActive).Ordered().Take(3).AsNoTracking().ToListAsync();

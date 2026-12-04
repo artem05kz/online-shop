@@ -4054,3 +4054,61 @@ html:has(body.storefront) { scroll-behavior: smooth; }
     /* Телефон в подвале в одну строку (на 768 px последние цифры переносились). */
     .storefront .footer a.ft-phone { font-size: 1.8rem; white-space: nowrap; }
 }
+
+/* ---------- Первый экран: слайд со ссылкой, без товара (04.12.2026, первый такой — запись на мойку) ---------- */
+/* Утверждён 02.12.2026 (макет design-work/wash-slide). Цвета приходят из панели, как у слайдов с товарами:
+   фон (#0f0f0f), рукописное слово (#e0190f) и блик. Картинка — вырезанное фото на прозрачном фоне (wwwroot/img/hero/wash.webp).
+   Слово крупно за машиной, с градиентом от тёмного оттенка своего цвета к светлому и тем же бликом, что у слайдов с товарами
+   (два слоя фона: блик сверху едет, градиент стоит). Под колёсами мягкое светлое пятно «пола»: тёмная тень на чёрном не видна. */
+.storefront .hero-slide--link { overflow: hidden; }
+.storefront .hero-slide--link .hero-script {
+    top: 33%; left: 1%; z-index: 0; opacity: .9;
+    background-image:
+        linear-gradient(100deg, transparent 0%, transparent 40%, var(--hero-script-hi) 50%, transparent 60%, transparent 100%),
+        linear-gradient(95deg,
+            color-mix(in srgb, var(--hero-script) 50%, #000) 0%,
+            color-mix(in srgb, var(--hero-script) 85%, #000) 35%,
+            color-mix(in srgb, var(--hero-script) 85%, #fff) 70%,
+            color-mix(in srgb, var(--hero-script) 55%, #ffb070) 100%);
+    background-size: 250% 100%, 100% 100%;
+    background-position: 100% 0, 0 0;
+    animation: hero-link-shine 9s ease-in-out infinite;
+}
+@keyframes hero-link-shine {
+    0%   { background-position: 100% 0, 0 0; }
+    50%  { background-position: 0% 0, 0 0; }
+    100% { background-position: 0% 0, 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .storefront .hero-slide--link .hero-script { animation: none; }
+}
+.storefront .hero-slide--link .hero-visual::after {
+    content: ""; position: absolute; z-index: 0; pointer-events: none;
+    left: 6%; right: 2%; bottom: 11%; height: 70px;
+    background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255, 255, 255, .13), rgba(255, 255, 255, .05) 55%, rgba(255, 255, 255, 0) 100%);
+}
+/* Машина лежит поверх слова обычным слоем (mix-blend-mode не годится: слово просвечивает сквозь тёмные части). */
+.storefront .hero-slide--link .hero-visual img { position: relative; z-index: 1; transform: translateY(6%); }
+.storefront .hero-slide--link .hero-copy { z-index: 2; }
+.storefront .hero-slide--link .hero-buy:not(.btn-outline) { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
+.storefront .hero-slide--link .hero-buy:not(.btn-outline):hover { background: #fff; border-color: #fff; color: #0f0f0f; }
+
+/* Телефон (эскиз дизайнера 04.12): крупный заголовок в одну строку сверху, под ним красная кнопка,
+   машина большая в правом нижнем углу и уходит за правый край. Рукописное слово на телефоне скрыто, как у слайдов с товаром. */
+@media (max-width: 760px) {
+    .storefront .hero-slide--link { display: block; position: relative; min-height: 200px; padding: 20px 18px 30px; }
+    .storefront .hero-slide--link .hero-copy { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+    .storefront .hero-slide--link .hero-title { min-height: 0; font-size: 1.45rem; line-height: 1.1; white-space: nowrap; }
+    .storefront .hero-slide--link .hero-buy { min-width: 46%; min-height: 46px; padding: 0 22px; font-size: .95rem; }
+    .storefront .hero-slide--link .hero-visual {
+        position: absolute; right: -24%; bottom: 0; z-index: 1; width: 100%; height: 80%; aspect-ratio: auto; margin: 0; overflow: visible;
+    }
+    .storefront .hero-slide--link .hero-visual img {
+        position: static; width: 100%; height: 100%; max-width: none; transform: none;
+        object-fit: contain; object-position: right bottom; aspect-ratio: auto;
+    }
+    .storefront .hero-slide--link .hero-visual::after { left: 8%; right: 0; width: auto; bottom: 0; height: 26px; }
+}
+@media (max-width: 374px) {
+    .storefront .hero-slide--link .hero-title { font-size: 1.25rem; }
+}

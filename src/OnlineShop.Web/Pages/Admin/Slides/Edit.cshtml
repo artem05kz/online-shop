@@ -1,7 +1,7 @@
 @page "/admin/slides/{id:int}"
 @model OnlineShop.Web.Pages.Admin.Slides.EditModel
 @{
-    ViewData["Title"] = Model.Id is null ? "Новый слайд" : "Слайд с товаром";
+    ViewData["Title"] = Model.Id is null ? "Новый слайд" : Model.Input.ProductId is null ? "Слайд со ссылкой" : "Слайд с товаром";
     ViewData["AdminSection"] = "banners";
     var bg = SlideColors.IsHex(Model.Input.BgColor) ? Model.Input.BgColor! : SlideColors.Fallback;
     var script = SlideColors.IsHex(Model.Input.ScriptColor) ? Model.Input.ScriptColor! : SlideColors.ScriptFor(bg);
@@ -30,7 +30,7 @@
                 <b class="sl-title" data-preview="title">@(string.IsNullOrEmpty(Model.Input.Title) ? "Заголовок слайда" : Model.Input.Title)</b>
                 <span class="sl-text" data-preview="text">@Model.Input.Text</span>
                 <span class="sl-price" data-preview="price">@chosen?.Price</span>
-                <span class="sl-buy">Купить</span>
+                <span class="sl-buy">@(Model.Input.ProductId is null && !string.IsNullOrWhiteSpace(Model.Input.ButtonText) ? Model.Input.ButtonText : "Купить")</span>
             </div>
         </div>
     </section>
@@ -41,14 +41,27 @@
             <div class="form-row">
                 <label asp-for="Input.ProductId"></label>
                 <select class="select" asp-for="Input.ProductId" id="slide-product">
-                    <option value="">Выберите товар</option>
+                    <option value="">Без товара: своя ссылка</option>
                     @foreach (var p in Model.Products)
                     {
                         <option value="@p.Id" data-title="@p.Title" data-script="@p.Script" data-text="@p.Text" data-price="@p.Price">@p.Name</option>
                     }
                 </select>
-                <span class="help">Название, текст, цена и рукописное слово подставятся из карточки товара. Цена на сайте всегда как в каталоге.</span>
+                <span class="help">Название, текст, цена и рукописное слово подставятся из карточки товара. Цена на сайте всегда как в каталоге.
+                    Без товара (например, запись на мойку) заполните ссылку и надпись на кнопке ниже.</span>
                 <span class="errorlist" asp-validation-for="Input.ProductId"></span>
+            </div>
+            <div class="form-row">
+                <label asp-for="Input.LinkUrl"></label>
+                <input class="field" asp-for="Input.LinkUrl" placeholder="/wash">
+                <span class="help">Только для слайда без товара. Адрес страницы сайта, например /wash.</span>
+                <span class="errorlist" asp-validation-for="Input.LinkUrl"></span>
+            </div>
+            <div class="form-row">
+                <label asp-for="Input.ButtonText"></label>
+                <input class="field" asp-for="Input.ButtonText" placeholder="@OnlineShop.Web.Models.ProductSlide.DefaultButtonText">
+                <span class="help">Только для слайда без товара. Пусто: «@OnlineShop.Web.Models.ProductSlide.DefaultButtonText».</span>
+                <span class="errorlist" asp-validation-for="Input.ButtonText"></span>
             </div>
             <div class="form-row">
                 <label asp-for="Input.Script"></label>

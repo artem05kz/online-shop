@@ -450,6 +450,62 @@ public class StorefrontTests : IClassFixture<StorefrontTests.ShopFactory>
     [Fact]
     public async Task Hero_shows_only_slides_whose_product_is_on_sale()
     {
+        // Слайд мойки (без товара) добавляет миграция WashSlideRow; в этом тесте он выключен, чтобы проверить слайды с товаром.
+        SetLinkSlidesActive(false);
+        try
+        {
+            await Hero_product_slides();
+        }
+        finally
+        {
+            SetLinkSlidesActive(true);
+        }
+    }
+
+    [Fact]
+    public async Task Hero_link_slide_without_product_leads_to_its_page()
+    {
+        // Слайд записи на мойку есть сразу после миграции: без цены, кнопка «Записаться» ведёт на /wash.
+        var html = await Page(Client(), "/");
+        Assert.Contains("hero-slide--link", html);
+        Assert.Contains("img/hero/wash.webp", html);
+        Assert.Contains("href=\"/wash\">Записаться</a>", html);
+
+        // Небезопасная ссылка — слайда на сайте нет.
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ShopDbContext>();
+            db.ProductSlides.Single(s => s.ProductId == null).LinkUrl = "javascript:alert(1)";
+            db.SaveChanges();
+        }
+        try
+        {
+            html = await Page(Client(), "/");
+            Assert.DoesNotContain("hero-slide--link", html);
+            Assert.DoesNotContain("javascript:", html);
+        }
+        finally
+        {
+            using var scope = _factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<ShopDbContext>();
+            db.ProductSlides.Single(s => s.ProductId == null).LinkUrl = "/wash";
+            db.SaveChanges();
+        }
+    }
+
+    private void SetLinkSlidesActive(bool active)
+    {
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ShopDbContext>();
+        foreach (var slide in db.ProductSlides.Where(s => s.ProductId == null))
+        {
+            slide.IsActive = active;
+        }
+        db.SaveChanges();
+    }
+
+    private async Task Hero_product_slides()
+    {
         // Слайдов нет: первого экрана нет, страница открывается как раньше.
         Assert.DoesNotContain("class=\"hero\"", await Page(Client(), "/"));
 
