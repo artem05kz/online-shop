@@ -493,6 +493,22 @@ public class StorefrontTests : IClassFixture<StorefrontTests.ShopFactory>
         }
     }
 
+    [Fact]
+    public async Task Cookie_bar_shows_until_visitor_agrees()
+    {
+        // Плашка внизу со ссылкой на раздел о куки в политике; после «Понятно» браузер хранит cookie-ok и плашки нет.
+        var html = await Page(Client(), "/");
+        Assert.Contains("class=\"cookie-bar\"", html);
+        Assert.Contains("href=\"/privacy#p8\"", html);
+        Assert.Contains("js/cookie_bar.js", html);
+
+        var agreed = Client();
+        agreed.DefaultRequestHeaders.Add("Cookie", "cookie-ok=1");
+        html = await Page(agreed, "/");
+        Assert.DoesNotContain("cookie-bar", html);
+        Assert.DoesNotContain("cookie_bar.js", html);
+    }
+
     private void SetLinkSlidesActive(bool active)
     {
         using var scope = _factory.Services.CreateScope();
