@@ -52,12 +52,12 @@ public class ResetPasswordModel(UserManager<ApplicationUser> users, AccountMail 
         var user = await mail.FindConfirmedAsync(Input.Email);
         if (user is null)
         {
-            ModelState.AddModelError("Input.Code", wrongCode);
+            ModelState.AddModelError("Input.Code", Texts.Tr(wrongCode));
             return Page();
         }
         if (await users.IsLockedOutAsync(user))
         {
-            ModelState.AddModelError("Input.Code", "Слишком много неверных попыток. Попробуйте через 15 минут.");
+            ModelState.AddModelError("Input.Code", Texts.Tr("Слишком много неверных попыток. Попробуйте через 15 минут."));
             return Page();
         }
 
@@ -68,11 +68,11 @@ public class ResetPasswordModel(UserManager<ApplicationUser> users, AccountMail 
             if (result.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.InvalidToken)))
             {
                 await users.AccessFailedAsync(user);
-                ModelState.AddModelError("Input.Code", wrongCode);
+                ModelState.AddModelError("Input.Code", Texts.Tr(wrongCode));
             }
             foreach (var error in result.Errors.Where(e => e.Code != nameof(IdentityErrorDescriber.InvalidToken)))
             {
-                ModelState.AddModelError("Input.Password", error.Description);
+                ModelState.AddModelError("Input.Password", Texts.Tr(error.Description));
             }
             return Page();
         }

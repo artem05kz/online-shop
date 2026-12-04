@@ -6,12 +6,12 @@
 @{
     var steps = new (string Title, string? Href)[]
     {
-        ("Корзина", Url.Action("Index", "Cart")),
-        ("Оформление", Url.Action("Index", "Checkout")),
-        ("Готово", null),
+        (Tr("Корзина"), Url.Action("Index", "Cart")),
+        (Tr("Оформление"), Url.Action("Index", "Checkout")),
+        (Tr("Готово"), null),
     };
 }
-<ol class="co-steps" aria-label="Шаги покупки">
+<ol class="co-steps" aria-label="@Tr("Шаги покупки")">
     @for (var i = 0; i < steps.Length; i++)
     {
         var n = i + 1;

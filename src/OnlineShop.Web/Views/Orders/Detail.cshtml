@@ -1,7 +1,7 @@
 @model Order
 @inject StorefrontLayout StorefrontLayout
 @{
-    ViewData["Title"] = $"Заказ №{Model.Id}";
+    ViewData["Title"] = Tr("Заказ №{0}", Model.Id);
     // Только что оформлен: CheckoutController кладёт метку, и наверху показывается карточка «Заказ принят» с шагами.
     var justPlaced = TempData["OrderPlaced"] is true;
     // Заказ открыт по секретной ссылке (оформлен без входа): истории заказов и «Повторить» у гостя нет.
@@ -19,31 +19,31 @@
     <section class="placed" role="status">
         <span class="placed-ico">@Icons.Get("check", 30)</span>
         <div class="placed-text">
-            <h1>Заказ №@Model.Id принят</h1>
-            <p>Спасибо! Заказ передан менеджеру. Если понадобится что-то уточнить, менеджер свяжется с вами.</p>
+            <h1>@Tr("Заказ №{0} принят", Model.Id)</h1>
+            <p>@Tr("Спасибо! Заказ передан менеджеру. Если понадобится что-то уточнить, менеджер свяжется с вами.")</p>
             @if (shop is { Phone.Length: > 0 })
             {
-                <p class="placed-call">Есть вопрос по заказу? Звоните сами: <a href="tel:@shop.PhoneLink">@shop.Phone</a>@(string.IsNullOrEmpty(shop.Whatsapp) ? "" : " (звонок и WhatsApp)")</p>
+                <p class="placed-call">@Tr("Есть вопрос по заказу? Звоните сами:") <a href="tel:@shop.PhoneLink">@shop.Phone</a>@(string.IsNullOrEmpty(shop.Whatsapp) ? "" : Tr(" (звонок и WhatsApp)"))</p>
             }
         </div>
         <ol class="placed-steps">
-            <li><span>1</span>Менеджер проверяет заказ и при необходимости связывается с вами</li>
-            <li><span>2</span>@(Model.IsPickup ? "Собираем заказ и сообщаем, когда можно забирать" : "Собираем заказ и привозим по адресу")</li>
-            <li><span>3</span>@(Model.PaymentMethod == PaymentMethod.KaspiInvoice ? "Менеджер выставит счёт в Kaspi, вы оплачиваете переводом" : $"Вы платите {(Model.PaymentMethod == PaymentMethod.Card ? "картой" : "наличными")} при получении")</li>
+            <li><span>1</span>@Tr("Менеджер проверяет заказ и при необходимости связывается с вами")</li>
+            <li><span>2</span>@Tr(Model.IsPickup ? "Собираем заказ и сообщаем, когда можно забирать" : "Собираем заказ и привозим по адресу")</li>
+            <li><span>3</span>@Tr(Model.PaymentMethod == PaymentMethod.KaspiInvoice ? "Менеджер выставит счёт в Kaspi, вы оплачиваете переводом" : Model.PaymentMethod == PaymentMethod.Card ? "Вы платите картой при получении" : "Вы платите наличными при получении")</li>
         </ol>
         @if (byLink)
         {
-            <p class="placed-link">Статус заказа виден на этой странице. Сохраните ссылку, чтобы открыть её позже.</p>
+            <p class="placed-link">@Tr("Статус заказа виден на этой странице. Сохраните ссылку, чтобы открыть её позже.")</p>
         }
         <div class="placed-actions">
-            <a class="btn" asp-controller="Catalog" asp-action="Home">Продолжить покупки</a>
+            <a class="btn" asp-controller="Catalog" asp-action="Home">@Tr("Продолжить покупки")</a>
             @if (byLink)
             {
-                <button class="btn btn-outline" type="button" data-copy-link>@Icons.Get("link", 16) <span>Скопировать ссылку</span></button>
+                <button class="btn btn-outline" type="button" data-copy-link>@Icons.Get("link", 16) <span>@Tr("Скопировать ссылку")</span></button>
             }
             else
             {
-                <a class="btn btn-outline" href="@ShopUrls.OrderHistory">Мои заказы</a>
+                <a class="btn btn-outline" href="@ShopUrls.OrderHistory">@Tr("Мои заказы")</a>
             }
         </div>
         @if (byLink && User.Identity?.IsAuthenticated != true)
@@ -51,39 +51,39 @@
             @* Регистрация по желанию: заказ из этого браузера сам перейдёт в «Мои заказы» (GuestOrders). *@
             <div class="placed-account">
                 <span class="placed-account-ico">@Icons.Get("user", 20)</span>
-                <p><b>Хотите следить за заказом без ссылки?</b>
-                    Создайте аккаунт: этот заказ сохранится в «Мои заказы», и все следующие тоже.</p>
-                <a class="placed-account-btn" href="@ShopUrls.Register?returnUrl=@Uri.EscapeDataString(ShopUrls.OrderHistory)">Создать аккаунт</a>
-                <a class="placed-account-login" href="@ShopUrls.Login?returnUrl=@Uri.EscapeDataString(ShopUrls.OrderHistory)">Уже есть аккаунт</a>
+                <p><b>@Tr("Хотите следить за заказом без ссылки?")</b>
+                    @Tr("Создайте аккаунт: этот заказ сохранится в «Мои заказы», и все следующие тоже.")</p>
+                <a class="placed-account-btn" href="@ShopUrls.Register?returnUrl=@Uri.EscapeDataString(ShopUrls.OrderHistory)">@Tr("Создать аккаунт")</a>
+                <a class="placed-account-login" href="@ShopUrls.Login?returnUrl=@Uri.EscapeDataString(ShopUrls.OrderHistory)">@Tr("Уже есть аккаунт")</a>
             </div>
         }
         @* 28.11.2026: пока покупатель ждёт заказ, предлагаем записаться на мойку (идея «Г», утвердил дизайнер). *@
         <div class="placed-account placed-wash">
             <span class="placed-account-ico">@Icons.Get("car", 20)</span>
-            <p><b>Пока ждёте заказ, запишитесь на мойку</b>
-                Автомойка Grass: выберите свободное время онлайн, без звонков.</p>
-            <a class="placed-account-btn" href="@OnlineShop.Web.Controllers.WashController.PageUrl">Выбрать время</a>
+            <p><b>@Tr("Пока ждёте заказ, запишитесь на мойку")</b>
+                @Tr("Автомойка Grass: выберите свободное время онлайн, без звонков.")</p>
+            <a class="placed-account-btn" href="@OnlineShop.Web.Controllers.WashController.PageUrl">@Tr("Выбрать время")</a>
         </div>
     </section>
 }
 else if (!byLink)
 {
     <nav class="breadcrumbs">
-        <a asp-controller="Catalog" asp-action="Home">Главная</a>
+        <a asp-controller="Catalog" asp-action="Home">@Tr("Главная")</a>
         <span class="sep">/</span>
-        <a href="@ShopUrls.OrderHistory">История заказов</a>
+        <a href="@ShopUrls.OrderHistory">@Tr("История заказов")</a>
         <span class="sep">/</span>
-        <span>Заказ №@Model.Id</span>
+        <span>@Tr("Заказ №{0}", Model.Id)</span>
     </nav>
 }
 
 <div class="co-card od-head">
     <div class="order-head">
         <div>
-            <div class="o-num">Заказ №@Model.Id</div>
-            <div class="o-date">оформлен @Format.DateTimeText(Model.CreatedAt)</div>
+            <div class="o-num">@Tr("Заказ №{0}", Model.Id)</div>
+            <div class="o-date">@Tr("оформлен {0}", Format.DateTimeText(Model.CreatedAt))</div>
         </div>
-        <span class="status status-@Model.Status.ToCode()">@Model.StatusText(Model.Status)</span>
+        <span class="status status-@Model.Status.ToCode()">@Tr(Model.StatusText(Model.Status))</span>
     </div>
     @if (Model.ProgressSteps.Count > 0)
     {
@@ -92,21 +92,21 @@ else if (!byLink)
             {
                 <div class="tracker-step@(step.IsDone ? " done" : "")@(step.IsCurrent ? " current" : "")">
                     <div class="tracker-bar"></div>
-                    <div class="tracker-label">@step.Label</div>
+                    <div class="tracker-label">@Tr(step.Label)</div>
                 </div>
             }
         </div>
     }
     else
     {
-        <p class="muted">Заказ отменён.</p>
+        <p class="muted">@Tr("Заказ отменён.")</p>
     }
 </div>
 
 <div class="co">
     <div class="co-main">
         <div class="co-card">
-            <h2>Состав заказа</h2>
+            <h2>@Tr("Состав заказа")</h2>
             <ul class="cart-list od-items">
                 @foreach (var item in Model.Items)
                 {
@@ -117,8 +117,8 @@ else if (!byLink)
                         </a>
                         <div class="cart-info">
                             <a class="cart-name" href="@Url.Product(product)">@item.ProductName</a>
-                            <p class="cart-meta">@(string.IsNullOrEmpty(item.PackLabel) ? "" : $"{item.PackLabel}")@(string.IsNullOrEmpty(item.Article) ? "" : $" · арт. {item.Article}")</p>
-                            <p class="cart-price">@Format.Money(item.Price) × @item.Quantity шт.</p>
+                            <p class="cart-meta">@(string.IsNullOrEmpty(item.PackLabel) ? "" : $"{item.PackLabel}")@(string.IsNullOrEmpty(item.Article) ? "" : " · " + Tr("арт. {0}", item.Article))</p>
+                            <p class="cart-price">@Format.Money(item.Price) × @Tr("{0} шт.", item.Quantity)</p>
                         </div>
                         <strong class="cart-sum">@Format.Money(item.Subtotal)</strong>
                     </li>
@@ -131,45 +131,45 @@ else if (!byLink)
             }
             @if (!Model.IsPickup)
             {
-                <div class="summary-row od-sub"><span>Товары, @Model.TotalQuantity шт.</span><span>@Format.Money(Model.Total)</span></div>
-                <div class="summary-row od-sub"><span>Доставка@(cityDelivery ? " по Актау" : "")</span><span>@(cityDelivery ? (cityFee == 0 ? "бесплатно" : Format.Money(cityFee)) : DeliveryPrices.Region + ", назовёт менеджер")</span></div>
+                <div class="summary-row od-sub"><span>@Tr("Товары, {0} шт.", Model.TotalQuantity)</span><span>@Format.Money(Model.Total)</span></div>
+                <div class="summary-row od-sub"><span>@Tr(cityDelivery ? "Доставка по Актау" : "Доставка")</span><span>@(cityDelivery ? (cityFee == 0 ? Tr("бесплатно") : Format.Money(cityFee)) : Tr("{0}, назовёт менеджер", Tr(DeliveryPrices.Region)))</span></div>
             }
             <div class="summary-row total">
-                <span>@(Model.IsPickup ? $"Итого, {Model.TotalQuantity} шт." : "К оплате")</span>
+                <span>@(Model.IsPickup ? Tr("Итого, {0} шт.", Model.TotalQuantity) : Tr("К оплате"))</span>
                 <span>@Format.Money(Model.ToPay)</span>
             </div>
         </div>
     </div>
     <aside class="co-side">
         <div class="co-card">
-            <h2>@(Model.IsPickup ? "Самовывоз" : "Доставка")</h2>
+            <h2>@Tr(Model.IsPickup ? "Самовывоз" : "Доставка")</h2>
             <ul class="spec-list">
-                <li><span>Получатель</span><span>@Model.ContactName</span></li>
-                <li><span>Телефон</span><span>@Model.ContactPhone</span></li>
+                <li><span>@Tr("Получатель")</span><span>@Model.ContactName</span></li>
+                <li><span>@Tr("Телефон")</span><span>@Model.ContactPhone</span></li>
                 @if (Model.IsPickup)
                 {
-                    <li><span>Магазин</span><span>@Model.StreetAndDetails</span></li>
+                    <li><span>@Tr("Магазин")</span><span>@Model.StreetAndDetails</span></li>
                 }
                 else
                 {
-                    <li><span>Город</span><span>@Model.City</span></li>
-                    <li><span>Адрес</span><span>@Model.StreetAndDetails</span></li>
+                    <li><span>@Tr("Город")</span><span>@Model.City</span></li>
+                    <li><span>@Tr("Адрес")</span><span>@Model.StreetAndDetails</span></li>
                 }
                 @if (!string.IsNullOrEmpty(Model.Comment))
                 {
-                    <li><span>Комментарий</span><span>@Model.Comment</span></li>
+                    <li><span>@Tr("Комментарий")</span><span>@Model.Comment</span></li>
                 }
             </ul>
         </div>
         <div class="co-card">
-            <h2>Оплата</h2>
-            <p class="muted od-pay">@Model.PaymentMethod.LabelOrUnknown()@(Model.PaymentMethod == PaymentMethod.KaspiInvoice ? ". Менеджер выставит счёт в Kaspi." : ".")</p>
+            <h2>@Tr("Оплата")</h2>
+            <p class="muted od-pay">@Tr(Model.PaymentMethod.LabelOrUnknown())@(Model.PaymentMethod == PaymentMethod.KaspiInvoice ? Tr(". Менеджер выставит счёт в Kaspi.") : ".")</p>
             @if (!justPlaced && !byLink)
             {
                 <form asp-action="Repeat" asp-route-id="@Model.Id" method="post">
-                    <button class="btn co-cta" type="submit">@Icons.Get("refresh", 16) Повторить заказ</button>
+                    <button class="btn co-cta" type="submit">@Icons.Get("refresh", 16) @Tr("Повторить заказ")</button>
                 </form>
-                <a class="co-edit" href="@ShopUrls.OrderHistory">Ко всем заказам</a>
+                <a class="co-edit" href="@ShopUrls.OrderHistory">@Tr("Ко всем заказам")</a>
             }
         </div>
     </aside>

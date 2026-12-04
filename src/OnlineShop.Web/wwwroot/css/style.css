@@ -4177,3 +4177,68 @@ html:has(body.storefront) { scroll-behavior: smooth; }
     .storefront:has(.pp-sticky:not([hidden])) .cookie-bar { bottom: calc(82px + env(safe-area-inset-bottom)); }
 }
 @media print { .storefront .cookie-bar { display: none; } }
+
+/* ==========================================================================
+   Казахский язык (04.12.2026): переключатель языка.
+   Компьютер и планшет: значок-глобус «Қазақша» / «Русский» первым среди значков шапки.
+   Телефон: капсула РУС / ҚАЗ в шапке меню «Каталог» рядом с крестиком, выбранный язык на чёрном.
+   ========================================================================== */
+.storefront .lang-switch { display: inline-flex; flex: none; gap: 2px; padding: 3px; border-radius: 999px; background: var(--bg); }
+.storefront .lang-opt {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 48px; height: 36px; padding: 0 8px;
+    border-radius: 999px; color: var(--muted); font-size: .8rem; font-weight: 700; letter-spacing: .03em; text-decoration: none;
+    transition: color .15s, background .15s;
+}
+.storefront .lang-opt:hover { color: var(--accent-strong); }
+.storefront .lang-opt.is-active { background: var(--ink); color: #fff; pointer-events: none; }
+.storefront .cm-head .lang-switch { margin-left: auto; margin-right: 10px; }
+/* Подпись над логотипом по-казахски длиннее («Тұрмыстық және автохимия»): разрядка меньше, чтобы логотип не раздувал шапку. */
+html[lang="kk"] .storefront .logo-over { letter-spacing: .12em; margin-right: -.12em; }
+/* Со значком языка в шапке на 1321-1440 px значки уезжали за край: чуть меньше отступы и поиск уже на 20 px. */
+@media (min-width: 1321px) {
+    .storefront .header .container { gap: 10px; }
+    .storefront .header-link { padding: 6px 8px; }
+    .storefront .search { min-width: 180px; }
+}
+/* 1321-1409 px: шапка в одну строку не помещалась даже так, подписи под значками прячем, как на ноутбуке (этап 9). */
+@media (min-width: 1321px) and (max-width: 1409px) {
+    .storefront .header-link .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .storefront .header-link { padding: 8px; }
+}
+/* Телефон (04.12.2026, просьба дизайнера: в меню переключатель никто не найдёт): капсула «ҚАЗ» / «РУС»
+   справа от поиска во второй строке шапки, той же высоты, что поиск. В первой строке места нет даже на 414 px.
+   Капсула РУС / ҚАЗ в меню каталога остаётся. */
+.storefront .lang-mini { display: none; }
+@media (max-width: 760px) {
+    .storefront .header-link-lang { display: none; }
+    /* Кнопка поиска ровно под кнопкой мойки (просьба дизайнера): значки справа и капсула под ними одной ширины
+       (--acts-w), тогда поиск кончается там же, где мойка. Поиск на 7 px длиннее: его кнопка стоит в 6 px от края
+       и на 2 px шире кнопки мойки, так центры кругов совпадают. */
+    .storefront .header { --acts-w: 64px; }
+    .storefront .header:has(.header-link-admin) { --acts-w: 84px; }
+    .storefront .header-actions { width: var(--acts-w); justify-content: flex-end; flex: none; }
+    .storefront .header-actions .header-link { padding: 8px 5px; }
+    .storefront .header:has(.header-link-admin) .header-actions .header-link { padding: 8px 3px; }
+    .storefront .search { flex: 0 0 calc(100% - var(--acts-w) + 7px - var(--hdr-gap, 4px)); }
+    .storefront .lang-mini {
+        order: 5; display: inline-flex; align-items: center; justify-content: center; flex: none; width: calc(var(--acts-w) - 7px); height: 44px; padding: 0;
+        border-radius: 999px; background: var(--bg); color: var(--ink); font-size: .8rem; font-weight: 700; letter-spacing: .03em; text-decoration: none;
+    }
+    .storefront .lang-mini:active { background: var(--ink); color: #fff; }
+    /* Разделы без товаров в меню: подпись по-казахски. */
+    html[lang="kk"] .storefront .cm-panel:has(.cm-soon) .cm-panel-head::after { content: "жақында каталогта"; }
+}
+/* «1 050 ₸ бастап»: по-казахски слово после цены. В узкой карточке телефона цена не рвётся (₸ не уходит на новую строку),
+   а «бастап» при нехватке места переходит строкой ниже. */
+html[lang="kk"] .storefront .product-card .price { white-space: nowrap; }
+html[lang="kk"] .storefront .product-card .price-row { flex-wrap: wrap; column-gap: 6px; row-gap: 2px; align-content: flex-end; }
+/* Узкий телефон (до 374 px): значки плотнее и промежутки 2 px, как было (этап 9); ширины для ровной кнопки поиска те же правила. */
+@media (max-width: 374px) {
+    .storefront .header { --acts-w: 52px; --hdr-gap: 2px; }
+    .storefront .header:has(.header-link-admin) { --acts-w: 84px; }
+    .storefront .header-actions .header-link { padding: 8px 2px; }
+    /* 320 px: логотип чуть меньше, иначе корзина и профиль уезжают на вторую строку. */
+    .storefront .logo { gap: 4px; }
+    .storefront .logo .logo-mark { width: 30px; height: 30px; }
+    .storefront .logo-name { font-size: .68rem; }
+}

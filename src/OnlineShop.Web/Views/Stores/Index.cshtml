@@ -2,8 +2,8 @@
 @inject WashCatalog Catalog
 @inject StorefrontLayout StorefrontLayout
 @{
-    ViewData["Title"] = "Адреса магазинов";
-    ViewData["Description"] = "Магазины IFOAM в Актау: адреса, часы работы, телефон. Самовывоз заказов с сайта.";
+    ViewData["Title"] = Tr("Адреса магазинов");
+    ViewData["Description"] = Tr("Магазины IFOAM в Актау: адреса, часы работы, телефон. Самовывоз заказов с сайта.");
     var contact = (await StorefrontLayout.GetAsync()).Contact;
     var city = Model.SelectedCity.Length > 0 ? Model.SelectedCity : (Model.Cities.Count == 1 ? Model.Cities[0] : "");
     var now = Format.ToLocal(DateTime.UtcNow);
@@ -15,15 +15,15 @@
     часы построчно, кнопки «Как добраться», «Позвонить», WhatsApp. Карта 2ГИС — если в настройках есть ключ.
 *@
 <nav class="breadcrumbs">
-    <a asp-controller="Catalog" asp-action="Home">Главная</a>
+    <a asp-controller="Catalog" asp-action="Home">@Tr("Главная")</a>
     <span class="sep">/</span>
-    <span>Адреса</span>
+    <span>@Tr("Адреса")</span>
 </nav>
 
 <div class="st-head">
     <div>
-        <h1>Магазины IFOAM@(city.Length > 0 ? $" в {city}" : "")</h1>
-        <p>Приезжайте за покупками или заберите заказ с сайта: при оформлении выберите «Самовывоз», и мы позвоним, когда всё будет собрано. А машину можно помыть на нашей автомойке, запись онлайн.</p>
+        <h1>@(city.Length > 0 ? Tr("Магазины IFOAM в {0}", Tr(city)) : Tr("Магазины IFOAM"))</h1>
+        <p>@Tr("Приезжайте за покупками или заберите заказ с сайта: при оформлении выберите «Самовывоз», и мы позвоним, когда всё будет собрано. А машину можно помыть на нашей автомойке, запись онлайн.")</p>
     </div>
     @* Общий телефон отдельно не показываем: он есть в шапке, а в карточках — кнопки «Позвонить» и WhatsApp. *@
 </div>
@@ -31,9 +31,9 @@
 @if (Model.Cities.Count > 1)
 {
     <form class="toolbar" method="get">
-        <label class="muted" for="city-select">Выберите город</label>
+        <label class="muted" for="city-select">@Tr("Выберите город")</label>
         <select class="select" name="city" id="city-select" style="width:auto; min-width:200px;" data-autosubmit>
-            <option value="">Все города</option>
+            <option value="">@Tr("Все города")</option>
             @foreach (var c in Model.Cities)
             {
                 <option value="@c" selected="@(c == Model.SelectedCity)">@c</option>
@@ -66,9 +66,9 @@
                     }
                     @if (hours?.EveryDay == true)
                     {
-                        <span class="visit-badge">Без выходных</span>
+                        <span class="visit-badge">@Tr("Без выходных")</span>
                     }
-                    <span class="st-kind">@store.Kind.Label()</span>
+                    <span class="st-kind">@Tr(store.Kind.Label())</span>
                 </div>
                 <h2 class="st-address">@shortAddress</h2>
                 @if (Model.Cities.Count > 1)
@@ -84,11 +84,11 @@
                             <span>
                                 @foreach (var line in StoreHours.Lines(store.WorkingHours))
                                 {
-                                    <span class="st-line">@line</span>
+                                    <span class="st-line">@Hours(line)</span>
                                 }
                                 @if (store.LunchHours.Length > 0)
                                 {
-                                    <span class="st-line muted">Обед @store.LunchHours</span>
+                                    <span class="st-line muted">@Tr("Обед {0}", store.LunchHours)</span>
                                 }
                             </span>
                         </li>
@@ -106,15 +106,15 @@
                 <div class="st-actions">
                     @if (route is not null)
                     {
-                        <a class="btn st-route" href="@route" target="_blank" rel="noopener">@Icons.Get("map", 18) Как добраться</a>
+                        <a class="btn st-route" href="@route" target="_blank" rel="noopener">@Icons.Get("map", 18) @Tr("Как добраться")</a>
                     }
                     @if (!string.IsNullOrEmpty(phone))
                     {
-                        <a class="st-btn" href="tel:+@(new string(phone.Where(char.IsDigit).ToArray()))">Позвонить</a>
+                        <a class="st-btn" href="tel:+@(new string(phone.Where(char.IsDigit).ToArray()))">@Tr("Позвонить")</a>
                     }
                     @if (!string.IsNullOrEmpty(contact?.Whatsapp))
                     {
-                        <a class="st-btn st-wa" href="@contact.WhatsappLink" target="_blank" rel="noopener" aria-label="Написать в WhatsApp">@Icons.Get("whatsapp", 18)</a>
+                        <a class="st-btn st-wa" href="@contact.WhatsappLink" target="_blank" rel="noopener" aria-label="@Tr("Написать в WhatsApp")">@Icons.Get("whatsapp", 18)</a>
                     }
                 </div>
             </article>
@@ -131,9 +131,9 @@ else
     <section class="co-card search-empty">
         <span class="search-empty-ico">@Icons.Get("pin", 26)</span>
         <div>
-            <h2>Адреса скоро появятся</h2>
-            <p>А пока товары можно заказать с доставкой: менеджер позвонит и уточнит время.</p>
-            <div class="search-empty-actions"><a class="btn" asp-controller="Catalog" asp-action="Home">Перейти в каталог</a></div>
+            <h2>@Tr("Адреса скоро появятся")</h2>
+            <p>@Tr("А пока товары можно заказать с доставкой: менеджер позвонит и уточнит время.")</p>
+            <div class="search-empty-actions"><a class="btn" asp-controller="Catalog" asp-action="Home">@Tr("Перейти в каталог")</a></div>
         </div>
     </section>
     <div class="st-grid">

@@ -2,31 +2,34 @@
 @{
     var nav = await StorefrontLayout.GetAsync();
     var contact = nav.Contact;
-    var city = string.IsNullOrEmpty(contact?.City) ? "Актау" : contact.City;
+    var city = Tr(string.IsNullOrEmpty(contact?.City) ? "Актау" : contact.City);
+    var brandName = Tr("IFOAM Актау");
     var signedIn = User.Identity?.IsAuthenticated == true;
     var title = ViewData["Title"] as string;
     var description = ViewData["Description"] as string
-        ?? "Официальный дилер IFOAM в Актау. Автохимия, бытовая химия, профессиональный клининг. Доставка по городу, оплата при получении.";
+        ?? Tr("Официальный дилер IFOAM в Актау. Автохимия, бытовая химия, профессиональный клининг. Доставка по городу, оплата при получении.");
+    // Переключатель языка возвращает на ту же страницу (Controllers/LangController.cs).
+    var langBack = Uri.EscapeDataString(Context.Request.Path + Context.Request.QueryString);
     var flash = TempData.TakeFlash();
 }
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="@Code">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@(title is null ? "IFOAM Актау: автохимия и бытовая химия" : $"{title} | IFOAM Актау")</title>
+    <title>@(title is null ? Tr("IFOAM Актау: автохимия и бытовая химия") : $"{title} | {brandName}")</title>
     <meta name="description" content="@description">
     <link rel="icon" href="~/img/favicon.svg" type="image/svg+xml">
     @* Превью ссылки в WhatsApp, Telegram и соцсетях (04.12.2026, утвердил дизайнер): карточка IFOAM с товарами
        (wwwroot/img/og.jpg, исходник design-work/og/og-four.html). Страница товара показывает своё фото и название
        (ViewData["OwnPreview"]). На карточке написано «от 7 000 ₸ бесплатно»: поменяется порог доставки, переснять. *@
-    <meta property="og:site_name" content="IFOAM Актау">
-    <meta property="og:locale" content="ru_RU">
+    <meta property="og:site_name" content="@brandName">
+    <meta property="og:locale" content="@(IsKazakh ? "kk_KZ" : "ru_RU")">
     @if (ViewData["OwnPreview"] is not true)
     {
         var siteUrl = $"{Context.Request.Scheme}://{Context.Request.Host}";
         <meta property="og:type" content="website">
-        <meta property="og:title" content="@(title is null ? "IFOAM Актау: автохимия и бытовая химия" : $"{title} | IFOAM Актау")">
+        <meta property="og:title" content="@(title is null ? Tr("IFOAM Актау: автохимия и бытовая химия") : $"{title} | {brandName}")">
         <meta property="og:description" content="@description">
         <meta property="og:url" content="@(siteUrl + Context.Request.Path)">
         <meta property="og:image" content="@(siteUrl + Url.Content("~/img/og.jpg"))">
@@ -43,30 +46,34 @@
    Телефон — в шапке справа, часы работы и WhatsApp — в подвале, «Оплата при получении» — в блоке «Почему удобно». *@
 <header class="header">
     <div class="container">
-        <a class="logo" asp-controller="Catalog" asp-action="Home" aria-label="IFOAM, @city, на главную">
+        <a class="logo" asp-controller="Catalog" asp-action="Home" aria-label="@Tr("IFOAM, {0}, на главную", city)">
             @* Логотип как раньше: значок (жёлтое солнце IFOAM) и название по сетке — «IFOAM | Актау»
                ровно на линии центра солнца, «Бытовая и автохимия» над ним. *@
             <img class="logo-mark" src="~/img/logo-sun.png" width="60" height="60" alt="">
             <span class="logo-text" aria-hidden="true">
-                <span class="logo-over">Бытовая и автохимия</span>
+                <span class="logo-over">@Tr("Бытовая и автохимия")</span>
                 <span class="logo-name">IFOAM<span class="logo-bar"></span>@city.ToUpperInvariant()</span>
             </span>
         </a>
 
         <button type="button" class="catalog-btn" id="catalog-toggle" aria-expanded="false" aria-controls="catalog-menu">
             <span class="burger-lines"><span></span><span></span><span></span></span>
-            <span class="btn-text">Каталог</span>
+            <span class="btn-text">@Tr("Каталог")</span>
         </button>
 
         @* Запись на мойку: вторая причина прийти на сайт, поэтому кнопка рядом с «Каталогом», на всех страницах. *@
-        <a class="wash-btn" href="@OnlineShop.Web.Controllers.WashController.PageUrl" title="Запись на мойку">@Icons.Get("car", 18)<span>Записаться на мойку</span></a>
+        <a class="wash-btn" href="@OnlineShop.Web.Controllers.WashController.PageUrl" title="@Tr("Запись на мойку")">@Icons.Get("car", 18)<span>@Tr("Записаться на мойку")</span></a>
 
         <form class="search" asp-controller="Catalog" asp-action="Search" method="get" role="search">
-            <input type="text" name="q" placeholder="Поиск товаров" value="@Context.Request.Query["q"]" aria-label="Поиск по названию или артикулу"
+            <input type="text" name="q" placeholder="@Tr("Поиск товаров")" value="@Context.Request.Query["q"]" aria-label="@Tr("Поиск по названию или артикулу")"
                    id="search-input" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-suggest">
             <div class="search-suggest" id="search-suggest" role="listbox" hidden></div>
-            <button type="submit" aria-label="Найти">@Icons.Get("search", 20)</button>
+            <button type="submit" aria-label="@Tr("Найти")">@Icons.Get("search", 20)</button>
         </form>
+
+        @* Язык на телефоне: капсула справа от поиска (на компьютере значок-глобус среди значков справа). *@
+        <a class="lang-mini" href="/lang/@(IsKazakh ? "ru" : "kk")?back=@langBack" lang="@(IsKazakh ? "ru" : "kk")"
+           aria-label="@(IsKazakh ? "Русский язык" : "Қазақ тілі")">@(IsKazakh ? "РУС" : "ҚАЗ")</a>
 
         @* 28.11.2026: у менеджера и администратора мойки вместо телефона кнопка «Админка» (себе они не звонят),
            иначе с широкой красной кнопкой мойки шапка не помещалась и «Админка» уезжала к краю. *@
@@ -75,23 +82,30 @@
             <a class="header-phone" href="tel:@contact.PhoneLink">
                 <span class="header-phone-num">@contact.Phone</span>
                 @* Часы у двух филиалов разные — в шапке только короткая подпись, часы есть в «Где нас найти» и подвале. *@
-                <span class="header-phone-sub">@(string.IsNullOrEmpty(contact.Whatsapp) ? "Позвонить" : "Звонок и WhatsApp")</span>
+                <span class="header-phone-sub">@Tr(string.IsNullOrEmpty(contact.Whatsapp) ? "Позвонить" : "Звонок и WhatsApp")</span>
             </a>
         }
 
         <nav class="header-actions">
+            @* Язык витрины (04.12.2026): значок как у соседей, подпись — язык, на который переключит (ҚАЗ или РУС).
+               Капсула РУС / ҚАЗ на компьютере не помещалась в шапку. На телефоне капсула в меню каталога. *@
+            <a class="header-link header-link-lang" href="/lang/@(IsKazakh ? "ru" : "kk")?back=@langBack" lang="@(IsKazakh ? "ru" : "kk")"
+               title="@(IsKazakh ? "Русский язык" : "Қазақ тілі")">
+                <span class="ico">@Icons.Get("globe", 22)</span>
+                <span class="lbl">@(IsKazakh ? "РУС" : "ҚАЗ")</span>
+            </a>
             <a class="header-link header-link-stores" asp-controller="Stores" asp-action="Index">
                 <span class="ico">@Icons.Get("pin", 22)</span>
-                <span class="lbl">Адреса</span>
+                <span class="lbl">@Tr("Адреса")</span>
             </a>
             <a class="header-link header-link-fav" asp-controller="Favorites" asp-action="Index">
                 <span class="ico">@Icons.Get("heart", 22)</span>
-                <span class="lbl">Избранное</span>
+                <span class="lbl">@Tr("Избранное")</span>
                 <span class="cart-count" id="fav-count" hidden="@(nav.FavoritesCount == 0)">@nav.FavoritesCount</span>
             </a>
             <a class="header-link" asp-controller="Cart" asp-action="Index">
                 <span class="ico">@Icons.Get("cart", 22)</span>
-                <span class="lbl">Корзина</span>
+                <span class="lbl">@Tr("Корзина")</span>
                 @if (nav.CartCount > 0)
                 {
                     <span class="cart-count">@nav.CartCount</span>
@@ -99,7 +113,7 @@
             </a>
             <a class="header-link" href="@(signedIn ? ShopUrls.Profile : ShopUrls.Login)">
                 <span class="ico">@Icons.Get("user", 22)</span>
-                <span class="lbl">@(signedIn ? "Профиль" : "Войти")</span>
+                <span class="lbl">@Tr(signedIn ? "Профиль" : "Войти")</span>
             </a>
             @if (AdminAccess.HasPanel(User))
             {
@@ -124,19 +138,24 @@
         .Where(x => nav.CountIn(x.Category) > 0).ToList();
     var manyBrands = allCategories.Select(x => x.Brand.Id).Distinct().Count() > 1;
     var menuSections = HomeSections.All
-        .Select(s => (Key: s.Key, Title: s.Title, Color: s.Color, Items: allCategories.Where(x => HomeSections.Contains(s, x.Category.Name)).ToList()))
+        .Select(s => (Key: s.Key, Title: Tr(s.Title), Color: s.Color, Items: allCategories.Where(x => HomeSections.Contains(s, x.Category.Name)).ToList()))
         .ToList();
     var other = allCategories.Where(x => !HomeSections.All.Any(s => HomeSections.Contains(s, x.Category.Name))).ToList();
     if (other.Count > 0)
     {
-        menuSections.Add(("other", "Другое", "#8A8A82", other));
+        menuSections.Add(("other", Tr("Другое"), "#8A8A82", other));
     }
     var activeKey = menuSections.FirstOrDefault(s => s.Items.Count > 0).Key ?? menuSections[0].Key;
 }
-<nav class="catalog-menu cm" id="catalog-menu" aria-label="Каталог товаров" aria-hidden="true">
+<nav class="catalog-menu cm" id="catalog-menu" aria-label="@Tr("Каталог товаров")" aria-hidden="true">
     <div class="cm-head">
-        <strong>Каталог</strong>
-        <button type="button" class="catalog-close cm-close" id="catalog-close" aria-label="Закрыть каталог">@Icons.Get("x", 20)</button>
+        <strong>@Tr("Каталог")</strong>
+        @* На телефоне переключатель языка здесь, в шапке меню: в шапке телефона места нет. *@
+        <div class="lang-switch cm-phone-only" role="group" aria-label="@Tr("Язык сайта")">
+            <a class="lang-opt@(IsKazakh ? "" : " is-active")" href="/lang/ru?back=@langBack" lang="ru" aria-current="@(IsKazakh ? null : "true")">РУС</a>
+            <a class="lang-opt@(IsKazakh ? " is-active" : "")" href="/lang/kk?back=@langBack" lang="kk" aria-current="@(IsKazakh ? "true" : null)">ҚАЗ</a>
+        </div>
+        <button type="button" class="catalog-close cm-close" id="catalog-close" aria-label="@Tr("Закрыть каталог")">@Icons.Get("x", 20)</button>
     </div>
     <div class="cm-body">
         <ul class="cm-sections" role="list">
@@ -148,7 +167,7 @@
                             data-cm-sec="@s.Key" aria-controls="cm-panel-@s.Key" aria-expanded="@(s.Key == activeKey ? "true" : "false")" style="--sec: @s.Color">
                         <span class="cm-dot" aria-hidden="true"></span>
                         <span class="cm-sec-name">@s.Title</span>
-                        <span class="cm-sec-count">@(s.Items.Count == 0 ? "скоро" : total.ToString())</span>
+                        <span class="cm-sec-count">@(s.Items.Count == 0 ? Tr("скоро") : total.ToString())</span>
                         <span class="cm-sec-arrow" aria-hidden="true">@Icons.Get("chevron-right", 16)</span>
                     </button>
                 </li>
@@ -174,7 +193,7 @@
                                 var count = nav.CountIn(x.Category);
                                 <li>
                                     <a class="cm-cat" href="@Url.Category(x.Category)">
-                                        <span class="cm-cat-name">@x.Category.Name@if (manyBrands) {<small>@x.Brand.Name</small>}</span>
+                                        <span class="cm-cat-name">@Tr(x.Category.Name)@if (manyBrands) {<small>@x.Brand.Name</small>}</span>
                                         <span class="cm-cat-count">@count</span>
                                     </a>
                                 </li>
@@ -184,10 +203,10 @@
                     else
                     {
                         <div class="cm-soon">
-                            <p><b>Скоро в каталоге.</b> Раздел ещё наполняется. Спросите менеджера, что из него есть в магазине сейчас.</p>
+                            <p><b>@Tr("Скоро в каталоге.")</b> @Tr("Раздел ещё наполняется. Спросите менеджера, что из него есть в магазине сейчас.")</p>
                             @if (!string.IsNullOrEmpty(contact?.Phone))
                             {
-                                <a class="cm-soon-link" href="@(string.IsNullOrEmpty(contact.Whatsapp) ? "tel:" + contact.PhoneLink : contact.WhatsappLink)" target="_blank" rel="noopener">@(string.IsNullOrEmpty(contact.Whatsapp) ? "Позвонить" : "Спросить в WhatsApp")</a>
+                                <a class="cm-soon-link" href="@(string.IsNullOrEmpty(contact.Whatsapp) ? "tel:" + contact.PhoneLink : contact.WhatsappLink)" target="_blank" rel="noopener">@Tr(string.IsNullOrEmpty(contact.Whatsapp) ? "Позвонить" : "Спросить в WhatsApp")</a>
                             }
                         </div>
                     }
@@ -198,13 +217,13 @@
     <div class="cm-foot">
         @if (!string.IsNullOrEmpty(contact?.Phone))
         {
-            <a class="cm-phone" href="tel:@contact.PhoneLink">@Icons.Get("phone", 18) <span class="cm-long"><b>@contact.Phone</b><small>@(string.IsNullOrEmpty(contact.Whatsapp) ? "Позвонить" : "Звонок и WhatsApp")</small></span><span class="cm-short">Позвонить</span></a>
+            <a class="cm-phone" href="tel:@contact.PhoneLink">@Icons.Get("phone", 18) <span class="cm-long"><b>@contact.Phone</b><small>@Tr(string.IsNullOrEmpty(contact.Whatsapp) ? "Позвонить" : "Звонок и WhatsApp")</small></span><span class="cm-short">@Tr("Позвонить")</span></a>
         }
-        <a class="cm-stores" asp-controller="Stores" asp-action="Index">@Icons.Get("pin", 18) <span class="cm-long">Адреса магазинов</span><span class="cm-short">Магазины</span></a>
+        <a class="cm-stores" asp-controller="Stores" asp-action="Index">@Icons.Get("pin", 18) <span class="cm-long">@Tr("Адреса магазинов")</span><span class="cm-short">@Tr("Магазины")</span></a>
         @* На телефоне (26.11) в шапке нет места для этих ссылок: они здесь, в меню.
            01.12.2026: на телефоне низ меню рядом значков с короткими подписями (cm-short), чтобы список каталога был виден. *@
-        <a class="cm-stores cm-phone-only" href="@OnlineShop.Web.Controllers.WashController.PageUrl">@Icons.Get("car", 18) <span class="cm-long">Запись на мойку</span><span class="cm-short">Мойка</span></a>
-        <a class="cm-stores cm-phone-only" asp-controller="Favorites" asp-action="Index">@Icons.Get("heart", 18) <span>Избранное</span>@if (nav.FavoritesCount > 0) {<b class="cm-badge">@nav.FavoritesCount</b>}</a>
+        <a class="cm-stores cm-phone-only" href="@OnlineShop.Web.Controllers.WashController.PageUrl">@Icons.Get("car", 18) <span class="cm-long">@Tr("Запись на мойку")</span><span class="cm-short">@Tr("Мойка")</span></a>
+        <a class="cm-stores cm-phone-only" asp-controller="Favorites" asp-action="Index">@Icons.Get("heart", 18) <span>@Tr("Избранное")</span>@if (nav.FavoritesCount > 0) {<b class="cm-badge">@nav.FavoritesCount</b>}</a>
         @if (AdminAccess.HasPanel(User))
         {
             <a class="cm-stores cm-phone-only" href="@AdminAccess.Home(User)">@Icons.Get("dashboard", 18) <span>Админка</span></a>
@@ -223,13 +242,13 @@
             {
                 <li class="message toast @message.CssClass" role="@(message.Level == FlashLevel.Error ? "alert" : "status")">
                     <span class="toast-ico">@Icons.Get(message.Level switch { FlashLevel.Error => "alert", FlashLevel.Info => "info", _ => "check" }, 18)</span>
-                    <p class="toast-text">@message.Text
+                    <p class="toast-text">@Tr(message.Text)
                         @if (!string.IsNullOrEmpty(message.Link))
                         {
-                            <a class="toast-link" href="@message.Link">@message.LinkText</a>
+                            <a class="toast-link" href="@message.Link">@Tr(message.LinkText ?? "")</a>
                         }
                     </p>
-                    <button class="toast-close" type="button" aria-label="Закрыть сообщение">@Icons.Get("x", 16)</button>
+                    <button class="toast-close" type="button" aria-label="@Tr("Закрыть сообщение")">@Icons.Get("x", 16)</button>
                 </li>
             }
         </ul>
@@ -244,8 +263,8 @@
         <div class="ft-top">
             <div class="ft-brand">
                 <img class="ft-logo" src="~/img/logo-ifoam-white.png" width="336" height="237" alt="IFOAM">
-                <span class="ft-over">Бытовая и автохимия · @city</span>
-                <p>Официальный дилер продукции IFOAM в @city и&nbsp;Мангистауской области.<br>Средства для дома, авто и&nbsp;бизнеса.</p>
+                <span class="ft-over">@Tr("Бытовая и автохимия") · @city</span>
+                <p>@Tr("Официальный дилер продукции IFOAM в {0} и Мангистауской области.", city)<br>@Tr("Средства для дома, авто и бизнеса.")</p>
             </div>
             @if (!string.IsNullOrEmpty(contact?.Phone) || !string.IsNullOrEmpty(contact?.WhatsappLink))
             {
@@ -253,14 +272,14 @@
                     @if (!string.IsNullOrEmpty(contact?.Phone))
                     {
                         <a class="ft-phone" href="tel:@contact.PhoneLink">@contact.Phone</a>
-                        <span class="ft-phone-sub">Звоните или пишите, подскажем, что подойдёт</span>
+                        <span class="ft-phone-sub">@Tr("Звоните или пишите, подскажем, что подойдёт")</span>
                     }
                     <div class="ft-actions">
                         @if (!string.IsNullOrEmpty(contact?.WhatsappLink))
                         {
-                            var waText = Uri.EscapeDataString("Здравствуйте! Пишу с сайта IFOAM.");
+                            var waText = Uri.EscapeDataString(Tr("Здравствуйте! Пишу с сайта IFOAM."));
                             var waHref = contact.WhatsappLink.Contains('?') ? contact.WhatsappLink : $"{contact.WhatsappLink}?text={waText}";
-                            <a class="ft-btn ft-btn-main" href="@waHref" target="_blank" rel="noopener">@Icons.Get("whatsapp", 20) Написать в WhatsApp</a>
+                            <a class="ft-btn ft-btn-main" href="@waHref" target="_blank" rel="noopener">@Icons.Get("whatsapp", 20) @Tr("Написать в WhatsApp")</a>
                         }
                         @if (!string.IsNullOrEmpty(contact?.InstagramLink))
                         {
@@ -277,34 +296,34 @@
 
         <div class="ft-grid">
             <div class="ft-col ft-col-cat">
-                <h4>Каталог</h4>
+                <h4>@Tr("Каталог")</h4>
                 <ul class="ft-cats">
                     @foreach (var brand in nav.NavBrands)
                     {
                         @foreach (var category in brand.Categories)
                         {
-                            <li><a href="@Url.Category(category)">@CategoryNames.Short(category.Name)</a></li>
+                            <li><a href="@Url.Category(category)">@Tr(CategoryNames.Short(category.Name))</a></li>
                         }
                     }
                 </ul>
             </div>
             <div class="ft-col">
-                <h4>Покупателю</h4>
+                <h4>@Tr("Покупателю")</h4>
                 <ul>
-                    <li><a asp-controller="Cart" asp-action="Index">Корзина</a></li>
-                    <li><a href="/favorites">Избранное</a></li>
-                    <li><a href="/wash">Запись на мойку</a></li>
+                    <li><a asp-controller="Cart" asp-action="Index">@Tr("Корзина")</a></li>
+                    <li><a href="/favorites">@Tr("Избранное")</a></li>
+                    <li><a href="/wash">@Tr("Запись на мойку")</a></li>
                     @if (signedIn)
                     {
-                        <li><a href="@ShopUrls.OrderHistory">Мои заказы</a></li>
-                        <li><a href="@ShopUrls.AddressBook">Адреса доставки</a></li>
+                        <li><a href="@ShopUrls.OrderHistory">@Tr("Мои заказы")</a></li>
+                        <li><a href="@ShopUrls.AddressBook">@Tr("Адреса доставки")</a></li>
                     }
                     else
                     {
-                        <li><a href="@ShopUrls.Login">Вход</a></li>
-                        <li><a href="@ShopUrls.Register">Регистрация</a></li>
+                        <li><a href="@ShopUrls.Login">@Tr("Вход")</a></li>
+                        <li><a href="@ShopUrls.Register">@Tr("Регистрация")</a></li>
                     }
-                    <li><a asp-controller="Stores" asp-action="Index">Адреса магазинов</a></li>
+                    <li><a asp-controller="Stores" asp-action="Index">@Tr("Адреса магазинов")</a></li>
                     @if (!string.IsNullOrEmpty(contact?.Email))
                     {
                         <li><a href="mailto:@contact.Email">@contact.Email</a></li>
@@ -312,7 +331,7 @@
                 </ul>
             </div>
             <div class="ft-col ft-col-stores">
-                <h4>Магазины в @city</h4>
+                <h4>@Tr("Магазины в {0}", city)</h4>
                 @if (nav.Stores.Count > 0)
                 {
                     <ul class="ft-stores">
@@ -330,7 +349,7 @@
                                 }
                                 @if (!string.IsNullOrEmpty(store.HoursLine))
                                 {
-                                    <span class="ft-store-hours">@store.HoursLine</span>
+                                    <span class="ft-store-hours">@Hours(store.WorkingHours)@(string.IsNullOrEmpty(store.LunchHours) ? "" : " | " + Tr("обед {0}", store.LunchHours))</span>
                                 }
                             </li>
                         }
@@ -345,14 +364,19 @@
 
         <div class="footer-bottom ft-bottom">
             <span>© @DateTime.Now.Year IFOAM @city</span>
-            <span>Оплата наличными или картой при получении, а также удалённо по счёту Kaspi.</span>
-            <a href="@OnlineShop.Web.Controllers.InfoController.PrivacyUrl">Политика конфиденциальности</a>
+            <span>@Tr("Оплата наличными или картой при получении, а также удалённо по счёту Kaspi.")</span>
+            <a href="@OnlineShop.Web.Controllers.InfoController.PrivacyUrl">@Tr("Политика конфиденциальности")</a>
         </div>
     </div>
 </footer>
 
 <partial name="_CookieBar" />
 
+@* Перевод надписей, которые меняют скрипты: L("…") в js-файлах (Infrastructure/Texts.cs, JsKeys). *@
+<script nonce="@Context.CspNonce()">
+    window.KK = @Html.Raw(IsKazakh ? JsDictionary() : "{}");
+    window.L = function (s, a) { var t = window.KK[s] || s; return a === undefined ? t : t.replace('{0}', a); };
+</script>
 <script src="~/js/forms.js" asp-append-version="true"></script>
 <script src="~/js/site.js" asp-append-version="true"></script>
 <script src="~/js/search_suggest.js" asp-append-version="true"></script>

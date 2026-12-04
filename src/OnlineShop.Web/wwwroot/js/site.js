@@ -218,8 +218,8 @@
         var label = button.querySelector('span') || button;
         var text = location.href;
         var done = function (ok) {
-            label.textContent = ok ? 'Ссылка скопирована' : 'Скопируйте адрес страницы';
-            setTimeout(function () { label.textContent = 'Скопировать ссылку'; }, 2500);
+            label.textContent = L(ok ? 'Ссылка скопирована' : 'Скопируйте адрес страницы');
+            setTimeout(function () { label.textContent = L('Скопировать ссылку'); }, 2500);
         };
         if (navigator.clipboard && window.isSecureContext) {
             navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(copyOld(text)); });

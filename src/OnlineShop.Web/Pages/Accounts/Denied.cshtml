@@ -1,6 +1,6 @@
 @page "/accounts/denied"
 @{
-    ViewData["Title"] = "Нет доступа";
+    ViewData["Title"] = Tr("Нет доступа");
     // Нет доступа (24.11): та же чёрная плашка, что у страниц ошибок. Имя показываем, только если человек вошёл.
     var name = User.Identity?.IsAuthenticated == true ? User.Identity.Name : null;
     var card = (403, "Нет доступа",

@@ -8,6 +8,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Перевод витрины на казахский: русская фраза → казахская (Infrastructure/Texts.cs). -->
+    <EmbeddedResource Include="Resources\kk.json" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="OnlineShop.Tests" />
   </ItemGroup>
 

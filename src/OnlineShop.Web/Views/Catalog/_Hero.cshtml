@@ -16,17 +16,17 @@
     // Тон первого слайда: светлые точки и стрелки на тёмном блоке (дальше переключает hero.js).
     var firstLight = Model.Banners.Count > 0 || Model.Hero.Count > 0 && SlideColors.IsDark(Model.Hero[0].Slide.BgColor);
 }
-<section class="hero@(firstLight ? " is-light" : "")" id="hero" aria-roledescription="carousel" aria-label="Акции и популярные товары">
+<section class="hero@(firstLight ? " is-light" : "")" id="hero" aria-roledescription="carousel" aria-label="@Tr("Акции и популярные товары")">
     <div class="hero-track">
         @foreach (var banner in Model.Banners)
         {
             var i = n++;
             var link = SafeLinks.OrNull(banner.LinkUrl);
             var srcset = BannerShape.SrcSet(MediaStorage, banner.ImagePath);
-            var alt = banner.Title.Length > 0 ? banner.Title : "Акция";
+            var alt = banner.Title.Length > 0 ? Tr(banner.Title) : Tr("Акция");
             @* Точки и стрелки на баннере светлые, под ними лёгкая тень (картинка может быть любой). *@
             <article class="hero-slide hero-slide--banner@(i == 0 ? " active" : "")" data-tone="light"
-                     aria-roledescription="slide" aria-label="@(i + 1) из @total"
+                     aria-roledescription="slide" aria-label="@Tr("{0} из {1}", i + 1, total)"
                      aria-hidden="@(i == 0 ? "false" : "true")" inert="@(i == 0 ? null : "inert")">
                 @if (link is not null)
                 {
@@ -54,31 +54,31 @@
             var colors = $"--hero-bg: {slide.BgColor}; --hero-ink: {SlideColors.Ink(slide.BgColor)}; --hero-script: {slide.ScriptColor}; --hero-script-hi: {SlideColors.Highlight(slide.ScriptColor)}";
             @* Слайд без товара (hero-slide--link, 04.12.2026): картинка шире и уходит за край, слово с градиентом, кнопка по ссылке. *@
             <article class="hero-slide hero-slide--product@(product is null ? " hero-slide--link" : "")@(i == 0 ? " active" : "")" data-tone="@(dark ? "light" : "dark")" style="@colors"
-                     aria-roledescription="slide" aria-label="@(i + 1) из @total"
+                     aria-roledescription="slide" aria-label="@Tr("{0} из {1}", i + 1, total)"
                      aria-hidden="@(i == 0 ? "false" : "true")" inert="@(i == 0 ? null : "inert")">
                 <a class="hero-visual" href="@url" tabindex="-1" aria-hidden="true">
-                    <span class="hero-script">@slide.Script</span>
+                    <span class="hero-script">@Tr(slide.Script)</span>
                     <img src="@(slide.IsSiteImage ? Url.Content("~" + slide.ImagePath) : Media.Url(slide.ImagePath))" alt="" width="1360" height="800"
                          loading="@(i == 0 ? "eager" : "lazy")" fetchpriority="@(i == 0 ? "high" : "auto")">
                 </a>
                 <div class="hero-copy">
-                    <h2 class="hero-title">@Typo.Text(slide.Title)</h2>
-                    <p class="hero-text">@Typo.Text(slide.Text)</p>
+                    <h2 class="hero-title">@Typo.Text(Tr(slide.Title))</h2>
+                    <p class="hero-text">@Typo.Text(Tr(slide.Text))</p>
                     @if (product?.MinPrice is { } price)
                     {
-                        <p class="hero-price">@(product.HasSeveralPacks ? "от " : "")@Format.Money(price)</p>
+                        <p class="hero-price">@(product.HasSeveralPacks ? From(Format.Money(price)) : Format.Money(price))</p>
                     }
                     @if (product is null)
                     {
-                        <a class="btn hero-buy" href="@url">@(string.IsNullOrWhiteSpace(slide.ButtonText) ? ProductSlide.DefaultButtonText : slide.ButtonText)</a>
+                        <a class="btn hero-buy" href="@url">@Tr(string.IsNullOrWhiteSpace(slide.ButtonText) ? ProductSlide.DefaultButtonText : slide.ButtonText)</a>
                     }
                     else if (product.InStock)
                     {
-                        <a class="btn hero-buy" href="@url">Купить</a>
+                        <a class="btn hero-buy" href="@url">@Tr("Купить")</a>
                     }
                     else
                     {
-                        <a class="btn btn-outline hero-buy" href="@url">Подробнее</a>
+                        <a class="btn btn-outline hero-buy" href="@url">@Tr("Подробнее")</a>
                     }
                 </div>
             </article>
@@ -89,16 +89,16 @@
     {
         @* Управление стоит в той же сетке, что и текст: начинается с левого края текста, кончается правым. *@
         <div class="hero-controls"><div class="hero-controls-row">
-            <button type="button" class="hero-arrow hero-prev" aria-label="Предыдущий слайд">@Icons.Get("arrow-left", 18)</button>
+            <button type="button" class="hero-arrow hero-prev" aria-label="@Tr("Предыдущий слайд")">@Icons.Get("arrow-left", 18)</button>
             <div class="hero-dots">
                 @for (var i = 0; i < total; i++)
                 {
-                    <button type="button" class="hero-dot@(i == 0 ? " active" : "")" aria-label="Слайд @(i + 1)"
+                    <button type="button" class="hero-dot@(i == 0 ? " active" : "")" aria-label="@Tr("Слайд {0}", i + 1)"
                             aria-current="@(i == 0 ? "true" : "false")"></button>
                 }
             </div>
-            <button type="button" class="hero-arrow hero-next" aria-label="Следующий слайд">@Icons.Get("arrow-right", 18)</button>
-            <button type="button" class="hero-pause" aria-label="Остановить смену слайдов" hidden></button>
+            <button type="button" class="hero-arrow hero-next" aria-label="@Tr("Следующий слайд")">@Icons.Get("arrow-right", 18)</button>
+            <button type="button" class="hero-pause" aria-label="@Tr("Остановить смену слайдов")" hidden></button>
         </div></div>
     }
 </section>

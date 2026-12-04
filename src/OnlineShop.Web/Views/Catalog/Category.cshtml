@@ -6,7 +6,7 @@
 *@
 @{
     var category = Model.Category!;
-    ViewData["Title"] = category.Name;
+    ViewData["Title"] = Tr(category.Name);
     var hs = HomeSections.All.FirstOrDefault(s => HomeSections.Contains(s, category.Name));
     var siblings = hs is null
         ? Model.SideCategories
@@ -21,21 +21,21 @@
     {
         <img class="cat-hero-img" src="@Url.Content($"~/img/sections/{hs.Image}")" alt="" aria-hidden="true" asp-append-version="true">
     }
-    <nav class="cat-crumbs" aria-label="Вы здесь">
-        <a asp-action="Home">Главная</a>
+    <nav class="cat-crumbs" aria-label="@Tr("Вы здесь")">
+        <a asp-action="Home">@Tr("Главная")</a>
         <span aria-hidden="true">/</span>
         @if (hs is not null && sectionHome is not null)
         {
             sectionHome.Category.Brand = category.Brand;
-            <a href="@Url.Category(sectionHome.Category)">@hs.Title</a>
+            <a href="@Url.Category(sectionHome.Category)">@Tr(hs.Title)</a>
         }
         else
         {
             <span>@category.Brand.Name</span>
         }
     </nav>
-    <h1>@Typo.Text(category.Name)</h1>
-    <p class="cat-count">@total @Plural.Products(total)@(Model.Filter.HasActiveFilters ? " по фильтрам" : "")</p>
+    <h1>@Typo.Text(Tr(category.Name))</h1>
+    <p class="cat-count">@total @Plural.Products(total)@(Model.Filter.HasActiveFilters ? Tr(" по фильтрам") : "")</p>
 
     @if (siblings.Count > 1)
     {
@@ -48,9 +48,9 @@
         if (extraIds.Count < 2) { extraIds.Clear(); }
         if (extraIds.Count > 0)
         {
-            <input type="checkbox" class="cat-more-toggle" id="cat-more" aria-label="Показать все категории раздела">
+            <input type="checkbox" class="cat-more-toggle" id="cat-more" aria-label="@Tr("Показать все категории раздела")">
         }
-        <nav class="cat-tabs" aria-label="Категории раздела">
+        <nav class="cat-tabs" aria-label="@Tr("Категории раздела")">
             @foreach (var tile in siblings)
             {
                 tile.Category.Brand = category.Brand;
@@ -59,13 +59,13 @@
                 // Категория есть ниже на этой странице: кнопка прокручивает к ней, а не открывает новую страницу.
                 var onPage = Model.MoreGroups.Any(g => g.Category.Id == tile.Category.Id);
                 var href = active ? "#cat-list" : onPage ? $"#cat-{tile.Category.Id}" : Url.Category(tile.Category);
-                <a class="cat-tab@(active ? " is-active" : "")@(extra ? " is-extra" : "")" href="@href" title="@tile.Category.Name"
-                   aria-current="@(active ? "page" : null)">@Typo.Text(CategoryNames.Short(tile.Category.Name)) <span>@tile.ProductCount</span></a>
+                <a class="cat-tab@(active ? " is-active" : "")@(extra ? " is-extra" : "")" href="@href" title="@Tr(tile.Category.Name)"
+                   aria-current="@(active ? "page" : null)">@Typo.Text(Tr(CategoryNames.Short(tile.Category.Name))) <span>@tile.ProductCount</span></a>
             }
             @if (extraIds.Count > 0)
             {
                 <label class="cat-tab cat-more" for="cat-more">
-                    <span class="cat-more-open">Ещё @extraIds.Count</span><span class="cat-more-close">Свернуть</span>
+                    <span class="cat-more-open">@Tr("Ещё {0}", extraIds.Count)</span><span class="cat-more-close">@Tr("Свернуть")</span>
                     @Icons.Get("chevron-down", 16)
                 </label>
             }
@@ -84,7 +84,7 @@
     group.Category.Brand = category.Brand;
     <section class="cat-group" id="cat-@group.Category.Id" aria-labelledby="cat-h-@group.Category.Id">
         <div class="cat-group-head">
-            <h2 id="cat-h-@group.Category.Id">@Typo.Text(group.Category.Name)</h2>
+            <h2 id="cat-h-@group.Category.Id">@Typo.Text(Tr(group.Category.Name))</h2>
             <span class="cat-group-count">@group.Products.Count @Plural.Products(group.Products.Count)</span>
         </div>
         <div class="product-grid">

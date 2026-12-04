@@ -1,6 +1,6 @@
 @model CartContents
 @{
-    ViewData["Title"] = "Корзина";
+    ViewData["Title"] = Tr("Корзина");
 }
 @*
     Корзина (компьютерная версия): слева товары (8 колонок из 12), справа итог (4 колонки), он едет за прокруткой.
@@ -12,11 +12,11 @@
     <section class="co-card search-empty cart-empty">
         <span class="search-empty-ico">@Icons.Get("cart", 26)</span>
         <div>
-            <h1>Корзина пуста</h1>
-            <p>Здесь пока ничего нет. Загляните в разделы на главной: там всё, что есть в наличии. Или найдите товар по названию и артикулу в строке поиска.</p>
+            <h1>@Tr("Корзина пуста")</h1>
+            <p>@Tr("Здесь пока ничего нет. Загляните в разделы на главной: там всё, что есть в наличии. Или найдите товар по названию и артикулу в строке поиска.")</p>
             <div class="search-empty-actions">
-                <a class="btn" asp-controller="Catalog" asp-action="Home">Перейти к товарам</a>
-                <a class="btn btn-ghost" href="/favorites">@Icons.Get("heart", 18) Избранное</a>
+                <a class="btn" asp-controller="Catalog" asp-action="Home">@Tr("Перейти к товарам")</a>
+                <a class="btn btn-ghost" href="/favorites">@Icons.Get("heart", 18) @Tr("Избранное")</a>
             </div>
         </div>
     </section>
@@ -25,7 +25,7 @@ else
 {
     <partial name="_CheckoutSteps" model="1" />
     <div class="co-head">
-        <h1>Корзина</h1>
+        <h1>@Tr("Корзина")</h1>
         <span class="co-count">@Model.Count @Plural.Choose(Model.Count, "товар", "товара", "товаров")</span>
     </div>
 
@@ -43,65 +43,65 @@ else
                         </a>
                         <div class="cart-info">
                             <a class="cart-name" href="@url">@product.Name</a>
-                            <p class="cart-meta">@(pack is null ? "" : $"{pack} · ")арт. @line.Variant.Article</p>
-                            <p class="cart-price">@Format.Money(line.Price) за шт.</p>
+                            <p class="cart-meta">@(pack is null ? "" : $"{pack} · ")@Tr("арт. {0}", line.Variant.Article)</p>
+                            <p class="cart-price">@Tr("{0} за шт.", Format.Money(line.Price))</p>
                             @if (line.Quantity > line.Variant.AvailableQty)
                             {
-                                <p class="li-warn">@(line.Variant.AvailableQty == 0 ? "Закончился, уберите из корзины." : $"В наличии только {line.Variant.AvailableQty} шт., уменьшите количество.")</p>
+                                <p class="li-warn">@(line.Variant.AvailableQty == 0 ? Tr("Закончился, уберите из корзины.") : Tr("В наличии только {0} шт., уменьшите количество.", line.Variant.AvailableQty))</p>
                             }
                             else
                             {
-                                <p class="cart-stock">В наличии: @line.Variant.AvailableQty шт.</p>
+                                <p class="cart-stock">@Tr("В наличии: {0} шт.", line.Variant.AvailableQty)</p>
                             }
                         </div>
                         <form class="cart-qty" asp-action="Update" asp-route-variantId="@line.Variant.Id" method="post" data-autosubmit>
                             <span class="qty">
-                                <button type="button" data-qty="minus" aria-label="Меньше">−</button>
-                                <input type="number" name="quantity" value="@line.Quantity" min="1" max="@Math.Max(1, line.Variant.AvailableQty)" aria-label="Количество">
-                                <button type="button" data-qty="plus" aria-label="Больше">+</button>
+                                <button type="button" data-qty="minus" aria-label="@Tr("Меньше")">−</button>
+                                <input type="number" name="quantity" value="@line.Quantity" min="1" max="@Math.Max(1, line.Variant.AvailableQty)" aria-label="@Tr("Количество")">
+                                <button type="button" data-qty="plus" aria-label="@Tr("Больше")">+</button>
                             </span>
                             @* Запасной вариант, если в браузере отключены скрипты. *@
-                            <noscript><button class="btn btn-ghost btn-sm" type="submit">Применить</button></noscript>
+                            <noscript><button class="btn btn-ghost btn-sm" type="submit">@Tr("Применить")</button></noscript>
                         </form>
                         <strong class="cart-sum">@Format.Money(line.Subtotal)</strong>
                         <form class="cart-remove" asp-action="Remove" asp-route-variantId="@line.Variant.Id" method="post">
-                            <button type="submit" aria-label="Убрать «@product.Name» из корзины" title="Убрать">@Icons.Get("trash", 18)</button>
+                            <button type="submit" aria-label="@Tr("Убрать «{0}» из корзины", product.Name)" title="@Tr("Убрать")">@Icons.Get("trash", 18)</button>
                         </form>
                     </li>
                 }
             </ul>
-            <a class="co-back" asp-controller="Catalog" asp-action="Home">@Icons.Get("arrow-left", 16) Продолжить покупки</a>
+            <a class="co-back" asp-controller="Catalog" asp-action="Home">@Icons.Get("arrow-left", 16) @Tr("Продолжить покупки")</a>
         </div>
 
         <aside class="co-side">
             <div class="co-card">
-                <h2>Итого</h2>
-                <div class="summary-row"><span>Товары, @Model.Count шт.</span><span>@Format.Money(Model.Total)</span></div>
+                <h2>@Tr("Итого")</h2>
+                <div class="summary-row"><span>@Tr("Товары, {0} шт.", Model.Count)</span><span>@Format.Money(Model.Total)</span></div>
                 @{
                     // Доставка по Актау: 500 ₸, от 7 000 ₸ бесплатно (DeliveryPrices, 28.11.2026).
                     var fee = DeliveryPrices.CityFee(Model.Total);
                     var toFree = DeliveryPrices.CityMinimum - Model.Total;
                     var progress = (int)Math.Min(100m, Model.Total / DeliveryPrices.CityMinimum * 100m);
                 }
-                <div class="summary-row"><span>Доставка по Актау</span><span>@(fee == 0 ? "бесплатно" : Format.Money(fee))</span></div>
-                <div class="summary-row total"><span>К оплате</span><span>@Format.Money(Model.Total + fee)</span></div>
+                <div class="summary-row"><span>@Tr("Доставка по Актау")</span><span>@(fee == 0 ? Tr("бесплатно") : Format.Money(fee))</span></div>
+                <div class="summary-row total"><span>@Tr("К оплате")</span><span>@Format.Money(Model.Total + fee)</span></div>
                 @if (fee > 0)
                 {
                     <div class="free-ship">
                         <div class="free-ship-bar" aria-hidden="true"><i style="width:@(progress)%"></i></div>
-                        <p>Доставка по Актау @DeliveryPrices.CitySmallOrderFeeText, от @DeliveryPrices.CityMinimumText бесплатно. Добавьте товаров ещё на <b>@Format.Money(toFree)</b>, и доставка станет бесплатной.</p>
+                        <p>@Tr("Доставка по Актау {0}.", DeliveryPrices.CityRule) @Tr("Добавьте товаров ещё на") <b>@Format.Money(toFree)</b>@Tr(", и доставка станет бесплатной.")</p>
                     </div>
                 }
                 else
                 {
-                    <p class="free-ship is-free">@Icons.Get("check", 16) Доставка по Актау бесплатная</p>
+                    <p class="free-ship is-free">@Icons.Get("check", 16) @Tr("Доставка по Актау бесплатная")</p>
                 }
-                <p class="summary-hint">При самовывозе @Format.Money(Model.Total), без доставки.</p>
-                <a class="btn co-cta" asp-controller="Checkout" asp-action="Index">Перейти к оформлению</a>
+                <p class="summary-hint">@Tr("При самовывозе {0}, без доставки.", Format.Money(Model.Total))</p>
+                <a class="btn co-cta" asp-controller="Checkout" asp-action="Index">@Tr("Перейти к оформлению")</a>
                 <ul class="co-notes">
-                    <li>@Icons.Get("check", 16) Оплата наличными или картой при получении, или по счёту Kaspi</li>
-                    <li>@Icons.Get("phone", 16) Менеджер свяжется, только если нужно что-то уточнить</li>
-                    <li>@Icons.Get("truck", 16) По области доставка @DeliveryPrices.Region, точную сумму назовёт менеджер</li>
+                    <li>@Icons.Get("check", 16) @Tr("Оплата наличными или картой при получении, или по счёту Kaspi")</li>
+                    <li>@Icons.Get("phone", 16) @Tr("Менеджер свяжется, только если нужно что-то уточнить")</li>
+                    <li>@Icons.Get("truck", 16) @Tr("По области доставка {0}, точную сумму назовёт менеджер", Tr(DeliveryPrices.Region))</li>
                 </ul>
             </div>
         </aside>

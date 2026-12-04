@@ -1,59 +1,59 @@
 @page "/accounts/profile"
 @model ProfileModel
 @{
-    ViewData["Title"] = "Личные данные";
+    ViewData["Title"] = Tr("Личные данные");
     ViewData["AccountTab"] = "profile";
 }
 @* Личные данные: имя и фамилия (подставляются в заказ), логин и почта со статусом подтверждения. *@
 <div class="acc">
 <partial name="_AccountTabs" />
 <div class="acc-main">
-<h1 class="acc-title">Личные данные</h1>
+<h1 class="acc-title">@Tr("Личные данные")</h1>
 
 <form method="post" class="co-card acc-card">
-    <h2>Как к вам обращаться</h2>
-    <p class="acc-hint">Необязательно: имя только подставляется в заказ, чтобы не вводить его каждый раз.</p>
+    <h2>@Tr("Как к вам обращаться")</h2>
+    <p class="acc-hint">@Tr("Необязательно: имя только подставляется в заказ, чтобы не вводить его каждый раз.")</p>
     <div class="auth-two">
         <div class="form-row">
             <label asp-for="Input.FirstName"></label>
-            <input class="field" asp-for="Input.FirstName" placeholder="Например, Айгерим" autocomplete="given-name">
+            <input class="field" asp-for="Input.FirstName" placeholder="@Tr("Например, Айгерим")" autocomplete="given-name">
             <span class="errorlist" asp-validation-for="Input.FirstName"></span>
         </div>
         <div class="form-row">
             <label asp-for="Input.LastName"></label>
-            <input class="field" asp-for="Input.LastName" placeholder="Необязательно" autocomplete="family-name">
+            <input class="field" asp-for="Input.LastName" placeholder="@Tr("Необязательно")" autocomplete="family-name">
             <span class="errorlist" asp-validation-for="Input.LastName"></span>
         </div>
     </div>
-    <button class="btn acc-save" type="submit">Сохранить</button>
+    <button class="btn acc-save" type="submit">@Tr("Сохранить")</button>
 </form>
 
 <div class="co-card acc-card">
-    <h2>Вход и почта</h2>
+    <h2>@Tr("Вход и почта")</h2>
     <ul class="acc-facts">
         <li>
-            <span class="acc-fact-label">Логин</span>
+            <span class="acc-fact-label">@Tr("Логин")</span>
             <span class="acc-fact-value">@Model.UserName</span>
-            <span class="acc-fact-note">изменить нельзя</span>
+            <span class="acc-fact-note">@Tr("изменить нельзя")</span>
         </li>
         <li>
-            <span class="acc-fact-label">Электронная почта</span>
+            <span class="acc-fact-label">@Tr("Электронная почта")</span>
             <span class="acc-fact-value">
-                @(Model.Email ?? "не указана")
+                @(Model.Email ?? Tr("не указана"))
                 @if (Model.Email is not null)
                 {
-                    <span class="acc-badge@(Model.EmailConfirmed ? " is-ok" : "")">@(Model.EmailConfirmed ? "подтверждена" : "не подтверждена")</span>
+                    <span class="acc-badge@(Model.EmailConfirmed ? " is-ok" : "")">@(Model.EmailConfirmed ? Tr("подтверждена") : Tr("не подтверждена"))</span>
                 }
             </span>
-            <a class="acc-fact-action" href="@EmailModel.PageUrl">@(Model.Email is null ? "Указать" : Model.EmailConfirmed ? "Сменить" : "Подтвердить")</a>
+            <a class="acc-fact-action" href="@EmailModel.PageUrl">@(Model.Email is null ? Tr("Указать") : Model.EmailConfirmed ? Tr("Сменить") : Tr("Подтвердить"))</a>
         </li>
         <li>
-            <span class="acc-fact-label">Пароль</span>
+            <span class="acc-fact-label">@Tr("Пароль")</span>
             <span class="acc-fact-value">••••••••</span>
-            <a class="acc-fact-action" asp-page="ForgotPassword">Сменить через почту</a>
+            <a class="acc-fact-action" asp-page="ForgotPassword">@Tr("Сменить через почту")</a>
         </li>
     </ul>
-    <p class="acc-hint">На почту приходят статусы заказов и код, если забудете пароль.</p>
+    <p class="acc-hint">@Tr("На почту приходят статусы заказов и код, если забудете пароль.")</p>
 </div>
 </div>
 </div>

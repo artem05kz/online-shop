@@ -1,19 +1,19 @@
 @page "/accounts/register"
 @model RegisterModel
 @{
-    ViewData["Title"] = "Регистрация";
+    ViewData["Title"] = Tr("Регистрация");
 }
 @* Регистрация: слева форма, справа «Аккаунт — по желанию» (_AuthAside). *@
 <div class="auth auth-split">
     <div class="auth-card">
-        <h1>Регистрация</h1>
-        <p class="auth-lead">Имя и адрес доставки можно заполнить позже, в личном кабинете.</p>
+        <h1>@Tr("Регистрация")</h1>
+        <p class="auth-lead">@Tr("Имя и адрес доставки можно заполнить позже, в личном кабинете.")</p>
         <form method="post">
             <input type="hidden" asp-for="ReturnUrl">
             <div class="form-row">
                 <label asp-for="Input.UserName"></label>
                 <input class="field" asp-for="Input.UserName" autocomplete="username" autofocus>
-                <span class="help">Буквы, цифры и символы @@ . + - _, не длиннее 150 символов.</span>
+                <span class="help">@Tr("Буквы, цифры и символы @ . + - _, не длиннее 150 символов.")</span>
                 <span class="errorlist" asp-validation-for="Input.UserName"></span>
             </div>
             <div class="form-row">
@@ -33,12 +33,12 @@
                     <span class="errorlist" asp-validation-for="Input.ConfirmPassword"></span>
                 </div>
             </div>
-            <p class="help auth-help">Пароль не короче 8 символов, не только цифры и не похож на логин.</p>
+            <p class="help auth-help">@Tr("Пароль не короче 8 символов, не только цифры и не похож на логин.")</p>
             <partial name="_PrivacyConsent" model="@("Input.AcceptPrivacy")" />
             <span class="errorlist" asp-validation-for="Input.AcceptPrivacy"></span>
-            <button class="btn btn-block auth-submit" type="submit">Создать аккаунт</button>
+            <button class="btn btn-block auth-submit" type="submit">@Tr("Создать аккаунт")</button>
         </form>
-        <p class="auth-switch">Уже есть аккаунт? <a class="auth-link" asp-page="Login" asp-route-returnUrl="@Model.ReturnUrl">Войти</a></p>
+        <p class="auth-switch">@Tr("Уже есть аккаунт?") <a class="auth-link" asp-page="Login" asp-route-returnUrl="@Model.ReturnUrl">@Tr("Войти")</a></p>
     </div>
     <partial name="_AuthAside" />
 </div>

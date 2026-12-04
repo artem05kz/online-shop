@@ -203,7 +203,9 @@ public class CatalogController(ShopDbContext db, SearchSpelling spelling, IConfi
         IQueryable<Models.Product> Find(string what) =>
             db.Products.ForListing().Search(what).ApplyFilter(filter).ApplySort(filter.Sort);
 
-        var query = text.Length == 0 ? db.Products.Where(_ => false) : Find(text);
+        // Казахские слова («жылтыратқыш») ищем по русским корням: товары в каталоге названы по-русски.
+        var kazakh = KazakhSearch.ToRussian(text);
+        var query = text.Length == 0 ? db.Products.Where(_ => false) : Find(kazakh ?? text);
         string? corrected = null;
         // Ничего не нашлось: возможно, опечатка или не та раскладка. Ищем по исправленному запросу.
         if (text.Length > 0 && !await query.AnyAsync() && await spelling.CorrectAsync(text) is { } fixedText)
@@ -216,7 +218,7 @@ public class CatalogController(ShopDbContext db, SearchSpelling spelling, IConfi
         // чтобы кнопки не пропадали, когда выбрана одна из них).
         var found = text.Length == 0
             ? []
-            : await db.Products.ForListing().Search(corrected ?? text)
+            : await db.Products.ForListing().Search(corrected ?? kazakh ?? text)
                 .GroupBy(p => p.CategoryId)
                 .Select(g => new { CategoryId = g.Key, Count = g.Count() })
                 .ToListAsync();
@@ -265,7 +267,7 @@ public class CatalogController(ShopDbContext db, SearchSpelling spelling, IConfi
                 .AsNoTracking()
                 .ToListAsync();
         }
-        var products = await Find(text);
+        var products = await Find(KazakhSearch.ToRussian(text) ?? text);
         if (products.Count == 0 && await spelling.CorrectAsync(text) is { } fixedText)
         {
             products = await Find(fixedText);
@@ -276,7 +278,7 @@ public class CatalogController(ShopDbContext db, SearchSpelling spelling, IConfi
             name = p.Name,
             url = Url.Product(p),
             image = Media.PhotoUrl(p, Media.Small),
-            price = p.MinPrice is { } price ? (p.HasSeveralPacks ? "от " : "") + Format.Money(price) : "цена уточняется",
+            price = p.MinPrice is { } price ? (p.HasSeveralPacks ? Texts.From(Format.Money(price)) : Format.Money(price)) : Texts.Tr("цена уточняется"),
             inStock = p.InStock,
         }));
     }

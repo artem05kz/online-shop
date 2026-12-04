@@ -16,12 +16,12 @@
         @if (Model.Search)
         {
             <form class="err-search" action="/search" method="get" role="search">
-                <input type="text" name="q" placeholder="Название или артикул" aria-label="Поиск по каталогу">
-                <button type="submit" aria-label="Найти">@Icons.Get("search", 20)</button>
+                <input type="text" name="q" placeholder="@Tr("Название или артикул")" aria-label="@Tr("Поиск по каталогу")">
+                <button type="submit" aria-label="@Tr("Найти")">@Icons.Get("search", 20)</button>
             </form>
         }
         <div class="err-actions">
-            <a class="btn err-btn" asp-controller="Catalog" asp-action="Home">На главную</a>
+            <a class="btn err-btn" asp-controller="Catalog" asp-action="Home">@Tr("На главную")</a>
             @if (!string.IsNullOrEmpty(contact?.Phone))
             {
                 <a class="btn err-btn-ghost" href="tel:@contact.PhoneLink">@Icons.Get("phone", 18) @contact.Phone</a>

@@ -66,6 +66,42 @@ public class CatalogQueryTests : IDisposable
         Assert.Equal(expected, Names(q => q.Search(text).ApplySort("name")));
     }
 
+    [Theory]
+    [InlineData("сусабын", new[] { "Шампунь Бета" })]
+    [InlineData("көбік", new[] { "Пена Гамма" })]
+    public void Search_takes_any_of_the_variants_and_kazakh_words(string text, string[] expected)
+    {
+        var query = KazakhSearch.ToRussian(text) ?? text;
+        Assert.Equal(expected, Names(q => q.Search(query).ApplySort("name")));
+    }
+
+    [Fact]
+    public void Search_word_with_variants_matches_any_of_them()
+    {
+        Assert.Equal(["Гель Альфа", "Шампунь Бета"], Names(q => q.Search("шампунь|гель").ApplySort("name")));
+    }
+
+    [Theory]
+    [InlineData("жылтыратқыш", "полирол")]
+    [InlineData("Балауызды", "воск")]
+    [InlineData("әйнек тазартқыш", "стекл|стекол|стёкл|стёкол чист")]
+    [InlineData("көлікке арналған сусабын", "авто шампун")]
+    [InlineData("дақ кетіргіш", "пятн")]
+    [InlineData("ыдыс жуғыш машинаға арналған", "посудомо")]
+    public void Kazakh_words_become_russian_roots(string text, string expected)
+    {
+        Assert.Equal(expected, KazakhSearch.ToRussian(text));
+    }
+
+    [Theory]
+    [InlineData("полироль для шин")]
+    [InlineData("посудомоечная машина")]
+    [InlineData("201250")]
+    public void Russian_query_stays_as_is(string text)
+    {
+        Assert.Null(KazakhSearch.ToRussian(text));
+    }
+
     [Fact]
     public void Price_range_must_match_a_single_visible_pack()
     {

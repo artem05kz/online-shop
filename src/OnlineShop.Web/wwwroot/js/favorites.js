@@ -16,9 +16,9 @@
                 document.querySelectorAll('.fav-btn[data-product-id="' + button.dataset.productId + '"]').forEach(function (b) {
                     b.classList.toggle('active', data.active);
                     b.setAttribute('aria-pressed', data.active ? 'true' : 'false');
-                    b.title = data.active ? 'Убрать из избранного' : 'В избранное';
+                    b.title = L(data.active ? 'Убрать из избранного' : 'В избранное');
                     var label = b.querySelector('.fav-label');
-                    if (label) label.textContent = data.active ? 'В избранном' : 'В избранное';
+                    if (label) label.textContent = L(data.active ? 'В избранном' : 'В избранное');
                 });
                 var counter = document.getElementById('fav-count');
                 if (counter) {

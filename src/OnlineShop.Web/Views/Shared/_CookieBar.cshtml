@@ -10,10 +10,10 @@
 }
 @if (!Context.Request.Cookies.ContainsKey(CookieName))
 {
-    <div class="cookie-bar" role="region" aria-label="Куки" data-cookie-bar="@CookieName">
-        <p class="cookie-text">Сайт сохраняет куки: без них не работают вход, корзина и избранное.
-            <a href="@(OnlineShop.Web.Controllers.InfoController.PrivacyUrl)#p8">Подробнее</a></p>
-        <button type="button" class="btn cookie-ok" data-cookie-ok>Понятно</button>
+    <div class="cookie-bar" role="region" aria-label="@Tr("Куки")" data-cookie-bar="@CookieName">
+        <p class="cookie-text">@Tr("Сайт сохраняет куки: без них не работают вход, корзина и избранное.")
+            <a href="@(OnlineShop.Web.Controllers.InfoController.PrivacyUrl)#p8">@Tr("Подробнее")</a></p>
+        <button type="button" class="btn cookie-ok" data-cookie-ok>@Tr("Понятно")</button>
     </div>
     <script src="~/js/cookie_bar.js" asp-append-version="true"></script>
 }

@@ -63,7 +63,7 @@ public class CheckoutController(ShopDbContext db, Cart cart, OrderAlerts alerts,
         var addresses = await UserAddresses(userId);
         if (form.SavedAddressId is { } savedId && addresses.All(a => a.Id != savedId))
         {
-            ModelState.AddModelError("Form.SavedAddressId", "Выберите адрес из списка.");
+            ModelState.AddModelError("Form.SavedAddressId", Texts.Tr("Выберите адрес из списка."));
         }
         Store? pickupStore = null;
         if (form.IsPickup)
@@ -71,18 +71,18 @@ public class CheckoutController(ShopDbContext db, Cart cart, OrderAlerts alerts,
             pickupStore = form.PickupStoreId is { } storeId ? (await PickupStores()).FirstOrDefault(s => s.Id == storeId) : null;
             if (pickupStore is null)
             {
-                ModelState.AddModelError("Form.PickupStoreId", "Выберите магазин, где заберёте заказ.");
+                ModelState.AddModelError("Form.PickupStoreId", Texts.Tr("Выберите магазин, где заберёте заказ."));
             }
         }
         else
         {
             if (string.IsNullOrWhiteSpace(form.City))
             {
-                ModelState.AddModelError("Form.City", "Обязательное поле.");
+                ModelState.AddModelError("Form.City", Texts.Tr("Обязательное поле."));
             }
             if (string.IsNullOrWhiteSpace(form.StreetAndDetails))
             {
-                ModelState.AddModelError("Form.StreetAndDetails", "Обязательное поле.");
+                ModelState.AddModelError("Form.StreetAndDetails", Texts.Tr("Обязательное поле."));
             }
         }
         // Пока покупатель смотрел корзину, остаток могли заказать другие: больше доступного не продаём.
@@ -90,12 +90,12 @@ public class CheckoutController(ShopDbContext db, Cart cart, OrderAlerts alerts,
         {
             var name = line.Variant.PackLabel.Length > 0 ? $"{line.Variant.Product.Name}, {line.Variant.PackLabel}" : line.Variant.Product.Name;
             ModelState.AddModelError("", line.Variant.AvailableQty == 0
-                ? $"«{name}» закончился. Уберите его из корзины."
-                : $"«{name}»: осталось {line.Variant.AvailableQty} шт. Уменьшите количество в корзине.");
+                ? Texts.Tr("«{0}» закончился. Уберите его из корзины.", name)
+                : Texts.Tr("«{0}»: осталось {1} шт. Уменьшите количество в корзине.", name, line.Variant.AvailableQty));
         }
         if (!form.AcceptPrivacy && await NeedsConsent(userId))
         {
-            ModelState.AddModelError("Form.AcceptPrivacy", PrivacyConsent.Required);
+            ModelState.AddModelError("Form.AcceptPrivacy", Texts.Tr(PrivacyConsent.Required));
         }
         if (!ModelState.IsValid)
         {

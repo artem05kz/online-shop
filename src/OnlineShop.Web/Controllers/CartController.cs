@@ -28,16 +28,16 @@ public class CartController(ShopDbContext db, Cart cart) : Controller
         var inCart = await cart.AddAsync(variant, quantity);
         if (inCart == 0)
         {
-            TempData.Flash($"«{name}» закончился, положить в корзину нельзя.", FlashLevel.Error);
+            TempData.Flash(Texts.Tr("«{0}» закончился, положить в корзину нельзя.", name), FlashLevel.Error);
         }
         else if (inCart < quantity || inCart == variant.AvailableQty)
         {
             // Попросили больше, чем есть, или упёрлись в остаток вместе с тем, что уже лежало в корзине.
-            TempData.Flash($"В наличии только {variant.AvailableQty} шт. «{name}», в корзине {inCart} шт.", "/orders/cart", "Перейти в корзину", FlashLevel.Info);
+            TempData.Flash(Texts.Tr("В наличии только {0} шт. «{1}», в корзине {2} шт.", variant.AvailableQty, name, inCart), "/orders/cart", "Перейти в корзину", FlashLevel.Info);
         }
         else
         {
-            TempData.Flash($"«{name}» в корзине.", "/orders/cart", "Перейти в корзину");
+            TempData.Flash(Texts.Tr("«{0}» в корзине.", name), "/orders/cart", "Перейти в корзину");
         }
 
         // Возвращаем только на страницы своего сайта, чтобы ссылкой нельзя было увести покупателя на чужой.
@@ -56,7 +56,7 @@ public class CartController(ShopDbContext db, Cart cart) : Controller
         var available = variant?.AvailableQty ?? 0;
         if (quantity > available && available > 0)
         {
-            TempData.Flash($"В наличии только {available} шт., больше заказать нельзя.", FlashLevel.Info);
+            TempData.Flash(Texts.Tr("В наличии только {0} шт., больше заказать нельзя.", available), FlashLevel.Info);
         }
         await cart.SetQuantityAsync(variantId, quantity, available > 0 ? available : null);
         return RedirectToAction(nameof(Index));

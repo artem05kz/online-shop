@@ -3,6 +3,6 @@
 <label class="check consent">
     @* Если форма вернулась с ошибкой, галочка остаётся стоять: второй раз её ставить не нужно. *@
     <input type="checkbox" name="@Model" value="true" checked="@(Context.Request.HasFormContentType && Context.Request.Form[Model] == "true")">
-    <span>Даю согласие на сбор и обработку моих персональных данных на условиях
-        <a href="@OnlineShop.Web.Controllers.InfoController.PrivacyUrl" target="_blank" rel="noopener">политики конфиденциальности</a></span>
+    <span>@Tr("Даю согласие на сбор и обработку моих персональных данных на условиях")
+        <a href="@OnlineShop.Web.Controllers.InfoController.PrivacyUrl" target="_blank" rel="noopener">@Tr("политики конфиденциальности")</a></span>
 </label>
