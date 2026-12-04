@@ -589,6 +589,37 @@ namespace OnlineShop.Web.Data.PostgresMigrations
                     b.ToTable("Categories");
                 });
 
+            modelBuilder.Entity("OnlineShop.Web.Models.DeliverySettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CityFee")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("FreeFrom")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("RegionFrom")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DeliverySettings");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CityFee = 500,
+                            FreeFrom = 7000,
+                            RegionFrom = 10000
+                        });
+                });
+
             modelBuilder.Entity("OnlineShop.Web.Models.Favorite", b =>
                 {
                     b.Property<int>("Id")

@@ -131,6 +131,7 @@ builder.Services.AddScoped<ImportApplier>();
 builder.Services.AddScoped<Cart>();
 builder.Services.AddScoped<WashSlots>();
 builder.Services.AddScoped<WashCatalog>();
+builder.Services.AddScoped<DeliveryRules>();
 builder.Services.AddScoped<GuestOrders>();
 builder.Services.AddScoped<StockReservations>();
 builder.Services.AddSingleton<SearchSpelling>();

@@ -1,0 +1,41 @@
+@page "/admin/delivery"
+@model OnlineShop.Web.Pages.Admin.Delivery.IndexModel
+@{
+    ViewData["Title"] = "Доставка";
+    ViewData["AdminSection"] = "delivery";
+}
+<div class="admin-head">
+    <h1>Доставка</h1>
+    <a class="btn btn-ghost" href="/admin/orders">@Icons.Get("orders", 18) Заказы</a>
+</div>
+<p class="admin-count">Суммы сразу видны на сайте: в корзине, при оформлении, на карточке товара и на главной. Перезапускать сайт не нужно.
+    Уже оформленные заказы сохраняют свою доставку, правка их не меняет.</p>
+
+<form method="post" class="admin-box fe-form">
+    <h3>По Актау</h3>
+    <div class="form-grid">
+        <div class="form-row">
+            <label asp-for="Input.CityFee"></label>
+            <input class="field" asp-for="Input.CityFee" type="number" min="0" max="100000" step="1" inputmode="numeric">
+            <span class="help">Когда товаров меньше, чем на сумму «Бесплатно от». Поставьте 0, и доставка по Актау всегда бесплатная.</span>
+            <span class="errorlist" asp-validation-for="Input.CityFee"></span>
+        </div>
+        <div class="form-row">
+            <label asp-for="Input.FreeFrom"></label>
+            <input class="field" asp-for="Input.FreeFrom" type="number" min="0" max="10000000" step="1" inputmode="numeric">
+            <span class="help">С этой суммы товаров доставка по Актау бесплатная.</span>
+            <span class="errorlist" asp-validation-for="Input.FreeFrom"></span>
+        </div>
+    </div>
+    <h3>По Мангистауской области</h3>
+    <div class="form-grid">
+        <div class="form-row">
+            <label asp-for="Input.RegionFrom"></label>
+            <input class="field" asp-for="Input.RegionFrom" type="number" min="0" max="1000000" step="1" inputmode="numeric">
+            <span class="help">На сайте «от 10 000 ₸»: точную сумму менеджер называет при звонке и вписывает в заказ.</span>
+            <span class="errorlist" asp-validation-for="Input.RegionFrom"></span>
+        </div>
+    </div>
+    <p class="hint">Сейчас на сайте: доставка по Актау @Delivery.CityRule, по области @Delivery.Region.</p>
+    <button class="btn" type="submit">@Icons.Get("check") Сохранить доставку</button>
+</form>

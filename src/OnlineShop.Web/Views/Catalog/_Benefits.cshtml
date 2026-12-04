@@ -6,7 +6,7 @@
 @{
     var items = new (string Icon, string Title, string Text, string Theme)[]
     {
-        ("truck", Tr("Доставка по области"), Tr("По Актау {0}, по Мангистауской области {1}.", DeliveryPrices.CityRule, Tr(DeliveryPrices.Region)), "green"),
+        ("truck", Tr("Доставка по области"), Tr("По Актау {0}, по Мангистауской области {1}.", Delivery.CityRule, Tr(Delivery.Region)), "green"),
         ("check", Tr("Оплата при получении"), Tr("Наличными или картой, когда заказ уже у вас в руках. Можно и удалённо по счёту Kaspi."), "blue"),
         ("star", Tr("Официальный дилер"), Tr("Только оригинальная продукция IFOAM, без подделок."), "yellow"),
         ("phone", Tr("Менеджер на связи"), Tr("Ответим на вопросы и подскажем, что лучше подойдёт. Позвоним, только если нужно уточнить заказ."), "pink"),

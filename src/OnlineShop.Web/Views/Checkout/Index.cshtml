@@ -31,7 +31,7 @@
                     <label class="choice-tile">
                         <input type="radio" name="Form.IsPickup" value="false" checked="@(!Model.Form.IsPickup)">
                         <span class="choice-ico">@Icons.Get("truck", 22)</span>
-                        <span><b>@Tr("Доставка")</b><span class="muted">@Tr("По Актау {0}", DeliveryPrices.CityRule)<br>@Tr("По области {0}", Tr(DeliveryPrices.Region))</span></span>
+                        <span><b>@Tr("Доставка")</b><span class="muted">@Tr("По Актау {0}", Delivery.CityRule)<br>@Tr("По области {0}", Tr(Delivery.Region))</span></span>
                     </label>
                     @if (Model.PickupStores.Count > 0)
                     {
@@ -163,13 +163,13 @@
                     // (от 7 000 ₸ бесплатно); область, цену назовёт менеджер.
                     var goods = Model.Cart.Total;
                     var deliveryCity = !Model.Form.IsPickup && DeliveryPrices.IsCity(Model.Form.City);
-                    var cityFee = DeliveryPrices.CityFee(goods);
+                    var cityFee = Delivery.CityFee(goods);
                 }
                 <div class="summary-row"><span>@Tr("Товары")</span><span>@Format.Money(goods)</span></div>
-                <div class="summary-row" id="co-delivery-row"><span>@Tr("Доставка")</span><span id="co-delivery" data-region="@Tr(DeliveryPrices.Region)">@(Model.Form.IsPickup ? Tr("бесплатно") : deliveryCity ? (cityFee == 0 ? Tr("бесплатно") : Format.Money(cityFee)) : Tr(DeliveryPrices.Region))</span></div>
-                <div class="summary-row total"><span>@Tr("К оплате")</span><span id="co-total" data-goods="@goods.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-min="@DeliveryPrices.CityMinimum.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-fee="@DeliveryPrices.CitySmallOrderFee.ToString(System.Globalization.CultureInfo.InvariantCulture)">@Format.Money(deliveryCity ? goods + cityFee : goods)</span></div>
-                <p class="summary-hint" id="co-city-hint" hidden="@(!deliveryCity || cityFee == 0)">@Tr("Доставка по Актау {0}.", DeliveryPrices.CityRule)</p>
-                <p class="summary-hint" id="co-region-hint" hidden="@(Model.Form.IsPickup || deliveryCity)">@Tr("По области доставка {0}, точную сумму назовёт менеджер", Tr(DeliveryPrices.Region)).</p>
+                <div class="summary-row" id="co-delivery-row"><span>@Tr("Доставка")</span><span id="co-delivery" data-region="@Tr(Delivery.Region)">@(Model.Form.IsPickup ? Tr("бесплатно") : deliveryCity ? (cityFee == 0 ? Tr("бесплатно") : Format.Money(cityFee)) : Tr(Delivery.Region))</span></div>
+                <div class="summary-row total"><span>@Tr("К оплате")</span><span id="co-total" data-goods="@goods.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-min="@Delivery.CityMinimum.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-fee="@Delivery.CitySmallOrderFee.ToString(System.Globalization.CultureInfo.InvariantCulture)">@Format.Money(deliveryCity ? goods + cityFee : goods)</span></div>
+                <p class="summary-hint" id="co-city-hint" hidden="@(!deliveryCity || cityFee == 0)">@Tr("Доставка по Актау {0}.", Delivery.CityRule)</p>
+                <p class="summary-hint" id="co-region-hint" hidden="@(Model.Form.IsPickup || deliveryCity)">@Tr("По области доставка {0}, точную сумму назовёт менеджер", Tr(Delivery.Region)).</p>
                 @if (Model.NeedsConsent)
                 {
                     <partial name="_PrivacyConsent" model="@("Form.AcceptPrivacy")" />
@@ -211,7 +211,7 @@
             var isPickup = document.querySelector('input[name="Form.IsPickup"]:checked').value === 'true';
             var c = (city && city.value || '').trim().toLowerCase();
             var inCity = c === '' || c.indexOf('актау') >= 0 || c.indexOf('aktau') >= 0;
-            // Актау: 500 ₸, от 7 000 ₸ бесплатно.
+            // Актау: суммы из панели, раздел «Доставка» (data-min, data-fee).
             var goods = parseFloat(totalEl.dataset.goods), min = parseFloat(totalEl.dataset.min);
             var fee = goods >= min ? 0 : parseFloat(totalEl.dataset.fee);
             var sum = goods + (!isPickup && inCity ? fee : 0);

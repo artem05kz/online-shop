@@ -81,7 +81,7 @@ else
                 var (total, quantity) = Model.Totals.GetValueOrDefault(row.Id);
                 var (photos, lines) = Model.Previews.GetValueOrDefault(row.Id, ([], 0));
                 var city = !row.IsPickup && DeliveryPrices.IsCity(row.City);
-                var fee = row.IsPickup ? 0m : row.DeliveryFee ?? (city ? DeliveryPrices.CityFee(total) : 0m);
+                var fee = row.IsPickup ? 0m : row.DeliveryFee ?? (city ? DeliveryPrices.OldCityFee(total) : 0m);
                 var button = OrderSteps.Button(row.Status, row.IsPickup);
                 var open = row.Status is OrderStatus.New or OrderStatus.Confirmed or OrderStatus.Delivering;
                 <li class="o-row o-row-@row.Status.ToCode()">

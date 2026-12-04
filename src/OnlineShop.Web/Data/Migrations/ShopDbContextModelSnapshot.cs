@@ -562,6 +562,35 @@ namespace OnlineShop.Web.Data.Migrations
                     b.ToTable("Categories");
                 });
 
+            modelBuilder.Entity("OnlineShop.Web.Models.DeliverySettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("CityFee")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("FreeFrom")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("RegionFrom")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DeliverySettings");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CityFee = 500,
+                            FreeFrom = 7000,
+                            RegionFrom = 10000
+                        });
+                });
+
             modelBuilder.Entity("OnlineShop.Web.Models.Favorite", b =>
                 {
                     b.Property<int>("Id")

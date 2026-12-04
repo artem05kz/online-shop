@@ -169,7 +169,7 @@
         }
 
         <ul class="pp-perks">
-            <li>@Icons.Get("truck", 20)<span><b>@Tr("Доставка по Актау {0}", DeliveryPrices.City)</b>@Tr("Если заказ меньше, доставка {0}. По области {1}", DeliveryPrices.CitySmallOrderFeeText, Tr(DeliveryPrices.Region))</span></li>
+            <li>@Icons.Get("truck", 20)<span><b>@Tr("Доставка по Актау {0}", Delivery.City)</b>@(Delivery.CitySmallOrderFee > 0 && Delivery.CityMinimum > 0 ? Tr("Если заказ меньше, доставка {0}. По области {1}", Delivery.CitySmallOrderFeeText, Tr(Delivery.Region)) : Tr("По области {0}", Tr(Delivery.Region)))</span></li>
             <li>@Icons.Get("check", 20)<span><b>@Tr("Оплата при получении")</b>@Tr("Наличными или картой, а также по счёту Kaspi")</span></li>
             <li>@Icons.Get("star", 20)<span><b>@Tr("Оригинальная продукция")</b>@Tr("Официальный дилер {0}", brand.Name)</span></li>
         </ul>

@@ -15,7 +15,7 @@ namespace OnlineShop.Web.Controllers;
 /// Если покупатель вошёл, заказ попадает в его историю и подставляются сохранённые адреса.
 /// </summary>
 [Route("/orders/checkout")]
-public class CheckoutController(ShopDbContext db, Cart cart, OrderAlerts alerts, AccountMail mail, StockReservations reservations, GuestOrders guestOrders) : Controller
+public class CheckoutController(ShopDbContext db, Cart cart, OrderAlerts alerts, AccountMail mail, StockReservations reservations, GuestOrders guestOrders, DeliveryRules delivery) : Controller
 {
     [HttpGet("")]
     public async Task<IActionResult> Index()
@@ -125,7 +125,7 @@ public class CheckoutController(ShopDbContext db, Cart cart, OrderAlerts alerts,
             }).ToList(),
         };
         // Доставка записывается в заказ, чтобы в Telegram, письме и на печати была та же сумма, что на сайте (issue #3).
-        order.DeliveryFee = DeliveryPrices.FeeFor(order.IsPickup, order.City, order.Total);
+        order.DeliveryFee = delivery.FeeFor(order.IsPickup, order.City, order.Total);
         db.Orders.Add(order);
         if (form.AcceptPrivacy && userId is { } buyerId && await db.Users.FindAsync(buyerId) is { PersonalDataConsentAt: null } user)
         {

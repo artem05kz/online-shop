@@ -136,11 +136,11 @@ public class Order
 
     /// <summary>
     /// Сколько стоит доставка этого заказа: самовывоз 0, записанная сумма, а у старых заказов по Актау
-    /// по правилу DeliveryPrices. Пусто: по области, сумму назовёт менеджер.
+    /// по старому правилу (DeliveryPrices.OldCityFee). Пусто: по области, сумму назовёт менеджер.
     /// </summary>
     [NotMapped]
     public decimal? DeliveryCost => IsPickup ? 0m
-        : DeliveryFee ?? (Infrastructure.DeliveryPrices.IsCity(City) ? Infrastructure.DeliveryPrices.CityFee(Total) : null);
+        : DeliveryFee ?? (Infrastructure.DeliveryPrices.IsCity(City) ? Infrastructure.DeliveryPrices.OldCityFee(Total) : null);
 
     /// <summary>К оплате: товары и известная доставка. Одна сумма для сайта, панели, Telegram, письма и печати.</summary>
     [NotMapped]
