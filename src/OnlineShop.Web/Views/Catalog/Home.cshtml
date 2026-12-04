@@ -10,7 +10,7 @@
    Какие категории каталога входят в раздел — Infrastructure/HomeSections.cs. Ссылка ведёт на самую большую из них:
    на странице категории сверху есть кнопки остальных. *@
 <section class="section hs-section">
-    <div class="section-head"><h2>Разделы</h2></div>
+    <div class="section-head"><h2>@Tr("Разделы")</h2></div>
     <div class="hs">
         @foreach (var hs in HomeSections.All)
         {
@@ -21,17 +21,17 @@
             if (target is not null)
             {
                 <a class="hs-tile" style="--hs-bg: @hs.Color" href="@Url.Category(target.Category)">
-                    <span class="hs-name">@hs.Title</span>
+                    <span class="hs-name">@Tr(hs.Title)</span>
                     <span class="hs-count">@count @Plural.Products(count)</span>
-                    @if (image is not null) { <img class="hs-img" src="@image" alt="" loading="lazy"> }
+                    @if (image is not null) { <img class="hs-img" src="@image" alt="" loading="lazy" asp-append-version="true"> }
                 </a>
             }
             else
             {
                 <div class="hs-tile is-soon" style="--hs-bg: @hs.Color">
-                    <span class="hs-name">@hs.Title</span>
-                    <span class="hs-count">Скоро в каталоге</span>
-                    @if (image is not null) { <img class="hs-img" src="@image" alt="" loading="lazy"> }
+                    <span class="hs-name">@Tr(hs.Title)</span>
+                    <span class="hs-count">@Tr("Скоро в каталоге")</span>
+                    @if (image is not null) { <img class="hs-img" src="@image" alt="" loading="lazy" asp-append-version="true"> }
                 </div>
             }
         }
@@ -41,7 +41,7 @@
 @if (Model.Hits.Count > 0)
 {
     <section class="section">
-        <div class="section-head"><h2>Хиты продаж</h2></div>
+        <div class="section-head"><h2>@Tr("Хиты продаж")</h2></div>
         <div class="product-grid home-row">
             @foreach (var product in Model.Hits)
             {
@@ -51,7 +51,7 @@
         @if (Model.Hits.Count > 6)
         {
             @* На телефоне видно только 6 карточек (26.11), остальное в каталоге: кнопка открывает меню каталога. *@
-            <button type="button" class="btn home-all" data-open-catalog>Все товары</button>
+            <button type="button" class="btn home-all" data-open-catalog>@Tr("Все товары")</button>
         }
     </section>
 }
@@ -59,7 +59,7 @@
 @if (Model.Featured.Count > 0)
 {
     <section class="section">
-        <div class="section-head"><h2>Есть в наличии</h2></div>
+        <div class="section-head"><h2>@Tr("Есть в наличии")</h2></div>
         <div class="product-grid home-row">
             @foreach (var product in Model.Featured)
             {
@@ -69,7 +69,7 @@
         @if (Model.Featured.Count > 6)
         {
             @* На телефоне видно только 6 карточек (26.11), остальное в каталоге: кнопка открывает меню каталога. *@
-            <button type="button" class="btn home-all" data-open-catalog>Все товары</button>
+            <button type="button" class="btn home-all" data-open-catalog>@Tr("Все товары")</button>
         }
     </section>
 }
@@ -92,8 +92,8 @@
     <section class="co-card search-empty">
         <span class="search-empty-ico">@Icons.Get("package", 26)</span>
         <div>
-            <h2>Каталог пока пуст</h2>
-            <p>Товары появятся после загрузки из 1С в панели управления.</p>
+            <h2>@Tr("Каталог пока пуст")</h2>
+            <p>@Tr("Товары появятся после загрузки из 1С в панели управления.")</p>
         </div>
     </section>
 }

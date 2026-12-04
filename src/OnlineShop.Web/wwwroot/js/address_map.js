@@ -53,7 +53,7 @@
         if (!wheelNote) {
             wheelNote = document.createElement('div');
             wheelNote.className = 'map-wheel-note';
-            wheelNote.textContent = 'Чтобы приблизить карту, зажмите Ctrl и крутите колесо или нажмите +';
+            wheelNote.textContent = L('Чтобы приблизить карту, зажмите Ctrl и крутите колесо или нажмите +');
             mapEl.appendChild(wheelNote);
         }
         wheelNote.classList.add('is-on');
@@ -61,7 +61,7 @@
         wheelTimer = setTimeout(function () { wheelNote.classList.remove('is-on'); }, 1400);
     }
 
-    var NOT_FOUND = 'Точка выбрана. Адрес не определился, впишите улицу вручную.';
+    var NOT_FOUND = L('Точка выбрана. Адрес не определился, впишите улицу вручную.');
     var needsAddress = !!(cityInput || streetInput || houseInput);
 
     /* ------------------------------ 2ГИС ------------------------------ */
@@ -77,8 +77,8 @@
         var marker = saved ? new mapgl.Marker(map, { coordinates: [saved.lng, saved.lat] }) : null;
 
         function lookup(lat, lng) {
-            if (!needsAddress) { setHint('Точка выбрана.'); return; }
-            setHint('Определяем адрес...');
+            if (!needsAddress) { setHint(L('Точка выбрана.')); return; }
+            setHint(L('Определяем адрес...'));
             var url = 'https://catalog.api.2gis.com/3.0/items/geocode'
                 + '?lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng)
                 + '&fields=items.address,items.adm_div&locale=ru_KZ&key=' + encodeURIComponent(key);
@@ -103,7 +103,7 @@
                         if (!parts.house && pieces.length > 1) parts.house = pieces[pieces.length - 1].trim();
                     }
                     fillFields(parts);
-                    setHint(item.full_name || item.address_name || item.name || 'Точка выбрана.');
+                    setHint(item.full_name || item.address_name || item.name || L('Точка выбрана.'));
                 })
                 .catch(function () { setHint(NOT_FOUND); });
         }
@@ -115,13 +115,13 @@
             saveCoords(lat, lng);
             lookup(lat, lng);
         });
-        setHint(saved ? 'Метка сохранена. Нажмите на другое место, чтобы её передвинуть.' : 'Нажмите на карту, чтобы поставить метку.');
+        setHint(saved ? L('Метка сохранена. Нажмите на другое место, чтобы её передвинуть.') : L('Нажмите на карту, чтобы поставить метку.'));
     }
 
     /* -------------------------- OpenStreetMap -------------------------- */
     function initOsm() {
         if (typeof L === 'undefined') {
-            setHint('Карта не загрузилась. Заполните адрес вручную, это тоже работает.');
+            setHint(L('Карта не загрузилась. Заполните адрес вручную, это тоже работает.'));
             return;
         }
         var start = saved || AKTAU;
@@ -150,8 +150,8 @@
         var marker = null;
 
         function lookup(lat, lng) {
-            if (!needsAddress) { setHint('Точка выбрана.'); return; }
-            setHint('Определяем адрес...');
+            if (!needsAddress) { setHint(L('Точка выбрана.')); return; }
+            setHint(L('Определяем адрес...'));
             var url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18'
                 + '&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng) + '&accept-language=ru';
             fetch(url, { headers: { 'Accept': 'application/json' } })
@@ -164,7 +164,7 @@
                         street: a.road || a.neighbourhood || a.suburb || a.quarter || '',
                         house: a.house_number || '',
                     });
-                    setHint(data.display_name || 'Точка выбрана.');
+                    setHint(data.display_name || L('Точка выбрана.'));
                 })
                 .catch(function () { setHint(NOT_FOUND); });
         }
@@ -185,7 +185,7 @@
         }
 
         if (saved) place(L.latLng(saved.lat, saved.lng), false);
-        setHint(saved ? 'Метка сохранена. Можно передвинуть её или нажать на другое место.' : 'Нажмите на карту, чтобы поставить метку.');
+        setHint(saved ? L('Метка сохранена. Можно передвинуть её или нажать на другое место.') : L('Нажмите на карту, чтобы поставить метку.'));
         map.on('click', function (e) { place(e.latlng, true); });
         setTimeout(function () { map.invalidateSize(); }, 200);
     }

@@ -15,7 +15,7 @@
         var wash = checked('Form.Wash'), service = checked('Form.Service'), day = checked('Form.Date'), time = checked('Form.Time');
         setText('sum-wash', wash ? wash.getAttribute('data-name') : '');
         setText('sum-service', service ? service.getAttribute('data-name') : '');
-        setText('sum-when', day && time ? day.getAttribute('data-label') + ', ' + time.value : 'выберите время');
+        setText('sum-when', day && time ? day.getAttribute('data-label') + ', ' + time.value : L('выберите время'));
     }
 
     var request = 0;
@@ -51,7 +51,7 @@
                 });
                 // Закрытый день (26.11): причина из data-closed у кнопки дня.
                 var reason = day.getAttribute('data-closed');
-                empty.textContent = reason ? 'В этот день мойка не работает: ' + reason + '. Выберите другой день.' : empty.getAttribute('data-default');
+                empty.textContent = reason ? L('В этот день мойка не работает: {0}. Выберите другой день.', reason) : empty.getAttribute('data-default');
                 empty.hidden = anyFree;
                 slotsBox.classList.remove('is-loading');
                 summary();

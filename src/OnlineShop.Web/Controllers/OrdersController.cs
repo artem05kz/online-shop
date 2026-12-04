@@ -61,11 +61,11 @@ public class OrdersController(ShopDbContext db, Cart cart) : Controller
 
         if (added > 0)
         {
-            TempData.Flash($"В корзину добавлено позиций из заказа №{order.Id}: {added}. Цены сегодняшние, проверьте итог.");
+            TempData.Flash(Texts.Tr("В корзину добавлено позиций из заказа №{0}: {1}. Цены сегодняшние, проверьте итог.", order.Id, added));
         }
         if (skipped.Count > 0)
         {
-            TempData.Flash("Сейчас нет в наличии или сняты с продажи: " + string.Join(", ", skipped) + ".", added > 0 ? FlashLevel.Info : FlashLevel.Error);
+            TempData.Flash(Texts.Tr("Сейчас нет в наличии или сняты с продажи: {0}.", string.Join(", ", skipped)), added > 0 ? FlashLevel.Info : FlashLevel.Error);
         }
         return RedirectToAction("Index", "Cart");
     }

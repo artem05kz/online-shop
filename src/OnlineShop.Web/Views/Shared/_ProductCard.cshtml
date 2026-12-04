@@ -16,11 +16,11 @@
         <img src="@Media.PhotoUrl(Model)" alt="@Model.Name" loading="lazy">
         @if (!Model.InStock)
         {
-            <span class="badge badge-out">Нет в наличии</span>
+            <span class="badge badge-out">@Tr("Нет в наличии")</span>
         }
         else if (Model.IsHit)
         {
-            <span class="badge badge-hit">@Icons.Get("star", 12) Хит</span>
+            <span class="badge badge-hit">@Icons.Get("star", 12) @Tr("Хит")</span>
         }
     </a>
 
@@ -33,37 +33,42 @@
        цены и кнопки стоят на одной линии, сколько бы фасовок и артикулов ни было у товара.
        Артикул — той фасовки, что предложена по умолчанию (остальные — на странице товара). *@
     <p class="card-packs">@(packs.Count > 0 ? string.Join(" · ", packs) : "")</p>
-    <p class="card-article">@(shownVariant is null ? "" : $"арт. {shownVariant.Article}")</p>
+    <p class="card-article">@(shownVariant is null ? "" : Tr("арт. {0}", shownVariant.Article))</p>
 
     <div class="price-row">
         @if (Model.MinPrice is { } price)
         {
-            @if (Model.HasSeveralPacks)
+            @* «от 5 000 ₸», по-казахски «5 000 ₸ бастап»: слово после цены. *@
+            @if (Model.HasSeveralPacks && !IsKazakh)
             {
                 <span class="price-from">от</span>
             }
             <span class="price">@Format.Money(price)</span>
+            @if (Model.HasSeveralPacks && IsKazakh)
+            {
+                <span class="price-from">бастап</span>
+            }
         }
         else
         {
-            <span class="price-from">Цена уточняется</span>
+            <span class="price-from">@Tr("Цена уточняется")</span>
         }
     </div>
 
     @* Купить можно: кнопка главная (чёрная). Нельзя: спокойная, ведёт на страницу товара. *@
     @if (Model.HasSeveralPacks)
     {
-        <a class="btn @(Model.InStock ? "" : "btn-outline ")btn-block" href="@url">Выбрать фасовку</a>
+        <a class="btn @(Model.InStock ? "" : "btn-outline ")btn-block" href="@url">@Tr("Выбрать фасовку")</a>
     }
     else if (variant is { InStock: true })
     {
         <form asp-controller="Cart" asp-action="Add" asp-route-variantId="@variant.Id" method="post">
             <input type="hidden" name="next" value="@(Context.Request.Path + Context.Request.QueryString)">
-            <button class="btn btn-block" type="submit">В корзину</button>
+            <button class="btn btn-block" type="submit">@Tr("В корзину")</button>
         </form>
     }
     else
     {
-        <a class="btn btn-outline btn-block" href="@url">Подробнее</a>
+        <a class="btn btn-outline btn-block" href="@url">@Tr("Подробнее")</a>
     }
 </article>

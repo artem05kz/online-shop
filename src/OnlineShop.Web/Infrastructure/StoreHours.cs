@@ -119,9 +119,9 @@ public sealed partial class StoreHours
         {
             if (_lunch is { } lunch && now >= lunch.From && now < lunch.To)
             {
-                return (false, $"Обед до {Hm(lunch.To)}");
+                return (false, Texts.Tr("Обед до {0}", Hm(lunch.To)));
             }
-            return (true, $"Открыто до {Hm(today.Close)}");
+            return (true, Texts.Tr("Открыто до {0}", Hm(today.Close)));
         }
 
         // Ищем ближайшее открытие: сегодня позже, завтра или в другой день недели.
@@ -134,13 +134,13 @@ public sealed partial class StoreHours
             }
             var when = shift switch
             {
-                0 => $"в {Hm(day.Open)}",
-                1 => $"завтра в {Hm(day.Open)}",
-                _ => $"{DayAccusative(date.DayOfWeek)} в {Hm(day.Open)}",
+                0 => Texts.Tr("в {0}", Hm(day.Open)),
+                1 => Texts.Tr("завтра в {0}", Hm(day.Open)),
+                _ => Texts.Tr("{0} в {1}", Texts.Tr(DayAccusative(date.DayOfWeek)), Hm(day.Open)),
             };
-            return (false, $"Закрыто, откроется {when}");
+            return (false, Texts.Tr("Закрыто, откроется {0}", when));
         }
-        return (false, "Закрыто");
+        return (false, Texts.Tr("Закрыто"));
     }
 
     private static string Hm(TimeOnly t) => t == TimeOnly.MaxValue ? "24:00" : $"{t.Hour}:{t.Minute:00}";

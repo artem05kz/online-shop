@@ -10,13 +10,13 @@
     @* На странице раздела соседние разделы — кнопками над товарами (_CategoryNav), здесь только для поиска. *@
     @if (Model.SideCategories.Count > 1 && Model.Category is null)
     {
-        <nav class="side-cats" aria-label="Категории">
-            <h3>Категории</h3>
+        <nav class="side-cats" aria-label="@Tr("Категории")">
+            <h3>@Tr("Категории")</h3>
             <ul>
                 @foreach (var tile in Model.SideCategories)
                 {
                     tile.Category.Brand = Model.Category!.Brand;
-                    <li><a href="@Url.Category(tile.Category)" class="@(tile.Category.Id == Model.Category.Id ? "active" : null)">@tile.Category.Name <span class="n">@tile.ProductCount</span></a></li>
+                    <li><a href="@Url.Category(tile.Category)" class="@(tile.Category.Id == Model.Category.Id ? "active" : null)">@Tr(tile.Category.Name) <span class="n">@tile.ProductCount</span></a></li>
                 }
             </ul>
         </nav>
@@ -32,14 +32,14 @@
             <input type="hidden" name="pack" value="@filter.Pack">
         }
 
-        <h3>Фильтры</h3>
+        <h3>@Tr("Фильтры")</h3>
 
         @if (Model.ShowTaxonomyFilters)
         {
             @if (Model.AllBrands.Count > 0)
             {
                 <fieldset class="filter-group">
-                    <legend>Бренд</legend>
+                    <legend>@Tr("Бренд")</legend>
                     @foreach (var brand in Model.AllBrands)
                     {
                         <label class="check">
@@ -53,7 +53,7 @@
             @if (Model.AllCategories.Count > 0)
             {
                 <fieldset class="filter-group">
-                    <legend>Категория</legend>
+                    <legend>@Tr("Категория")</legend>
                     @foreach (var category in Model.AllCategories)
                     {
                         <label class="check">
@@ -70,10 +70,10 @@
         }
 
         <fieldset class="filter-group">
-            <legend>Цена, ₸</legend>
+            <legend>@Tr("Цена, ₸")</legend>
             <div class="price-inputs">
-                <input class="field" type="text" inputmode="decimal" name="price_min" placeholder="от" value="@filter.PriceMinRaw" aria-label="Цена от">
-                <input class="field" type="text" inputmode="decimal" name="price_max" placeholder="до" value="@filter.PriceMaxRaw" aria-label="Цена до">
+                <input class="field" type="text" inputmode="decimal" name="price_min" placeholder="@Tr("от")" value="@filter.PriceMinRaw" aria-label="@Tr("Цена от")">
+                <input class="field" type="text" inputmode="decimal" name="price_max" placeholder="@Tr("до")" value="@filter.PriceMaxRaw" aria-label="@Tr("Цена до")">
             </div>
         </fieldset>
 
@@ -85,20 +85,20 @@
         else if (Model.Category is null)
         {
         <fieldset class="filter-group">
-            <legend>Наличие</legend>
+            <legend>@Tr("Наличие")</legend>
             <label class="check">
                 <input type="checkbox" name="in_stock" value="1" checked="@filter.InStockOnly">
-                <span>Только то, что есть на складе</span>
+                <span>@Tr("Только то, что есть на складе")</span>
             </label>
         </fieldset>
         }
 
         <div class="form-actions">
-            <button class="btn btn-block" type="submit">Показать</button>
+            <button class="btn btn-block" type="submit">@Tr("Показать")</button>
             @if (filter.HasActiveFilters)
             {
                 var reset = string.IsNullOrEmpty(Model.Query) ? Context.Request.Path.ToString() : $"{Context.Request.Path}?q={Uri.EscapeDataString(Model.Query)}";
-                <a class="btn btn-ghost btn-block" href="@reset">Сбросить</a>
+                <a class="btn btn-ghost btn-block" href="@reset">@Tr("Сбросить")</a>
             }
         </div>
     </form>

@@ -1,13 +1,13 @@
 @page "/accounts/login"
 @model LoginModel
 @{
-    ViewData["Title"] = "Вход";
+    ViewData["Title"] = Tr("Вход");
 }
 @* Вход: слева форма, справа «Аккаунт — по желанию» (_AuthAside). *@
 <div class="auth auth-split">
     <div class="auth-card">
-        <h1>Вход</h1>
-        <p class="auth-lead">Войдите, чтобы видеть свои заказы и не вводить адрес каждый раз.</p>
+        <h1>@Tr("Вход")</h1>
+        <p class="auth-lead">@Tr("Войдите, чтобы видеть свои заказы и не вводить адрес каждый раз.")</p>
         <form method="post">
             @if (Model.Error is not null)
             {
@@ -24,14 +24,14 @@
             <div class="form-row">
                 <div class="auth-label-row">
                     <label asp-for="Input.Password"></label>
-                    <a class="auth-link" asp-page="ForgotPassword">Забыли пароль?</a>
+                    <a class="auth-link" asp-page="ForgotPassword">@Tr("Забыли пароль?")</a>
                 </div>
                 <input class="field" asp-for="Input.Password" autocomplete="current-password">
                 <span class="errorlist" asp-validation-for="Input.Password"></span>
             </div>
-            <button class="btn btn-block auth-submit" type="submit">Войти</button>
+            <button class="btn btn-block auth-submit" type="submit">@Tr("Войти")</button>
         </form>
-        <p class="auth-switch">Нет аккаунта? <a class="auth-link" asp-page="Register" asp-route-returnUrl="@Model.ReturnUrl">Зарегистрироваться</a></p>
+        <p class="auth-switch">@Tr("Нет аккаунта?") <a class="auth-link" asp-page="Register" asp-route-returnUrl="@Model.ReturnUrl">@Tr("Зарегистрироваться")</a></p>
     </div>
     <partial name="_AuthAside" />
 </div>

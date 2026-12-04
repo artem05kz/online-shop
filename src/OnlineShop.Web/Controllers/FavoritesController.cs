@@ -46,11 +46,11 @@ public class FavoritesController(ShopDbContext db, Favorites favorites) : Contro
 
         if (active)
         {
-            TempData.Flash($"«{product.Name}» в избранном.", "/favorites", "Открыть избранное");
+            TempData.Flash(Texts.Tr("«{0}» в избранном.", product.Name), "/favorites", "Открыть избранное");
         }
         else
         {
-            TempData.Flash($"«{product.Name}» убран из избранного.");
+            TempData.Flash(Texts.Tr("«{0}» убран из избранного.", product.Name));
         }
         return Url.IsLocalUrl(next) ? LocalRedirect(next) : RedirectToAction(nameof(Index));
     }

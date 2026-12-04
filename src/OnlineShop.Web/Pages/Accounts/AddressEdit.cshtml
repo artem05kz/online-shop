@@ -1,8 +1,8 @@
 @page "/accounts/profile/addresses/{id:int}"
 @model AddressEditModel
 @{
-    var heading = Model.IsNew ? "Новый адрес доставки" : "Изменить адрес";
-    ViewData["Title"] = Model.IsNew ? "Новый адрес" : "Изменить адрес";
+    var heading = Model.IsNew ? Tr("Новый адрес доставки") : Tr("Изменить адрес");
+    ViewData["Title"] = Model.IsNew ? Tr("Новый адрес") : Tr("Изменить адрес");
     ViewData["AccountTab"] = "addresses";
 }
 <div class="acc">
@@ -10,7 +10,7 @@
 <div class="acc-main">
 
 <h1 class="acc-title">@heading</h1>
-<p class="acc-lead">Поставьте метку на карте, и улица с домом подставятся сами. Остальное допишите в полях.</p>
+<p class="acc-lead">@Tr("Поставьте метку на карте, и улица с домом подставятся сами. Остальное допишите в полях.")</p>
 @*
     Слева карта (она остаётся на месте при прокрутке), справа все поля формы, чтобы их было видно сразу.
     Скрипт карты находит поля по id вида id_city, как в Django-версии, поэтому они заданы явно.
@@ -19,7 +19,7 @@
     <div class="ae-map co-card">
         <div id="map" data-map-picker data-provider="@(Model.MapKey.Length > 0 ? "twogis" : "osm")" data-key="@Model.MapKey"
              data-lat="id_latitude" data-lng="id_longitude" data-city="id_city" data-street="id_street" data-house="id_house"></div>
-        <p class="map-hint" id="map-hint">Метка не поставлена.</p>
+        <p class="map-hint" id="map-hint">@Tr("Метка не поставлена.")</p>
         <span class="errorlist" asp-validation-for="Input.Latitude"></span>
         <input type="hidden" asp-for="Input.Latitude" id="id_latitude">
         <input type="hidden" asp-for="Input.Longitude" id="id_longitude">
@@ -27,20 +27,20 @@
 
     <div class="ae-fields">
         <section class="co-card ae-card">
-            <h2>Адрес</h2>
+            <h2>@Tr("Адрес")</h2>
             <div class="ae-row ae-row-main">
                 <div class="form-row">
-                    <label for="id_city">Город</label>
+                    <label for="id_city">@Tr("Город")</label>
                     <input class="field" asp-for="Input.City" id="id_city">
                     <span class="errorlist" asp-validation-for="Input.City"></span>
                 </div>
                 <div class="form-row">
-                    <label for="id_street">Улица / микрорайон</label>
-                    <input class="field" asp-for="Input.Street" id="id_street" placeholder="Улица или микрорайон">
+                    <label for="id_street">@Tr("Улица / микрорайон")</label>
+                    <input class="field" asp-for="Input.Street" id="id_street" placeholder="@Tr("Улица или микрорайон")">
                     <span class="errorlist" asp-validation-for="Input.Street"></span>
                 </div>
                 <div class="form-row">
-                    <label for="id_house">Дом</label>
+                    <label for="id_house">@Tr("Дом")</label>
                     <input class="field" asp-for="Input.House" id="id_house">
                     <span class="errorlist" asp-validation-for="Input.House"></span>
                 </div>
@@ -69,12 +69,12 @@
             </div>
             <div class="form-row">
                 <label asp-for="Input.Comment"></label>
-                <textarea class="field" asp-for="Input.Comment" rows="2" placeholder="Например: позвонить за 10 минут"></textarea>
+                <textarea class="field" asp-for="Input.Comment" rows="2" placeholder="@Tr("Например: позвонить за 10 минут")"></textarea>
             </div>
         </section>
 
         <section class="co-card ae-card">
-            <h2>Получатель</h2>
+            <h2>@Tr("Получатель")</h2>
             <div class="ae-row ae-row-two">
                 <div class="form-row">
                     <label asp-for="Input.FullName"></label>
@@ -89,19 +89,19 @@
             </div>
             <div class="form-row">
                 <label asp-for="Input.Label"></label>
-                <input class="field" asp-for="Input.Label" placeholder="Дом, Работа">
-                <span class="help">Чтобы отличать адреса друг от друга.</span>
+                <input class="field" asp-for="Input.Label" placeholder="@Tr("Дом, Работа")">
+                <span class="help">@Tr("Чтобы отличать адреса друг от друга.")</span>
                 <span class="errorlist" asp-validation-for="Input.Label"></span>
             </div>
             <label class="check ae-default">
                 <input asp-for="Input.IsDefault">
-                <span>Подставлять этот адрес при заказе</span>
+                <span>@Tr("Подставлять этот адрес при заказе")</span>
             </label>
         </section>
 
         <div class="ae-actions">
-            <button class="btn" type="submit">Сохранить адрес</button>
-            <a class="st-btn" asp-page="Addresses">Отмена</a>
+            <button class="btn" type="submit">@Tr("Сохранить адрес")</button>
+            <a class="st-btn" asp-page="Addresses">@Tr("Отмена")</a>
         </div>
     </div>
 </form>

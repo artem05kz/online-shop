@@ -4054,3 +4054,191 @@ html:has(body.storefront) { scroll-behavior: smooth; }
     /* Телефон в подвале в одну строку (на 768 px последние цифры переносились). */
     .storefront .footer a.ft-phone { font-size: 1.8rem; white-space: nowrap; }
 }
+
+/* ---------- Первый экран: слайд со ссылкой, без товара (04.12.2026, первый такой — запись на мойку) ---------- */
+/* Утверждён 02.12.2026 (макет design-work/wash-slide). Цвета приходят из панели, как у слайдов с товарами:
+   фон (#0f0f0f), рукописное слово (#e0190f) и блик. Картинка — вырезанное фото на прозрачном фоне (wwwroot/img/hero/wash.webp).
+   Слово крупно за машиной, с градиентом от тёмного оттенка своего цвета к светлому и тем же бликом, что у слайдов с товарами
+   (два слоя фона: блик сверху едет, градиент стоит). Под колёсами мягкое светлое пятно «пола»: тёмная тень на чёрном не видна. */
+.storefront .hero-slide--link { overflow: hidden; }
+.storefront .hero-slide--link .hero-script {
+    top: 33%; left: 1%; z-index: 0; opacity: .9;
+    background-image:
+        linear-gradient(100deg, transparent 0%, transparent 40%, var(--hero-script-hi) 50%, transparent 60%, transparent 100%),
+        linear-gradient(95deg,
+            color-mix(in srgb, var(--hero-script) 50%, #000) 0%,
+            color-mix(in srgb, var(--hero-script) 85%, #000) 35%,
+            color-mix(in srgb, var(--hero-script) 85%, #fff) 70%,
+            color-mix(in srgb, var(--hero-script) 55%, #ffb070) 100%);
+    background-size: 250% 100%, 100% 100%;
+    background-position: 100% 0, 0 0;
+    animation: hero-link-shine 9s ease-in-out infinite;
+}
+@keyframes hero-link-shine {
+    0%   { background-position: 100% 0, 0 0; }
+    50%  { background-position: 0% 0, 0 0; }
+    100% { background-position: 0% 0, 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .storefront .hero-slide--link .hero-script { animation: none; }
+}
+.storefront .hero-slide--link .hero-visual::after {
+    content: ""; position: absolute; z-index: 0; pointer-events: none;
+    left: 6%; right: 2%; bottom: 11%; height: 70px;
+    background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255, 255, 255, .13), rgba(255, 255, 255, .05) 55%, rgba(255, 255, 255, 0) 100%);
+}
+/* Машина лежит поверх слова обычным слоем (mix-blend-mode не годится: слово просвечивает сквозь тёмные части). */
+.storefront .hero-slide--link .hero-visual img { position: relative; z-index: 1; transform: translateY(6%); }
+.storefront .hero-slide--link .hero-copy { z-index: 2; }
+.storefront .hero-slide--link .hero-buy:not(.btn-outline) { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
+.storefront .hero-slide--link .hero-buy:not(.btn-outline):hover { background: #fff; border-color: #fff; color: #0f0f0f; }
+
+/* Телефон (эскиз дизайнера 04.12): крупный заголовок в одну строку сверху, под ним красная кнопка,
+   машина большая в правом нижнем углу и уходит за правый край. Рукописное слово на телефоне скрыто, как у слайдов с товаром. */
+@media (max-width: 760px) {
+    .storefront .hero-slide--link { display: block; position: relative; min-height: 200px; padding: 20px 18px 30px; }
+    .storefront .hero-slide--link .hero-copy { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+    .storefront .hero-slide--link .hero-title { min-height: 0; font-size: 1.45rem; line-height: 1.1; white-space: nowrap; }
+    .storefront .hero-slide--link .hero-buy { min-width: 46%; min-height: 46px; padding: 0 22px; font-size: .95rem; }
+    .storefront .hero-slide--link .hero-visual {
+        position: absolute; right: -24%; bottom: 0; z-index: 1; width: 100%; height: 80%; aspect-ratio: auto; margin: 0; overflow: visible;
+    }
+    .storefront .hero-slide--link .hero-visual img {
+        position: static; width: 100%; height: 100%; max-width: none; transform: none;
+        object-fit: contain; object-position: right bottom; aspect-ratio: auto;
+    }
+    .storefront .hero-slide--link .hero-visual::after { left: 8%; right: 0; width: auto; bottom: 0; height: 26px; }
+}
+@media (max-width: 374px) {
+    .storefront .hero-slide--link .hero-title { font-size: 1.25rem; }
+}
+
+/* ---------- Картинки разделов (04.12.2026, утвердил дизайнер) ---------- */
+/* Плитки разделов главной, по образцу grass.su: пара товаров (маленький слева, канистра справа) крупно и чуть уходит
+   за нижний край плитки, пустой полосы снизу нет. Картинки обрезаны по товарам (wwwroot/img/sections), поэтому все
+   одной высоты по центру; широкая пара сжимается до 92% ширины, а не режется краем. Тень на цвет плитки:
+   без неё белые канистры выглядят наклейкой. */
+.storefront .hs-img {
+    left: 50%; right: auto; width: auto; max-width: 92%; height: 80%; bottom: -6%; transform: translateX(-50%);
+    filter: drop-shadow(0 10px 16px rgba(0, 0, 0, .2));
+}
+/* Светлый круг под товарами: у круга и картинки был один слой (-1), круг рисовался поверх. На компьютере он крупнее. */
+.storefront .hs-tile::after { z-index: -2; }
+@media (min-width: 761px) {
+    .storefront .hs-tile::after { width: 125%; right: -42%; bottom: -34%; }
+}
+@media (max-width: 760px) {
+    .storefront .hs-img { left: auto; right: 6px; height: 74%; bottom: -8%; transform: none; }
+}
+
+/* Шапка раздела: справа та же картинка, что на плитке главной, по центру по высоте с полями сверху и снизу.
+   Кнопки категорий переносятся до картинки. Круги шапки под товарами. На телефоне картинку прячем:
+   шапка там короткая, товары должны начинаться выше. */
+.storefront .cat-hero--img { padding-right: 330px; min-height: 236px; }
+.storefront .cat-hero-img {
+    position: absolute; right: 34px; top: 14px; z-index: -1;
+    width: 300px; height: calc(100% - 28px);
+    object-fit: contain; object-position: center; pointer-events: none;
+}
+.storefront .cat-hero::before, .storefront .cat-hero::after { z-index: -2; }
+@media (max-width: 1000px) {
+    .storefront .cat-hero--img { padding-right: 230px; }
+    .storefront .cat-hero-img { width: 190px; right: 20px; }
+}
+@media (max-width: 760px) {
+    .storefront .cat-hero--img { padding-right: 16px; min-height: 0; }
+    .storefront .cat-hero-img { display: none; }
+}
+
+/* ---------- Плашка о куки (04.12.2026, Views/Shared/_CookieBar.cshtml) ---------- */
+/* Тёмная полоса внизу экрана поверх страницы, не всплывающее окно: текст слева, «Понятно» справа.
+   Кнопка белая на чёрном, при наведении красная, как главные кнопки витрины. */
+.storefront .cookie-bar {
+    position: fixed; left: 50%; bottom: 18px; z-index: 60; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 20px;
+    width: min(760px, calc(100% - 32px)); padding: 14px 14px 14px 24px;
+    border-radius: 999px; background: var(--ink); color: #fff;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .22);
+}
+.storefront .cookie-text { flex: 1; margin: 0; font-size: .92rem; line-height: 1.4; }
+.storefront .cookie-text a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.storefront .cookie-text a:hover { color: var(--accent-strong); }
+.storefront .cookie-ok { flex: none; min-height: 44px; padding: 0 26px; background: #fff; border-color: #fff; color: var(--ink); }
+.storefront .cookie-ok:hover { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
+/* Телефон: карточка у нижнего края, кнопка во всю ширину под текстом. */
+@media (max-width: 760px) {
+    .storefront .cookie-bar {
+        left: 10px; right: 10px; bottom: 10px; width: auto; transform: none;
+        flex-direction: column; align-items: stretch; gap: 12px; padding: 16px; border-radius: 20px;
+    }
+    .storefront .cookie-ok { width: 100%; min-height: 48px; justify-content: center; }
+    .storefront .cookie-bar { bottom: calc(10px + env(safe-area-inset-bottom)); }
+    /* На странице товара внизу панель «В корзину»: плашка встаёт над ней, а не закрывает кнопку. */
+    .storefront:has(.pp-sticky:not([hidden])) .cookie-bar { bottom: calc(82px + env(safe-area-inset-bottom)); }
+}
+@media print { .storefront .cookie-bar { display: none; } }
+
+/* ==========================================================================
+   Казахский язык (04.12.2026): переключатель языка.
+   Компьютер и планшет: значок-глобус «Қазақша» / «Русский» первым среди значков шапки.
+   Телефон: капсула РУС / ҚАЗ в шапке меню «Каталог» рядом с крестиком, выбранный язык на чёрном.
+   ========================================================================== */
+.storefront .lang-switch { display: inline-flex; flex: none; gap: 2px; padding: 3px; border-radius: 999px; background: var(--bg); }
+.storefront .lang-opt {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 48px; height: 36px; padding: 0 8px;
+    border-radius: 999px; color: var(--muted); font-size: .8rem; font-weight: 700; letter-spacing: .03em; text-decoration: none;
+    transition: color .15s, background .15s;
+}
+.storefront .lang-opt:hover { color: var(--accent-strong); }
+.storefront .lang-opt.is-active { background: var(--ink); color: #fff; pointer-events: none; }
+.storefront .cm-head .lang-switch { margin-left: auto; margin-right: 10px; }
+/* Подпись над логотипом по-казахски длиннее («Тұрмыстық және автохимия»): разрядка меньше, чтобы логотип не раздувал шапку. */
+html[lang="kk"] .storefront .logo-over { letter-spacing: .12em; margin-right: -.12em; }
+/* Со значком языка в шапке на 1321-1440 px значки уезжали за край: чуть меньше отступы и поиск уже на 20 px. */
+@media (min-width: 1321px) {
+    .storefront .header .container { gap: 10px; }
+    .storefront .header-link { padding: 6px 8px; }
+    .storefront .search { min-width: 180px; }
+}
+/* 1321-1409 px: шапка в одну строку не помещалась даже так, подписи под значками прячем, как на ноутбуке (этап 9). */
+@media (min-width: 1321px) and (max-width: 1409px) {
+    .storefront .header-link .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .storefront .header-link { padding: 8px; }
+}
+/* Телефон (04.12.2026, просьба дизайнера: в меню переключатель никто не найдёт): капсула «ҚАЗ» / «РУС»
+   справа от поиска во второй строке шапки, той же высоты, что поиск. В первой строке места нет даже на 414 px.
+   Капсула РУС / ҚАЗ в меню каталога остаётся. */
+.storefront .lang-mini { display: none; }
+@media (max-width: 760px) {
+    .storefront .header-link-lang { display: none; }
+    /* Кнопка поиска ровно под кнопкой мойки (просьба дизайнера): значки справа и капсула под ними одной ширины
+       (--acts-w), тогда поиск кончается там же, где мойка. Поиск на 7 px длиннее: его кнопка стоит в 6 px от края
+       и на 2 px шире кнопки мойки, так центры кругов совпадают. */
+    .storefront .header { --acts-w: 64px; }
+    .storefront .header:has(.header-link-admin) { --acts-w: 84px; }
+    .storefront .header-actions { width: var(--acts-w); justify-content: flex-end; flex: none; }
+    .storefront .header-actions .header-link { padding: 8px 5px; }
+    .storefront .header:has(.header-link-admin) .header-actions .header-link { padding: 8px 3px; }
+    .storefront .search { flex: 0 0 calc(100% - var(--acts-w) + 7px - var(--hdr-gap, 4px)); }
+    .storefront .lang-mini {
+        order: 5; display: inline-flex; align-items: center; justify-content: center; flex: none; width: calc(var(--acts-w) - 7px); height: 44px; padding: 0;
+        border-radius: 999px; background: var(--bg); color: var(--ink); font-size: .8rem; font-weight: 700; letter-spacing: .03em; text-decoration: none;
+    }
+    .storefront .lang-mini:active { background: var(--ink); color: #fff; }
+    /* Разделы без товаров в меню: подпись по-казахски. */
+    html[lang="kk"] .storefront .cm-panel:has(.cm-soon) .cm-panel-head::after { content: "жақында каталогта"; }
+}
+/* «1 050 ₸ бастап»: по-казахски слово после цены. В узкой карточке телефона цена не рвётся (₸ не уходит на новую строку),
+   а «бастап» при нехватке места переходит строкой ниже. */
+html[lang="kk"] .storefront .product-card .price { white-space: nowrap; }
+html[lang="kk"] .storefront .product-card .price-row { flex-wrap: wrap; column-gap: 6px; row-gap: 2px; align-content: flex-end; }
+/* Узкий телефон (до 374 px): значки плотнее и промежутки 2 px, как было (этап 9); ширины для ровной кнопки поиска те же правила. */
+@media (max-width: 374px) {
+    .storefront .header { --acts-w: 52px; --hdr-gap: 2px; }
+    .storefront .header:has(.header-link-admin) { --acts-w: 84px; }
+    .storefront .header-actions .header-link { padding: 8px 2px; }
+    /* 320 px: логотип чуть меньше, иначе корзина и профиль уезжают на вторую строку. */
+    .storefront .logo { gap: 4px; }
+    .storefront .logo .logo-mark { width: 30px; height: 30px; }
+    .storefront .logo-name { font-size: .68rem; }
+}

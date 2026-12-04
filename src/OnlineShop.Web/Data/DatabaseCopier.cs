@@ -56,7 +56,10 @@ public static class DatabaseCopier
         await Copy<ProductVariant>("фасовок");
         await Copy<ProductImage>("фото");
         await Copy<Banner>("баннеров");
-        await Copy<ProductSlide>("слайдов с товарами");
+        // Слайд мойки новая база получает из миграции (WashSlideRow), но в старой его могли поправить или удалить в панели:
+        // берём слайды старой базы целиком, как мойки ниже.
+        await target.ProductSlides.ExecuteDeleteAsync();
+        await Copy<ProductSlide>("слайдов");
         await Copy<Store>("магазинов");
         await Copy<SiteContact>("");
         await Copy<Address>("адресов");

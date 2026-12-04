@@ -41,7 +41,7 @@
     function render(products, query) {
         box.innerHTML = '';
         if (!products.length) {
-            box.appendChild(el('div', 'suggest-empty', 'Ничего не нашлось. Нажмите Enter, чтобы искать по описанию и артикулу.'));
+            box.appendChild(el('div', 'suggest-empty', L('Ничего не нашлось. Нажмите Enter, чтобы искать по описанию и артикулу.')));
         }
         products.forEach(function (p, i) {
             var a = el('a', 'suggest-item');
@@ -54,11 +54,11 @@
             a.appendChild(img);
             var text = el('span', 'suggest-text');
             text.appendChild(el('span', 'suggest-name', p.name));
-            text.appendChild(el('span', 'suggest-price' + (p.inStock ? '' : ' out'), p.price + (p.inStock ? '' : ', нет в наличии')));
+            text.appendChild(el('span', 'suggest-price' + (p.inStock ? '' : ' out'), p.price + (p.inStock ? '' : L(', нет в наличии'))));
             a.appendChild(text);
             box.appendChild(a);
         });
-        var all = el('a', 'suggest-all', 'Все результаты по «' + query + '»');
+        var all = el('a', 'suggest-all', L('Все результаты по «{0}»', query));
         all.href = '/search?q=' + encodeURIComponent(query);
         all.id = 'suggest-all';
         all.setAttribute('role', 'option');

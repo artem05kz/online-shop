@@ -68,7 +68,7 @@ public class RegisterModel(UserManager<ApplicationUser> userManager, SignInManag
         }
         if (await mail.IsTakenAsync(email))
         {
-            ModelState.AddModelError("Input.Email", "Эта почта уже привязана к другому аккаунту. Если он ваш, войдите или восстановите пароль.");
+            ModelState.AddModelError("Input.Email", Texts.Tr("Эта почта уже привязана к другому аккаунту. Если он ваш, войдите или восстановите пароль."));
         }
         foreach (var validator in userManager.PasswordValidators)
         {
@@ -77,7 +77,7 @@ public class RegisterModel(UserManager<ApplicationUser> userManager, SignInManag
         // Галочку проверяем вместе с логином и паролем, чтобы все ошибки были видны разом.
         if (!Input.AcceptPrivacy)
         {
-            ModelState.AddModelError("Input.AcceptPrivacy", PrivacyConsent.Required);
+            ModelState.AddModelError("Input.AcceptPrivacy", Texts.Tr(PrivacyConsent.Required));
         }
         if (errors.Count == 0 && ModelState.IsValid && Input.AcceptPrivacy)
         {
@@ -91,7 +91,7 @@ public class RegisterModel(UserManager<ApplicationUser> userManager, SignInManag
                 var field = error.Code.StartsWith("Password") ? "Input.Password"
                     : error.Code.Contains("Email") ? "Input.Email"
                     : "Input.UserName";
-                ModelState.AddModelError(field, error.Description);
+                ModelState.AddModelError(field, Texts.Tr(error.Description));
             }
             return Page();
         }
@@ -102,7 +102,7 @@ public class RegisterModel(UserManager<ApplicationUser> userManager, SignInManag
         await cart.MergeGuestAsync(user.Id);
         await guestOrders.ClaimAsync(user.Id);
         await mail.SendConfirmationCodeAsync(user);
-        TempData.Flash($"Аккаунт создан. Отправили код на {email}: подтвердите почту, чтобы получать статусы заказов.", FlashLevel.Info);
+        TempData.Flash(Texts.Tr("Аккаунт создан. Отправили код на {0}: подтвердите почту, чтобы получать статусы заказов.", email), FlashLevel.Info);
         return RedirectToPage("Email", new { returnUrl = Url.IsLocalUrl(ReturnUrl) ? ReturnUrl : null });
     }
 }

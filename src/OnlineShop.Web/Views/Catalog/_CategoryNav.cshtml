@@ -25,15 +25,15 @@
 }
 @* На телефоне фильтры свёрнуты под кнопку, чтобы товары были видны сразу; на компьютере кнопки нет. *@
 <button type="button" class="quick-toggle" aria-expanded="false" aria-controls="quick-bar">
-    @Icons.Get("sliders", 18) Фильтры и сортировка
+    @Icons.Get("sliders", 18) @Tr("Фильтры и сортировка")
     @if (activeCount > 0) { <b class="quick-toggle-count">@activeCount</b> }
 </button>
 <div class="quick-bar" id="quick-bar">
-<div class="quick-filters" role="group" aria-label="Быстрые фильтры">
+<div class="quick-filters" role="group" aria-label="@Tr("Быстрые фильтры")">
     @if (Model.PackChips.Count > 0)
     {
-        <span class="quick-label">Фасовка</span>
-        <a class="chip chip-sm@(filter.Pack.Length == 0 ? " is-active" : "")" href="@Link("pack", null)">Все</a>
+        <span class="quick-label">@Tr("Фасовка")</span>
+        <a class="chip chip-sm@(filter.Pack.Length == 0 ? " is-active" : "")" href="@Link("pack", null)">@Tr("Все")</a>
         @foreach (var chip in Model.PackChips)
         {
             var active = filter.Pack == chip.Key;
@@ -43,34 +43,34 @@
         <span class="quick-sep" aria-hidden="true"></span>
     }
     <a class="chip chip-sm chip-check@(filter.InStockOnly ? " is-active" : "")" href="@Link("in_stock", filter.InStockOnly ? null : "1")"
-       aria-pressed="@(filter.InStockOnly ? "true" : "false")"><span class="chip-box" aria-hidden="true">@Icons.Get("check", 12)</span>Только в наличии</a>
+       aria-pressed="@(filter.InStockOnly ? "true" : "false")"><span class="chip-box" aria-hidden="true">@Icons.Get("check", 12)</span>@Tr("Только в наличии")</a>
 </div>
     @* Правая группа прижата к правому краю: если места мало, сортировка уходит строкой ниже, тоже по правому краю. *@
     <div class="quick-right">
-    <form class="quick-price" method="get" aria-label="Цена">
+    <form class="quick-price" method="get" aria-label="@Tr("Цена")">
         @foreach (var (name, value) in QueryStrings.Except(Context.Request.Query, "price_min", "price_max", "page"))
         {
             <input type="hidden" name="@name" value="@value">
         }
-        <label class="quick-label" for="price-min">Цена, ₸</label>
-        <input class="field quick-field" id="price-min" type="text" inputmode="numeric" name="price_min" placeholder="от" value="@filter.PriceMinRaw" aria-label="Цена от">
-        <input class="field quick-field" id="price-max" type="text" inputmode="numeric" name="price_max" placeholder="до" value="@filter.PriceMaxRaw" aria-label="Цена до">
-        <button class="chip chip-sm" type="submit">Показать</button>
+        <label class="quick-label" for="price-min">@Tr("Цена, ₸")</label>
+        <input class="field quick-field" id="price-min" type="text" inputmode="numeric" name="price_min" placeholder="@Tr("от")" value="@filter.PriceMinRaw" aria-label="@Tr("Цена от")">
+        <input class="field quick-field" id="price-max" type="text" inputmode="numeric" name="price_max" placeholder="@Tr("до")" value="@filter.PriceMaxRaw" aria-label="@Tr("Цена до")">
+        <button class="chip chip-sm" type="submit">@Tr("Показать")</button>
     </form>
     @if (filter.HasActiveFilters)
     {
-        <a class="quick-reset" href="@resetPath">Сбросить всё</a>
+        <a class="quick-reset" href="@resetPath">@Tr("Сбросить всё")</a>
     }
     <form class="quick-sort" method="get">
         @foreach (var (name, value) in QueryStrings.Except(Context.Request.Query, "sort", "page"))
         {
             <input type="hidden" name="@name" value="@value">
         }
-        <label class="quick-label" for="sort-select">Сортировка</label>
+        <label class="quick-label" for="sort-select">@Tr("Сортировка")</label>
         <select class="select" name="sort" id="sort-select">
             @foreach (var option in CatalogFilter.SortOptions)
             {
-                <option value="@option.Value" selected="@(option.Value == filter.Sort)">@option.Label</option>
+                <option value="@option.Value" selected="@(option.Value == filter.Sort)">@Tr(option.Label)</option>
             }
         </select>
     </form>

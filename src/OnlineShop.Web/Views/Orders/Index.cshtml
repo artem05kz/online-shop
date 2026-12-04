@@ -1,6 +1,6 @@
 @model IReadOnlyList<Order>
 @{
-    ViewData["Title"] = "История заказов";
+    ViewData["Title"] = Tr("История заказов");
     ViewData["AccountTab"] = "orders";
     const int PreviewItems = 4;
 }
@@ -11,15 +11,15 @@
 <div class="acc">
 <partial name="_AccountTabs" />
 <div class="acc-main">
-<h1 class="acc-title">Мои заказы</h1>
+<h1 class="acc-title">@Tr("Мои заказы")</h1>
 
 @if (Model.Count == 0)
 {
     <div class="co-card acc-empty">
         <span class="acc-empty-ico">@Icons.Get("package", 30)</span>
-        <h2>Заказов пока нет</h2>
-        <p>Здесь появятся ваши заказы и их статусы.</p>
-        <a class="btn" asp-controller="Catalog" asp-action="Home">Перейти к товарам</a>
+        <h2>@Tr("Заказов пока нет")</h2>
+        <p>@Tr("Здесь появятся ваши заказы и их статусы.")</p>
+        <a class="btn" asp-controller="Catalog" asp-action="Home">@Tr("Перейти к товарам")</a>
     </div>
 }
 
@@ -29,10 +29,10 @@
     <article class="co-card oh-card">
         <div class="order-head">
             <div>
-                <a class="o-num" asp-action="Detail" asp-route-id="@order.Id">Заказ №@order.Id</a>
-                <div class="o-date">@Format.DateTimeText(order.CreatedAt) · @(order.IsPickup ? "самовывоз" : "доставка")</div>
+                <a class="o-num" asp-action="Detail" asp-route-id="@order.Id">@Tr("Заказ №{0}", order.Id)</a>
+                <div class="o-date">@Format.DateTimeText(order.CreatedAt) · @Tr(order.IsPickup ? "самовывоз" : "доставка")</div>
             </div>
-            <span class="status status-@order.Status.ToCode()">@order.StatusText(order.Status)</span>
+            <span class="status status-@order.Status.ToCode()">@Tr(order.StatusText(order.Status))</span>
         </div>
         @if (order.ProgressSteps.Count > 0)
         {
@@ -41,7 +41,7 @@
                 {
                     <div class="tracker-step@(step.IsDone ? " done" : "")@(step.IsCurrent ? " current" : "")">
                         <div class="tracker-bar"></div>
-                        <div class="tracker-label">@step.Label</div>
+                        <div class="tracker-label">@Tr(step.Label)</div>
                     </div>
                 }
             </div>
@@ -50,7 +50,7 @@
             <ul class="oh-thumbs">
                 @foreach (var item in items.Take(PreviewItems))
                 {
-                    <li title="@item.ProductName@(string.IsNullOrEmpty(item.PackLabel) ? "" : ", " + item.PackLabel), @item.Quantity шт.">
+                    <li title="@item.ProductName@(string.IsNullOrEmpty(item.PackLabel) ? "" : ", " + item.PackLabel), @Tr("{0} шт.", item.Quantity)">
                         <img src="@Media.PhotoUrl(item.Variant.Product, item.Variant, Media.Small)" alt="">
                         @if (item.Quantity > 1)
                         {
@@ -60,18 +60,18 @@
                 }
                 @if (items.Count > PreviewItems)
                 {
-                    <li class="oh-more" title="и ещё @(items.Count - PreviewItems) поз.">+@(items.Count - PreviewItems)</li>
+                    <li class="oh-more" title="@Tr("и ещё {0} поз.", items.Count - PreviewItems)">+@(items.Count - PreviewItems)</li>
                 }
             </ul>
             <div class="oh-total">
-                <span>@order.TotalQuantity шт.</span>
+                <span>@Tr("{0} шт.", order.TotalQuantity)</span>
                 <strong>@Format.Money(order.ToPay)</strong>
             </div>
         </div>
         <div class="oh-actions">
-            <a class="st-btn" asp-action="Detail" asp-route-id="@order.Id">Подробнее о заказе</a>
+            <a class="st-btn" asp-action="Detail" asp-route-id="@order.Id">@Tr("Подробнее о заказе")</a>
             <form asp-action="Repeat" asp-route-id="@order.Id" method="post">
-                <button class="btn oh-repeat" type="submit">@Icons.Get("refresh", 16) Повторить заказ</button>
+                <button class="btn oh-repeat" type="submit">@Icons.Get("refresh", 16) @Tr("Повторить заказ")</button>
             </form>
         </div>
     </article>

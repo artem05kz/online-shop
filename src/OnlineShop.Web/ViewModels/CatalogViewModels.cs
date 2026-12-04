@@ -6,8 +6,8 @@ namespace OnlineShop.Web.ViewModels;
 /// <param name="Render">3D-рендер товара раздела из wwwroot/img/tiles/ (если есть) — показывается вместо фото.</param>
 public record CategoryTile(Category Category, int ProductCount, string? ImagePath, string? Render = null);
 
-/// <summary>Слайд первого экрана вместе с товаром из базы (цена, ссылка, наличие).</summary>
-public record HeroSlideView(ProductSlide Slide, Product Product);
+/// <summary>Слайд первого экрана. Product пусто — слайд со ссылкой (Url), без цены.</summary>
+public record HeroSlideView(ProductSlide Slide, Product? Product, string? Url = null);
 
 public class HomeViewModel
 {

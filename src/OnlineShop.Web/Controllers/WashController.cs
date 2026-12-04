@@ -69,29 +69,29 @@ public class WashController(ShopDbContext db, WashSlots slots, OrderAlerts alert
         var now = WashSlots.Now();
         var wash = catalog.Find(form.Wash);
         var service = catalog.FindService(form.Service);
-        if (wash is null) ModelState.AddModelError("Form.Wash", "Выберите мойку.");
-        if (service is null) ModelState.AddModelError("Form.Service", "Выберите услугу.");
+        if (wash is null) ModelState.AddModelError("Form.Wash", Texts.Tr("Выберите мойку."));
+        if (service is null) ModelState.AddModelError("Form.Service", Texts.Tr("Выберите услугу."));
         // Пустое поле приходит как null (а не ""): ошибку «обязательное поле» уже показывает [Required].
         var phone = PhoneNumbers.Normalize(form.Phone);
         if (!string.IsNullOrWhiteSpace(form.Phone) && phone.Length == 0)
         {
-            ModelState.AddModelError("Form.Phone", "Похоже, в номере ошибка. Например: +7 701 123-45-67.");
+            ModelState.AddModelError("Form.Phone", Texts.Tr("Похоже, в номере ошибка. Например: +7 701 123-45-67."));
         }
         if (!form.AcceptPrivacy)
         {
-            ModelState.AddModelError("Form.AcceptPrivacy", "Нужно согласие на обработку данных, чтобы администратор смог вам позвонить.");
+            ModelState.AddModelError("Form.AcceptPrivacy", Texts.Tr("Нужно согласие на обработку данных, чтобы администратор смог вам позвонить."));
         }
         DateTime startsAt = default;
         if (!TryDay(form.Date, out var day) || !TimeOnly.TryParseExact(form.Time, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var time))
         {
-            ModelState.AddModelError("Form.Time", "Выберите время.");
+            ModelState.AddModelError("Form.Time", Texts.Tr("Выберите время."));
         }
         else
         {
             startsAt = day.ToDateTime(time);
             if (wash is not null && (await slots.ClosedAsync(wash.Key, [day])).TryGetValue(day, out var reason))
             {
-                ModelState.AddModelError("Form.Time", $"В этот день мойка не принимает запись: {reason}. Выберите другой день.");
+                ModelState.AddModelError("Form.Time", Texts.Tr("В этот день мойка не принимает запись: {0}. Выберите другой день.", reason));
             }
         }
         if (!ModelState.IsValid)
@@ -108,7 +108,7 @@ public class WashController(ShopDbContext db, WashSlots slots, OrderAlerts alert
         {
             if (!await slots.IsFreeAsync(wash!, service!, startsAt, now))
             {
-                ModelState.AddModelError("Form.Time", "Это время уже занято. Выберите другое.");
+                ModelState.AddModelError("Form.Time", Texts.Tr("Это время уже занято. Выберите другое."));
                 return View("Index", await Page(form, now));
             }
             booking = await SaveBookingAsync(form, wash!, service!, startsAt, phone);

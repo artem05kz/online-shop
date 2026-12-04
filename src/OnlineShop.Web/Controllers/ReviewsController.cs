@@ -32,7 +32,7 @@ public class ReviewsController(ShopDbContext db) : Controller
         text = text?.Trim() ?? "";
         if (rating is < 1 or > 5 || text.Length > Review.MaxTextLength)
         {
-            TempData.Flash($"Поставьте оценку от 1 до 5 звёзд. Текст не длиннее {Review.MaxTextLength} символов.", FlashLevel.Error);
+            TempData.Flash(Texts.Tr("Поставьте оценку от 1 до 5 звёзд. Текст не длиннее {0} символов.", Review.MaxTextLength), FlashLevel.Error);
             return LocalRedirect(back);
         }
 

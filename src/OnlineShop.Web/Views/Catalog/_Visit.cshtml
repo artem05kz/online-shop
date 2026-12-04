@@ -9,9 +9,9 @@
 }
 <section class="section visit" aria-labelledby="visit-title">
     <div class="visit-intro">
-        <h2 id="visit-title">Где нас найти</h2>
-        <p>Заберите заказ сами или оформите доставку по&nbsp;Актау, как удобнее.</p>
-        <a class="visit-all" asp-controller="Stores" asp-action="Index">Все адреса и карта</a>
+        <h2 id="visit-title">@Tr("Где нас найти")</h2>
+        <p>@Tr("Заберите заказ сами или оформите доставку по Актау, как удобнее.")</p>
+        <a class="visit-all" asp-controller="Stores" asp-action="Index">@Tr("Все адреса и карта")</a>
     </div>
     <ul class="visit-list">
         @foreach (var store in Model)
@@ -26,7 +26,7 @@
                 <p class="visit-address">@Typo.Text(address)</p>
                 @if (store.WorkingHours.Length > 0)
                 {
-                    <p class="visit-row">@Icons.Get("clock", 16)<span>@Dash(store.WorkingHours)@(store.LunchHours.Length > 0 ? $", обед {store.LunchHours}" : "")</span>@if (everyDay) {<span class="visit-badge">Без выходных</span>}</p>
+                    <p class="visit-row">@Icons.Get("clock", 16)<span>@Dash(Hours(store.WorkingHours))@(store.LunchHours.Length > 0 ? Tr(", обед {0}", store.LunchHours) : "")</span>@if (everyDay) {<span class="visit-badge">@Tr("Без выходных")</span>}</p>
                 }
                 @if (store.Phone.Length > 0)
                 {
@@ -34,7 +34,7 @@
                 }
                 @if (route is not null)
                 {
-                    <a class="btn visit-route" href="@route" target="_blank" rel="noopener">@Icons.Get("map", 16) Как добраться</a>
+                    <a class="btn visit-route" href="@route" target="_blank" rel="noopener">@Icons.Get("map", 16) @Tr("Как добраться")</a>
                 }
             </li>
         }

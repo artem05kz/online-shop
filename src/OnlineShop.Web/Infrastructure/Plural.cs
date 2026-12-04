@@ -9,14 +9,15 @@ public static class Plural
         var last = lastTwo % 10;
         if (lastTwo is >= 11 and <= 14)
         {
-            return many;
+            return Texts.Tr(many);
         }
-        return last switch
+        // На казахском у слова после числа одна форма («5 тауар»): все три русские формы в словаре переводятся одинаково.
+        return Texts.Tr(last switch
         {
             1 => one,
             >= 2 and <= 4 => few,
             _ => many,
-        };
+        });
     }
 
     public static string Products(int n) => Choose(n, "товар", "товара", "товаров");

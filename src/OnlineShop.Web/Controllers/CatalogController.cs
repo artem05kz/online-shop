@@ -76,18 +76,30 @@ public class CatalogController(ShopDbContext db, SearchSpelling spelling, IConfi
             .Take(FeaturedCount)
             .ToList();
 
-        // Первый экран: слайды с товарами из панели. Скрытый товар просто выпадает из слайдов.
+        // Первый экран: слайды из панели. Скрытый товар просто выпадает из слайдов.
+        // Слайд без товара (запись на мойку) показывается, если у него безопасная ссылка.
         var slides = await db.ProductSlides.Where(s => s.IsActive).OrderBy(s => s.SortOrder).ThenBy(s => s.Id)
             .AsNoTracking().ToListAsync();
-        var slideProductIds = slides.Select(s => s.ProductId).ToList();
+        var slideProductIds = slides.Where(s => s.ProductId is not null).Select(s => s.ProductId!.Value).ToList();
         var heroProducts = await db.Products.ForListing()
             .Where(p => slideProductIds.Contains(p.Id))
             .AsNoTracking()
             .ToDictionaryAsync(p => p.Id);
-        var hero = slides
-            .Where(s => heroProducts.ContainsKey(s.ProductId))
-            .Select(s => new HeroSlideView(s, heroProducts[s.ProductId]))
-            .ToList();
+        var hero = new List<HeroSlideView>();
+        foreach (var s in slides)
+        {
+            if (s.ProductId is { } productId)
+            {
+                if (heroProducts.TryGetValue(productId, out var product))
+                {
+                    hero.Add(new HeroSlideView(s, product));
+                }
+            }
+            else if (SafeLinks.OrNull(s.LinkUrl) is { } link)
+            {
+                hero.Add(new HeroSlideView(s, null, link));
+            }
+        }
 
         // «Где нас найти»: первые точки из «Адресов», которые магазин ведёт в панели управления.
         var stores = await db.Stores.Where(s => s.IsActive).Ordered().Take(3).AsNoTracking().ToListAsync();
@@ -191,7 +203,9 @@ public class CatalogController(ShopDbContext db, SearchSpelling spelling, IConfi
         IQueryable<Models.Product> Find(string what) =>
             db.Products.ForListing().Search(what).ApplyFilter(filter).ApplySort(filter.Sort);
 
-        var query = text.Length == 0 ? db.Products.Where(_ => false) : Find(text);
+        // Казахские слова («жылтыратқыш») ищем по русским корням: товары в каталоге названы по-русски.
+        var kazakh = KazakhSearch.ToRussian(text);
+        var query = text.Length == 0 ? db.Products.Where(_ => false) : Find(kazakh ?? text);
         string? corrected = null;
         // Ничего не нашлось: возможно, опечатка или не та раскладка. Ищем по исправленному запросу.
         if (text.Length > 0 && !await query.AnyAsync() && await spelling.CorrectAsync(text) is { } fixedText)
@@ -204,7 +218,7 @@ public class CatalogController(ShopDbContext db, SearchSpelling spelling, IConfi
         // чтобы кнопки не пропадали, когда выбрана одна из них).
         var found = text.Length == 0
             ? []
-            : await db.Products.ForListing().Search(corrected ?? text)
+            : await db.Products.ForListing().Search(corrected ?? kazakh ?? text)
                 .GroupBy(p => p.CategoryId)
                 .Select(g => new { CategoryId = g.Key, Count = g.Count() })
                 .ToListAsync();
@@ -253,7 +267,7 @@ public class CatalogController(ShopDbContext db, SearchSpelling spelling, IConfi
                 .AsNoTracking()
                 .ToListAsync();
         }
-        var products = await Find(text);
+        var products = await Find(KazakhSearch.ToRussian(text) ?? text);
         if (products.Count == 0 && await spelling.CorrectAsync(text) is { } fixedText)
         {
             products = await Find(fixedText);
@@ -264,7 +278,7 @@ public class CatalogController(ShopDbContext db, SearchSpelling spelling, IConfi
             name = p.Name,
             url = Url.Product(p),
             image = Media.PhotoUrl(p, Media.Small),
-            price = p.MinPrice is { } price ? (p.HasSeveralPacks ? "от " : "") + Format.Money(price) : "цена уточняется",
+            price = p.MinPrice is { } price ? (p.HasSeveralPacks ? Texts.From(Format.Money(price)) : Format.Money(price)) : Texts.Tr("цена уточняется"),
             inStock = p.InStock,
         }));
     }

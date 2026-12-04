@@ -173,7 +173,9 @@ builder.Services.AddHostedService<WashReminderWorker>();
 builder.Services.AddControllersWithViews(options =>
         options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()))
     // В ответах JSON (подсказки поиска) кириллица как есть, а не кодами Ш: вдвое короче.
-    .AddJsonOptions(options => options.JsonSerializerOptions.Encoder = JavaScriptEncoder.Create(UnicodeRanges.All));
+    .AddJsonOptions(options => options.JsonSerializerOptions.Encoder = JavaScriptEncoder.Create(UnicodeRanges.All))
+    // Сообщения проверки форм тоже переводятся на казахский тем же словарём (Infrastructure/Texts.cs).
+    .AddDataAnnotationsLocalization(options => options.DataAnnotationLocalizerProvider = (_, _) => TextLocalizer.Instance);
 // Скрытое поле «false» у галочки ставим рядом с ней, а не в конец формы: строки таблиц в панели
 // копируются скриптом, и без этого у новой строки снятая галочка читалась бы как включённая.
 builder.Services.Configure<MvcViewOptions>(options =>
@@ -214,12 +216,16 @@ if (await Cli.RunAsync(args, app.Services))
     return;
 }
 
+// Язык витрины: русский по умолчанию, казахский по переключателю в шапке (кука, Controllers/LangController.cs).
+// Панель всегда на русском. Язык браузера не учитываем: у большинства покупателей в Актау он русский.
 var russian = new CultureInfo("ru-RU");
+var kazakh = new CultureInfo("kk-KZ");
 app.UseRequestLocalization(new RequestLocalizationOptions
 {
     DefaultRequestCulture = new RequestCulture(russian),
-    SupportedCultures = [russian],
-    SupportedUICultures = [russian],
+    SupportedCultures = [russian, kazakh],
+    SupportedUICultures = [russian, kazakh],
+    RequestCultureProviders = [new AdminRussian(), new CookieRequestCultureProvider()],
 });
 
 // Покупатель видит страницу сайта, а не пустой ответ или технический текст ошибки.

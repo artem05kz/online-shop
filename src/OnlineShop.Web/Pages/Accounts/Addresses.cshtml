@@ -1,25 +1,25 @@
 @page "/accounts/profile/addresses"
 @model AddressesModel
 @{
-    ViewData["Title"] = "Адреса доставки";
+    ViewData["Title"] = Tr("Адреса доставки");
     ViewData["AccountTab"] = "addresses";
 }
 @* Адреса доставки: карточки (основной первым и с чёрной меткой) и плитка «Добавить адрес». *@
 <div class="acc">
 <partial name="_AccountTabs" />
 <div class="acc-main">
-<h1 class="acc-title">Адреса доставки</h1>
-<p class="acc-lead">Основной адрес сам подставляется при оформлении заказа.</p>
+<h1 class="acc-title">@Tr("Адреса доставки")</h1>
+<p class="acc-lead">@Tr("Основной адрес сам подставляется при оформлении заказа.")</p>
 
 <div class="addr-grid">
     @foreach (var address in Model.Addresses)
     {
         <article class="co-card addr-card@(address.IsDefault ? " is-default" : "")">
             <div class="addr-top">
-                <span class="addr-name">@(string.IsNullOrEmpty(address.Label) ? "Адрес" : address.Label)</span>
+                <span class="addr-name">@(string.IsNullOrEmpty(address.Label) ? Tr("Адрес") : address.Label)</span>
                 @if (address.IsDefault)
                 {
-                    <span class="addr-main">Основной</span>
+                    <span class="addr-main">@Tr("Основной")</span>
                 }
             </div>
             <p class="addr-line">@address.StreetLine</p>
@@ -30,17 +30,17 @@
                 <p class="addr-comment">@address.Comment</p>
             }
             <div class="addr-actions">
-                <a class="addr-btn" asp-page="AddressEdit" asp-route-id="@address.Id">@Icons.Get("pencil", 16) Изменить</a>
-                <form asp-page-handler="Delete" asp-route-id="@address.Id" method="post" data-confirm="Удалить этот адрес?">
-                    <button class="addr-btn addr-del" type="submit">@Icons.Get("trash", 16) Удалить</button>
+                <a class="addr-btn" asp-page="AddressEdit" asp-route-id="@address.Id">@Icons.Get("pencil", 16) @Tr("Изменить")</a>
+                <form asp-page-handler="Delete" asp-route-id="@address.Id" method="post" data-confirm="@Tr("Удалить этот адрес?")">
+                    <button class="addr-btn addr-del" type="submit">@Icons.Get("trash", 16) @Tr("Удалить")</button>
                 </form>
             </div>
         </article>
     }
     <a class="addr-add" href="/accounts/profile/addresses/add">
         <span class="addr-add-ico">@Icons.Get("plus", 22)</span>
-        <b>Добавить адрес</b>
-        <small>@(Model.Addresses.Count == 0 ? "Сохраните адрес, и он будет подставляться при заказе" : "Например, рабочий или адрес родителей")</small>
+        <b>@Tr("Добавить адрес")</b>
+        <small>@(Model.Addresses.Count == 0 ? Tr("Сохраните адрес, и он будет подставляться при заказе") : Tr("Например, рабочий или адрес родителей"))</small>
     </a>
 </div>
 </div>

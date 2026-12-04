@@ -119,11 +119,11 @@
         var yes = document.createElement('button');
         yes.type = 'button';
         yes.className = 'btn confirm-sheet-yes';
-        yes.textContent = form.getAttribute('data-confirm-yes') || 'Да';
+        yes.textContent = form.getAttribute('data-confirm-yes') || L('Да');
         var no = document.createElement('button');
         no.type = 'button';
         no.className = 'btn btn-outline confirm-sheet-no';
-        no.textContent = form.getAttribute('data-confirm-no') || 'Отмена';
+        no.textContent = form.getAttribute('data-confirm-no') || L('Отмена');
         actions.appendChild(yes);
         actions.appendChild(no);
         box.appendChild(actions);
@@ -198,13 +198,13 @@
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'pw-toggle';
-        btn.setAttribute('aria-label', 'Показать пароль');
+        btn.setAttribute('aria-label', L('Показать пароль'));
         btn.innerHTML = svg(eyeOff);
         btn.addEventListener('click', function () {
             var show = input.type === 'password';
             input.type = show ? 'text' : 'password';
             btn.innerHTML = svg(show ? eye : eyeOff);
-            btn.setAttribute('aria-label', show ? 'Скрыть пароль' : 'Показать пароль');
+            btn.setAttribute('aria-label', L(show ? 'Скрыть пароль' : 'Показать пароль'));
             input.focus();
         });
         wrap.appendChild(btn);

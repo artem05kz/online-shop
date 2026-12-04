@@ -19,13 +19,13 @@ public static class DeliveryPrices
     public static string CitySmallOrderFeeText => Format.Money(CitySmallOrderFee);
 
     /// <summary>Правило целиком: «500 ₸, от 7 000 ₸ бесплатно».</summary>
-    public static string CityRule => $"{CitySmallOrderFeeText}, от {CityMinimumText} бесплатно";
+    public static string CityRule => Texts.Tr("{0}, от {1} бесплатно", CitySmallOrderFeeText, CityMinimumText);
 
     /// <summary>«7 000 ₸» для текстов.</summary>
     public static string CityMinimumText => Format.Money(CityMinimum);
 
     /// <summary>Короткий текст условия для плиток и карточек.</summary>
-    public static string City => $"бесплатно от {CityMinimumText}";
+    public static string City => Texts.Tr("бесплатно от {0}", CityMinimumText);
 
     public const string Region = "от 10 000 ₸";
 

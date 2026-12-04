@@ -14,12 +14,15 @@
     // Заранее выбрана фасовка, которую кладёт в корзину кнопка на карточке: самая дешёвая из тех, что есть.
     var chosen = product.DefaultVariant;
     var canBuy = chosen is { InStock: true };
+    // Превью ссылки у товара своё (блок Head ниже), общую карточку сайта _Layout не выводит.
+    ViewData["OwnPreview"] = true;
 }
 @section Head {
     @{
         var siteUrl = $"{Context.Request.Scheme}://{Context.Request.Host}";
         var productUrl = siteUrl + Url.Product(product);
-        var ogImage = product.PrimaryImage is { } primary ? siteUrl + Media.Thumb(primary.ImagePath, Media.Large) : null;
+        // Без фото товара — общая карточка сайта, чтобы у ссылки всё равно была картинка.
+        var ogImage = product.PrimaryImage is { } primary ? siteUrl + Media.Thumb(primary.ImagePath, Media.Large) : siteUrl + Url.Content("~/img/og.jpg");
     }
     @* Один адрес у страницы товара для поисковиков, даже если её открыли с параметрами. *@
     <link rel="canonical" href="@productUrl">
@@ -28,16 +31,13 @@
     <meta property="og:title" content="@product.Name">
     <meta property="og:description" content="@ViewData["Description"]">
     <meta property="og:url" content="@productUrl">
-    @if (ogImage is not null)
-    {
-        <meta property="og:image" content="@ogImage">
-    }
+    <meta property="og:image" content="@ogImage">
     @Html.Raw(ProductMarkup.ScriptTag(product, productUrl, siteUrl, Model.Reviews))
 }
 <nav class="breadcrumbs">
-    <a asp-action="Home">Главная</a>
+    <a asp-action="Home">@Tr("Главная")</a>
     <span class="sep">/</span>
-    <a href="@Url.Category(product.Category)">@product.Category.Name</a>
+    <a href="@Url.Category(product.Category)">@Tr(product.Category.Name)</a>
 </nav>
 
 @{
@@ -49,7 +49,7 @@
         .Where(g => g.Count() > 1)
         .Select(g => g.MinBy(v => perUnit[v.Id]!.Value.Value)!.Id)
         .ToHashSet();
-    string UnitText(int id) => perUnit[id] is { } u ? $"{Format.Money(u.Value)} за 1 {u.Unit}" : "";
+    string UnitText(int id) => perUnit[id] is { } u ? Tr("{0} за 1 {1}", Format.Money(u.Value), u.Unit) : "";
     var text = ProductText.Split(product.Description);
 }
 @* Компьютерная версия: 12 колонок, две равные половины. Фото — колонки 1–6 и остаётся на месте при прокрутке, покупка — 7–12. *@
@@ -64,7 +64,7 @@
             <div class="gallery-thumbs">
                 @foreach (var image in images)
                 {
-                    <button type="button" class="gallery-thumb@(image == images[0] ? " active" : "")" data-src="@Media.Thumb(image.ImagePath, Media.Large)" aria-label="Другое фото">
+                    <button type="button" class="gallery-thumb@(image == images[0] ? " active" : "")" data-src="@Media.Thumb(image.ImagePath, Media.Large)" aria-label="@Tr("Другое фото")">
                         <img src="@Media.Thumb(image.ImagePath, Media.Small)" alt="">
                     </button>
                 }
@@ -74,10 +74,10 @@
 
     <div class="pp-info">
         <div class="pp-top">
-            <a class="pp-cat" href="@Url.Category(product.Category)">@brand.Name · @CategoryNames.Short(product.Category.Name)</a>
+            <a class="pp-cat" href="@Url.Category(product.Category)">@brand.Name · @Tr(CategoryNames.Short(product.Category.Name))</a>
             @if (product.IsHit)
             {
-                <span class="badge-hit pp-hit">@Icons.Get("star", 13) Хит продаж</span>
+                <span class="badge-hit pp-hit">@Icons.Get("star", 13) @Tr("Хит продаж")</span>
             }
         </div>
         <h1 class="pp-h1">@Typo.Text(product.Name)</h1>
@@ -86,7 +86,7 @@
             <p class="pp-meta-info">
                 @if (chosen is not null || packs.Count > 0)
                 {
-                    <span>арт. <span id="buy-article">@((chosen ?? packs[0]).Article)</span></span>
+                    <span>@Tr("арт.") <span id="buy-article">@((chosen ?? packs[0]).Article)</span></span>
                 }
                 @if (Model.AverageRating is { } avg)
                 {
@@ -94,7 +94,7 @@
                 }
                 else
                 {
-                    <a href="#reviews">Отзывов пока нет</a>
+                    <a href="#reviews">@Tr("Отзывов пока нет")</a>
                 }
             </p>
             <partial name="_FavoriteButton" model="new FavoriteButtonModel(product.Id, (await Favorites.IdsAsync()).Contains(product.Id), WithLabel: true)" />
@@ -102,13 +102,13 @@
 
         @if (packs.Count == 0)
         {
-            <p class="muted">Этого товара сейчас нет в продаже.</p>
+            <p class="muted">@Tr("Этого товара сейчас нет в продаже.")</p>
         }
         else
         {
             <form asp-controller="Cart" asp-action="AddSelected" method="post" class="buy-box pp-buy" id="buy-box">
                 <input type="hidden" name="next" value="@returnUrl">
-                <p class="buy-label">@(packs.Count > 1 ? "Выберите фасовку" : "Фасовка")</p>
+                <p class="buy-label">@Tr(packs.Count > 1 ? "Выберите фасовку" : "Фасовка")</p>
                 <div class="pack-options">
                     @foreach (var pack in packs)
                     {
@@ -120,15 +120,15 @@
                                    data-photo="@(pack.ImagePath is { Length: > 0 } packPhoto ? Media.Thumb(packPhoto, Media.Large) : "")">
                             @if (bestId.Contains(pack.Id))
                             {
-                                <span class="pack-best">Выгоднее</span>
+                                <span class="pack-best">@Tr("Выгоднее")</span>
                             }
                             <span class="pack-name">@(string.IsNullOrEmpty(pack.PackLabel) ? pack.Article : pack.PackLabel)</span>
-                            <span class="pack-price">@(pack.Price is { } price ? Format.Money(price) : "цена уточняется")</span>
+                            <span class="pack-price">@(pack.Price is { } price ? Format.Money(price) : Tr("цена уточняется"))</span>
                             @if (packs.Count > 1 && perUnit[pack.Id] is not null)
                             {
                                 <span class="pack-unit">@UnitText(pack.Id)</span>
                             }
-                            <span class="pack-stock">@(pack.InStock ? $"в наличии {pack.AvailableQty} шт." : "нет в наличии")</span>
+                            <span class="pack-stock">@(pack.InStock ? Tr("в наличии {0} шт.", pack.AvailableQty) : Tr("нет в наличии"))</span>
                         </label>
                     }
                 </div>
@@ -144,13 +144,13 @@
                             }
                         </div>
                         <span class="qty">
-                            <button type="button" data-qty="minus" aria-label="Меньше">−</button>
-                            <input type="number" name="quantity" value="1" min="1" max="@chosen!.AvailableQty" id="buy-qty" aria-label="Количество">
-                            <button type="button" data-qty="plus" aria-label="Больше">+</button>
+                            <button type="button" data-qty="minus" aria-label="@Tr("Меньше")">−</button>
+                            <input type="number" name="quantity" value="1" min="1" max="@chosen!.AvailableQty" id="buy-qty" aria-label="@Tr("Количество")">
+                            <button type="button" data-qty="plus" aria-label="@Tr("Больше")">+</button>
                         </span>
                     </div>
-                    <button class="btn btn-block pp-cart" type="submit">@Icons.Get("cart", 20) В корзину</button>
-                    <p class="buy-stock" id="buy-stock">В наличии: @chosen!.AvailableQty шт.</p>
+                    <button class="btn btn-block pp-cart" type="submit">@Icons.Get("cart", 20) @Tr("В корзину")</button>
+                    <p class="buy-stock" id="buy-stock" data-tpl="@Tr("В наличии: {0} шт.", "#")">@Tr("В наличии: {0} шт.", chosen!.AvailableQty)</p>
                     @* Телефон (26.11): когда основная кнопка ушла из виду, внизу экрана панель с ценой и «В корзину».
                        Кнопка панели отправляет эту же форму (атрибут form), выбранная фасовка и количество те же. *@
                     <div class="pp-sticky" id="pp-sticky" hidden>
@@ -158,20 +158,20 @@
                             <b id="sticky-price">@Format.Money(chosen!.Price!.Value)</b>
                             <span id="sticky-pack">@(string.IsNullOrEmpty(chosen.PackLabel) ? chosen.Article : chosen.PackLabel)</span>
                         </div>
-                        <button class="btn pp-sticky-btn" type="submit" form="buy-box">@Icons.Get("cart", 18) В корзину</button>
+                        <button class="btn pp-sticky-btn" type="submit" form="buy-box">@Icons.Get("cart", 18) @Tr("В корзину")</button>
                     </div>
                 }
                 else
                 {
-                    <p class="buy-note">@(chosen is null ? "Цена уточняется, позвоните в магазин." : "Сейчас нет в наличии. Добавьте товар в избранное, и мы напишем на почту, когда он появится.")</p>
+                    <p class="buy-note">@Tr(chosen is null ? "Цена уточняется, позвоните в магазин." : "Сейчас нет в наличии. Добавьте товар в избранное, и мы напишем на почту, когда он появится.")</p>
                 }
             </form>
         }
 
         <ul class="pp-perks">
-            <li>@Icons.Get("truck", 20)<span><b>Доставка по Актау @DeliveryPrices.City</b>Если заказ меньше, доставка @DeliveryPrices.CitySmallOrderFeeText. По области @DeliveryPrices.Region</span></li>
-            <li>@Icons.Get("check", 20)<span><b>Оплата при получении</b>Наличными или картой, а также по счёту Kaspi</span></li>
-            <li>@Icons.Get("star", 20)<span><b>Оригинальная продукция</b>Официальный дилер @brand.Name</span></li>
+            <li>@Icons.Get("truck", 20)<span><b>@Tr("Доставка по Актау {0}", DeliveryPrices.City)</b>@Tr("Если заказ меньше, доставка {0}. По области {1}", DeliveryPrices.CitySmallOrderFeeText, Tr(DeliveryPrices.Region))</span></li>
+            <li>@Icons.Get("check", 20)<span><b>@Tr("Оплата при получении")</b>@Tr("Наличными или картой, а также по счёту Kaspi")</span></li>
+            <li>@Icons.Get("star", 20)<span><b>@Tr("Оригинальная продукция")</b>@Tr("Официальный дилер {0}", brand.Name)</span></li>
         </ul>
     </div>
 </div>
@@ -179,14 +179,14 @@
 @* Описание (колонки 1–6) и характеристики (7–12) — ровно под фото и покупкой. *@
 <div class="pp-details">
     <section class="pp-desc" aria-labelledby="desc-title">
-        <h2 id="desc-title">Описание</h2>
+        <h2 id="desc-title">@Tr("Описание")</h2>
         @if (text.Intro.Length > 0)
         {
             <div class="prose">@text.Intro</div>
         }
         @if (text.Steps.Count > 0)
         {
-            <h3 class="pp-howto">Способ применения</h3>
+            <h3 class="pp-howto">@Tr("Способ применения")</h3>
             <ol class="pp-steps">
                 @foreach (var step in text.Steps)
                 {
@@ -200,22 +200,22 @@
         }
         @if (text.Intro.Length == 0 && text.Steps.Count == 0)
         {
-            <p class="muted">Описание скоро появится. Подробности подскажет менеджер.</p>
+            <p class="muted">@Tr("Описание скоро появится. Подробности подскажет менеджер.")</p>
         }
     </section>
     <aside class="pp-specs" aria-labelledby="specs-title">
-        <h2 id="specs-title">Характеристики</h2>
+        <h2 id="specs-title">@Tr("Характеристики")</h2>
         <ul class="spec-list">
-            <li><span>Бренд</span><span>@brand.Name</span></li>
-            <li><span>Раздел</span><span><a href="@Url.Category(product.Category)">@product.Category.Name</a></span></li>
+            <li><span>@Tr("Бренд")</span><span>@brand.Name</span></li>
+            <li><span>@Tr("Раздел")</span><span><a href="@Url.Category(product.Category)">@Tr(product.Category.Name)</a></span></li>
             @if (!string.IsNullOrEmpty(product.Ph))
             {
-                <li><span>Кислотность</span><span>@product.Ph</span></li>
+                <li><span>@Tr("Кислотность")</span><span>@product.Ph</span></li>
             }
             @if (packs.Count > 0)
             {
-                <li><span>Фасовки</span><span>@string.Join(", ", packs.Select(v => v.PackLabel).Where(l => !string.IsNullOrEmpty(l)))</span></li>
-                <li><span>Артикулы</span><span>@string.Join(", ", packs.Select(v => v.Article))</span></li>
+                <li><span>@Tr("Фасовки")</span><span>@string.Join(", ", packs.Select(v => v.PackLabel).Where(l => !string.IsNullOrEmpty(l)))</span></li>
+                <li><span>@Tr("Артикулы")</span><span>@string.Join(", ", packs.Select(v => v.Article))</span></li>
             }
         </ul>
     </aside>
@@ -225,26 +225,26 @@
     @{
         var mine = Model.MyReview;
         var justSent = TempData["ReviewSent"] is true;
-        string[] ratingWords = ["", "Плохо", "Так себе", "Нормально", "Хорошо", "Отлично"];
+        string[] ratingWords = ["", Tr("Плохо"), Tr("Так себе"), Tr("Нормально"), Tr("Хорошо"), Tr("Отлично")];
     }
     <div class="pr-list">
         <div class="section-head">
-            <h2>Отзывы</h2>
+            <h2>@Tr("Отзывы")</h2>
             @if (Model.AverageRating is { } average)
             {
-                <span class="rating-sum"><partial name="_Stars" model="(int)Math.Round(average)" /> @average.ToString("0.0") из 5, @Model.Reviews.Count @Plural.Choose(Model.Reviews.Count, "отзыв", "отзыва", "отзывов")</span>
+                <span class="rating-sum"><partial name="_Stars" model="(int)Math.Round(average)" /> @Tr("{0} из 5", average.ToString("0.0")), @Model.Reviews.Count @Plural.Choose(Model.Reviews.Count, "отзыв", "отзыва", "отзывов")</span>
             }
         </div>
         @if (Model.Reviews.Count == 0)
         {
-            <p class="muted">Отзывов пока нет.</p>
+            <p class="muted">@Tr("Отзывов пока нет.")</p>
         }
         @foreach (var review in Model.Reviews)
         {
             <article class="review">
                 <div class="review-head">
                     <partial name="_Stars" model="review.Rating" />
-                    <b>@(review.User.FirstName.Length > 0 ? review.User.FirstName : "Покупатель")</b>
+                    <b>@(review.User.FirstName.Length > 0 ? review.User.FirstName : Tr("Покупатель"))</b>
                     <span class="muted">@Format.ToLocal(review.CreatedAt).ToString("dd.MM.yyyy")</span>
                 </div>
                 @if (review.Text.Length > 0)
@@ -255,7 +255,7 @@
         }
         @if (!Model.CanReview && !(User.Identity?.IsAuthenticated ?? false))
         {
-            <p class="muted pr-login">Купили этот товар? <a href="@ShopUrls.Login?ReturnUrl=@Uri.EscapeDataString(Context.Request.Path + "#reviews")">Войдите</a>, чтобы оставить отзыв.</p>
+            <p class="muted pr-login">@Tr("Купили этот товар?") <a href="@ShopUrls.Login?ReturnUrl=@Uri.EscapeDataString(Context.Request.Path + "#reviews")">@Tr("Войдите")</a>@Tr(", чтобы оставить отзыв.")</p>
         }
     </div>
 
@@ -275,8 +275,8 @@
                 <div class="pr-status @(justSent ? "is-new" : "")" role="@(justSent ? "status" : null)">
                     <span class="pr-status-ico">@Icons.Get(mine.Status == ReviewStatus.Rejected ? "clock" : "check", 22)</span>
                     <div>
-                        <h3>@title</h3>
-                        <p>@note</p>
+                        <h3>@Tr(title)</h3>
+                        <p>@Tr(note)</p>
                     </div>
                     <div class="pr-status-mine">
                         <partial name="_Stars" model="mine.Rating" />
@@ -291,30 +291,30 @@
             @if (mine is not null)
             {
                 @:<details class="pr-edit">
-                @:<summary class="btn btn-outline">Изменить отзыв</summary>
+                @:<summary class="btn btn-outline">@Tr("Изменить отзыв")</summary>
             }
             @* asp-controller и asp-action, а не action="...": только так форма получает защитный токен. *@
             <form class="review-form pr-form" method="post" asp-controller="Reviews" asp-action="Save" asp-route-productId="@product.Id">
-                <h3>@(mine is null ? "Ваш отзыв" : "Изменить ваш отзыв")</h3>
+                <h3>@Tr(mine is null ? "Ваш отзыв" : "Изменить ваш отзыв")</h3>
                 <fieldset class="star-input">
-                    <legend>Ваша оценка</legend>
+                    <legend>@Tr("Ваша оценка")</legend>
                     <div class="star-row">
                         @for (var star = 5; star >= 1; star--)
                         {
                             <input type="radio" id="star-@star" name="rating" value="@star" checked="@(mine?.Rating == star)" required>
-                            <label for="star-@star" title="@ratingWords[star]" data-word="@ratingWords[star]">@Icons.Get("star", 34)<span class="visually-hidden">@star из 5</span></label>
+                            <label for="star-@star" title="@ratingWords[star]" data-word="@ratingWords[star]">@Icons.Get("star", 34)<span class="visually-hidden">@Tr("{0} из 5", star)</span></label>
                         }
                     </div>
                     <span class="star-word" aria-hidden="true"></span>
                 </fieldset>
-                <label class="visually-hidden" for="review-text">Текст отзыва</label>
+                <label class="visually-hidden" for="review-text">@Tr("Текст отзыва")</label>
                 <div class="pr-text">
                     <textarea id="review-text" name="text" rows="5" maxlength="@Review.MaxTextLength"
-                              placeholder="Как средство показало себя в деле? Что понравилось, а что нет">@mine?.Text</textarea>
+                              placeholder="@Tr("Как средство показало себя в деле? Что понравилось, а что нет")">@mine?.Text</textarea>
                     <span class="pr-count" data-for="review-text"><span>@(mine?.Text.Length ?? 0)</span> / @Review.MaxTextLength</span>
                 </div>
-                <button class="btn pr-send" type="submit">Отправить отзыв</button>
-                <p class="pr-hint">Отзыв появится на сайте после проверки менеджером.</p>
+                <button class="btn pr-send" type="submit">@Tr("Отправить отзыв")</button>
+                <p class="pr-hint">@Tr("Отзыв появится на сайте после проверки менеджером.")</p>
             </form>
             @if (mine is not null)
             {
@@ -327,7 +327,7 @@
 @if (Model.Related.Count > 0)
 {
     <section class="section">
-        <div class="section-head"><h2>Похожие товары</h2></div>
+        <div class="section-head"><h2>@Tr("Похожие товары")</h2></div>
         <div class="product-grid">
             @foreach (var related in Model.Related)
             {
@@ -341,7 +341,7 @@
 {
     @* С этим покупают (24.11): из тех же заказов, а пока заказов мало — хиты других разделов. *@
     <section class="section">
-        <div class="section-head"><h2>С этим покупают</h2></div>
+        <div class="section-head"><h2>@Tr("С этим покупают")</h2></div>
         <div class="product-grid">
             @foreach (var item in Model.BoughtWith)
             {
@@ -354,7 +354,7 @@
 @if (Model.Recent.Count > 0)
 {
     <section class="section">
-        <div class="section-head"><h2>Вы недавно смотрели</h2></div>
+        <div class="section-head"><h2>@Tr("Вы недавно смотрели")</h2></div>
         <div class="product-grid">
             @foreach (var item in Model.Recent)
             {
@@ -386,7 +386,7 @@
                 }
                 if (unit) unit.textContent = radio.getAttribute('data-unit') || '';
                 var available = parseInt(radio.getAttribute('data-available'), 10);
-                if (stock) stock.textContent = 'В наличии: ' + available + ' шт.';
+                if (stock) stock.textContent = stock.getAttribute('data-tpl').replace('#', available);
                 if (qty) {
                     qty.max = available;
                     if (parseInt(qty.value, 10) > available) qty.value = available;

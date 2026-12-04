@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using OnlineShop.Web.Infrastructure;
 using OnlineShop.Web.Models;
@@ -17,6 +18,7 @@ public class CatalogFilter
 
     public static readonly IReadOnlyList<SortOption> SortOptions =
     [
+        // Подписи переводятся при выводе (Tr в _CategoryNav.cshtml).
         new("name", "По названию"),
         new("price_asc", "Сначала дешевле"),
         new("price_desc", "Сначала дороже"),
@@ -90,11 +92,21 @@ public static class CatalogQuery
     {
         foreach (var word in query.ToLowerInvariant().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
         {
-            var needle = word;
-            products = products.Where(p =>
-                SqliteFunctions.Lower(p.Name).Contains(needle)
-                || SqliteFunctions.Lower(p.Description).Contains(needle)
-                || p.Variants.Any(v => SqliteFunctions.Lower(v.Article).Contains(needle)));
+            // «стекл|стекол»: подходит любой вариант (так приходят казахские слова, переведённые KazakhSearch).
+            Expression<Func<Product, bool>>? any = null;
+            foreach (var needle in word.Split('|', StringSplitOptions.RemoveEmptyEntries).Take(6))
+            {
+                Expression<Func<Product, bool>> one = p =>
+                    SqliteFunctions.Lower(p.Name).Contains(needle)
+                    || SqliteFunctions.Lower(p.Description).Contains(needle)
+                    || p.Variants.Any(v => SqliteFunctions.Lower(v.Article).Contains(needle));
+                any = any is null ? one : Expression.Lambda<Func<Product, bool>>(
+                    Expression.OrElse(any.Body, Expression.Invoke(one, any.Parameters[0])), any.Parameters[0]);
+            }
+            if (any is not null)
+            {
+                products = products.Where(any);
+            }
         }
         return products;
     }

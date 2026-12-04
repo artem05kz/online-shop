@@ -1,7 +1,7 @@
 @model CheckoutViewModel
 @using System.Text.Json
 @{
-    ViewData["Title"] = "Оформление заказа";
+    ViewData["Title"] = Tr("Оформление заказа");
     // Данные сохранённых адресов для подстановки в поля, ключ это номер адреса в списке.
     var addressData = Model.Addresses.ToDictionary(
         a => a.Id.ToString(),
@@ -13,11 +13,11 @@
 *@
 <partial name="_CheckoutSteps" model="2" />
 <div class="co-head">
-    <h1>Оформление заказа</h1>
+    <h1>@Tr("Оформление заказа")</h1>
     @if (User.Identity?.IsAuthenticated != true)
     {
         @* Регистрация не нужна: достаточно имени и телефона. Вход — только для тех, кто хочет историю заказов. *@
-        <p class="co-guest">Без регистрации, нужны только имя и телефон. <span class="co-guest-login">Есть аккаунт? <a href="@ShopUrls.Login?returnUrl=@Uri.EscapeDataString("/orders/checkout")">Войти</a></span></p>
+        <p class="co-guest">@Tr("Без регистрации, нужны только имя и телефон.") <span class="co-guest-login">@Tr("Есть аккаунт?") <a href="@ShopUrls.Login?returnUrl=@Uri.EscapeDataString("/orders/checkout")">@Tr("Войти")</a></span></p>
     }
 </div>
 
@@ -26,39 +26,39 @@
     <div class="co">
         <div class="co-main">
             <section class="co-card co-section">
-                <h2><span class="co-num">1</span>Как получить заказ</h2>
+                <h2><span class="co-num">1</span>@Tr("Как получить заказ")</h2>
                 <div class="delivery-choice">
                     <label class="choice-tile">
                         <input type="radio" name="Form.IsPickup" value="false" checked="@(!Model.Form.IsPickup)">
                         <span class="choice-ico">@Icons.Get("truck", 22)</span>
-                        <span><b>Доставка</b><span class="muted">По Актау @DeliveryPrices.CityRule<br>По области @DeliveryPrices.Region</span></span>
+                        <span><b>@Tr("Доставка")</b><span class="muted">@Tr("По Актау {0}", DeliveryPrices.CityRule)<br>@Tr("По области {0}", Tr(DeliveryPrices.Region))</span></span>
                     </label>
                     @if (Model.PickupStores.Count > 0)
                     {
                         <label class="choice-tile">
                             <input type="radio" name="Form.IsPickup" value="true" checked="@Model.Form.IsPickup">
                             <span class="choice-ico">@Icons.Get("pin", 22)</span>
-                            <span><b>Самовывоз</b><span class="muted">Заберу в магазине</span></span>
+                            <span><b>@Tr("Самовывоз")</b><span class="muted">@Tr("Заберу в магазине")</span></span>
                         </label>
                     }
                 </div>
             </section>
 
             <section class="co-card co-section" id="delivery-block">
-                <h2><span class="co-num">2</span>Адрес доставки</h2>
+                <h2><span class="co-num">2</span>@Tr("Адрес доставки")</h2>
                 @if (Model.Addresses.Count > 0)
                 {
                     <div class="form-row">
                         <label asp-for="Form.SavedAddressId"></label>
                         <select class="select" asp-for="Form.SavedAddressId">
-                            <option value="">Ввести новый адрес</option>
+                            <option value="">@Tr("Ввести новый адрес")</option>
                             @foreach (var address in Model.Addresses)
                             {
                                 <option value="@address.Id">@(string.IsNullOrEmpty(address.Label) ? address.ShortText : $"{address.Label}: {address.ShortText}")</option>
                             }
                         </select>
                         <span class="errorlist" asp-validation-for="Form.SavedAddressId"></span>
-                        <span class="help">Выберите сохранённый адрес или заполните поля ниже вручную.</span>
+                        <span class="help">@Tr("Выберите сохранённый адрес или заполните поля ниже вручную.")</span>
                     </div>
                 }
                 <div class="co-fields co-fields-addr">
@@ -69,7 +69,7 @@
                     </div>
                     <div class="form-row">
                         <label asp-for="Form.StreetAndDetails"></label>
-                        <input class="field" asp-for="Form.StreetAndDetails" placeholder="Микрорайон, дом, квартира">
+                        <input class="field" asp-for="Form.StreetAndDetails" placeholder="@Tr("Микрорайон, дом, квартира")">
                         <span class="errorlist" asp-validation-for="Form.StreetAndDetails"></span>
                     </div>
                 </div>
@@ -78,7 +78,7 @@
             @if (Model.PickupStores.Count > 0)
             {
                 <section class="co-card co-section" id="pickup-block">
-                    <h2><span class="co-num">2</span>Где забрать</h2>
+                    <h2><span class="co-num">2</span>@Tr("Где забрать")</h2>
                     <div class="pickup-list">
                         @foreach (var store in Model.PickupStores)
                         {
@@ -89,23 +89,23 @@
                                     <b>@store.Address.Replace($"г. {store.City}, ", "")</b>
                                     @if (store.WorkingHours.Length > 0)
                                     {
-                                        <span class="muted">@store.WorkingHours@(store.LunchHours.Length > 0 ? $", обед {store.LunchHours}" : "")</span>
+                                        <span class="muted">@Hours(store.WorkingHours)@(store.LunchHours.Length > 0 ? Tr(", обед {0}", store.LunchHours) : "")</span>
                                     }
                                     @if (everyDay)
                                     {
-                                        <span class="visit-badge">Без выходных</span>
+                                        <span class="visit-badge">@Tr("Без выходных")</span>
                                     }
                                 </span>
                             </label>
                         }
                     </div>
                     <span class="errorlist" asp-validation-for="Form.PickupStoreId"></span>
-                    <p class="co-hint">Сообщим, когда заказ будет собран. Оплата в магазине наличными или картой, или по счёту Kaspi.</p>
+                    <p class="co-hint">@Tr("Сообщим, когда заказ будет собран. Оплата в магазине наличными или картой, или по счёту Kaspi.")</p>
                 </section>
             }
 
             <section class="co-card co-section">
-                <h2><span class="co-num">3</span>Получатель</h2>
+                <h2><span class="co-num">3</span>@Tr("Получатель")</h2>
                 <div class="co-fields">
                     <div class="form-row">
                         <label asp-for="Form.ContactName"></label>
@@ -120,21 +120,21 @@
                 </div>
                 <div class="form-row">
                     <label asp-for="Form.Comment"></label>
-                    <textarea class="field" asp-for="Form.Comment" rows="3" maxlength="@CheckoutForm.MaxComment" placeholder="Например: позвонить за час до доставки"></textarea>
+                    <textarea class="field" asp-for="Form.Comment" rows="3" maxlength="@CheckoutForm.MaxComment" placeholder="@Tr("Например: позвонить за час до доставки")"></textarea>
                     <span class="errorlist" asp-validation-for="Form.Comment"></span>
                 </div>
             </section>
 
             @* Способ оплаты (28.11.2026). Сайт деньги не принимает: это пожелание покупателя, менеджер видит его в Telegram. *@
             <section class="co-card co-section">
-                <h2><span class="co-num">4</span>Оплата</h2>
+                <h2><span class="co-num">4</span>@Tr("Оплата")</h2>
                 <div class="delivery-choice pay-choice">
                     @foreach (var (method, icon) in new[] { (PaymentMethod.Cash, "wallet"), (PaymentMethod.Card, "card"), (PaymentMethod.KaspiInvoice, "send") })
                     {
                         <label class="choice-tile">
                             <input type="radio" name="Form.PaymentMethod" value="@method" checked="@(Model.Form.PaymentMethod == method)">
                             <span class="choice-ico">@Icons.Get(icon, 22)</span>
-                            <span><b>@method.Label()</b><span class="muted">@method.Hint()</span></span>
+                            <span><b>@Tr(method.Label())</b><span class="muted">@Tr(method.Hint())</span></span>
                         </label>
                     }
                 </div>
@@ -143,7 +143,7 @@
 
         <aside class="co-side">
             <div class="co-card">
-                <h2>Ваш заказ</h2>
+                <h2>@Tr("Ваш заказ")</h2>
                 <ul class="co-items">
                     @foreach (var line in Model.Cart.Lines)
                     {
@@ -152,7 +152,7 @@
                             <span class="co-item-thumb"><img src="@Media.PhotoUrl(product, line.Variant, Media.Small)" alt=""></span>
                             <span class="co-item-text">
                                 <span class="co-item-name">@product.Name</span>
-                                <span class="muted">@(string.IsNullOrEmpty(line.Variant.PackLabel) ? "" : $"{line.Variant.PackLabel} · ")@line.Quantity шт.</span>
+                                <span class="muted">@(string.IsNullOrEmpty(line.Variant.PackLabel) ? "" : $"{line.Variant.PackLabel} · ")@Tr("{0} шт.", line.Quantity)</span>
                             </span>
                             <span class="co-item-sum">@Format.Money(line.Subtotal)</span>
                         </li>
@@ -165,22 +165,22 @@
                     var deliveryCity = !Model.Form.IsPickup && DeliveryPrices.IsCity(Model.Form.City);
                     var cityFee = DeliveryPrices.CityFee(goods);
                 }
-                <div class="summary-row"><span>Товары</span><span>@Format.Money(goods)</span></div>
-                <div class="summary-row" id="co-delivery-row"><span>Доставка</span><span id="co-delivery" data-region="@DeliveryPrices.Region">@(Model.Form.IsPickup ? "бесплатно" : deliveryCity ? (cityFee == 0 ? "бесплатно" : Format.Money(cityFee)) : DeliveryPrices.Region)</span></div>
-                <div class="summary-row total"><span>К оплате</span><span id="co-total" data-goods="@goods.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-min="@DeliveryPrices.CityMinimum.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-fee="@DeliveryPrices.CitySmallOrderFee.ToString(System.Globalization.CultureInfo.InvariantCulture)">@Format.Money(deliveryCity ? goods + cityFee : goods)</span></div>
-                <p class="summary-hint" id="co-city-hint" hidden="@(!deliveryCity || cityFee == 0)">Доставка по Актау @DeliveryPrices.CityRule.</p>
-                <p class="summary-hint" id="co-region-hint" hidden="@(Model.Form.IsPickup || deliveryCity)">Доставка по области @DeliveryPrices.Region, точную сумму назовёт менеджер.</p>
+                <div class="summary-row"><span>@Tr("Товары")</span><span>@Format.Money(goods)</span></div>
+                <div class="summary-row" id="co-delivery-row"><span>@Tr("Доставка")</span><span id="co-delivery" data-region="@Tr(DeliveryPrices.Region)">@(Model.Form.IsPickup ? Tr("бесплатно") : deliveryCity ? (cityFee == 0 ? Tr("бесплатно") : Format.Money(cityFee)) : Tr(DeliveryPrices.Region))</span></div>
+                <div class="summary-row total"><span>@Tr("К оплате")</span><span id="co-total" data-goods="@goods.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-min="@DeliveryPrices.CityMinimum.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-fee="@DeliveryPrices.CitySmallOrderFee.ToString(System.Globalization.CultureInfo.InvariantCulture)">@Format.Money(deliveryCity ? goods + cityFee : goods)</span></div>
+                <p class="summary-hint" id="co-city-hint" hidden="@(!deliveryCity || cityFee == 0)">@Tr("Доставка по Актау {0}.", DeliveryPrices.CityRule)</p>
+                <p class="summary-hint" id="co-region-hint" hidden="@(Model.Form.IsPickup || deliveryCity)">@Tr("По области доставка {0}, точную сумму назовёт менеджер", Tr(DeliveryPrices.Region)).</p>
                 @if (Model.NeedsConsent)
                 {
                     <partial name="_PrivacyConsent" model="@("Form.AcceptPrivacy")" />
                     <span class="errorlist" asp-validation-for="Form.AcceptPrivacy"></span>
                 }
-                <button class="btn co-cta" type="submit">Подтвердить заказ</button>
+                <button class="btn co-cta" type="submit">@Tr("Подтвердить заказ")</button>
                 <ul class="co-notes">
-                    <li>@Icons.Get("check", 16) Оплата наличными или картой при получении, или по счёту Kaspi</li>
-                    <li>@Icons.Get("phone", 16) Менеджер свяжется, только если нужно что-то уточнить</li>
+                    <li>@Icons.Get("check", 16) @Tr("Оплата наличными или картой при получении, или по счёту Kaspi")</li>
+                    <li>@Icons.Get("phone", 16) @Tr("Менеджер свяжется, только если нужно что-то уточнить")</li>
                 </ul>
-                <a class="co-edit" asp-controller="Cart" asp-action="Index">Изменить корзину</a>
+                <a class="co-edit" asp-controller="Cart" asp-action="Index">@Tr("Изменить корзину")</a>
             </div>
         </aside>
     </div>
@@ -215,7 +215,7 @@
             var goods = parseFloat(totalEl.dataset.goods), min = parseFloat(totalEl.dataset.min);
             var fee = goods >= min ? 0 : parseFloat(totalEl.dataset.fee);
             var sum = goods + (!isPickup && inCity ? fee : 0);
-            deliveryEl.textContent = isPickup || (inCity && fee === 0) ? 'бесплатно' : inCity ? money.format(fee) + ' ₸' : deliveryEl.dataset.region;
+            deliveryEl.textContent = isPickup || (inCity && fee === 0) ? L('бесплатно') : inCity ? money.format(fee) + ' ₸' : deliveryEl.dataset.region;
             totalEl.textContent = money.format(sum) + ' ₸';
             regionHint.hidden = isPickup || inCity;
             cityHint.hidden = isPickup || !inCity || fee === 0;
@@ -233,7 +233,7 @@
         var consent = box.closest('.consent');
         var note = document.createElement('p');
         note.className = 'consent-error';
-        note.textContent = 'Отметьте согласие на обработку данных, без него мы не можем принять заказ.';
+        note.textContent = L('Отметьте согласие на обработку данных, без него мы не можем принять заказ.');
         note.hidden = true;
         consent.after(note);
         box.form.addEventListener('submit', function (e) {

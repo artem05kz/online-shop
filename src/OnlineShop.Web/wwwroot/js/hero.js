@@ -87,7 +87,7 @@
         pauseBtn.addEventListener('click', function () {
             stopped = !stopped;
             pauseBtn.classList.toggle('is-paused', stopped);
-            pauseBtn.setAttribute('aria-label', stopped ? 'Включить смену слайдов' : 'Остановить смену слайдов');
+            pauseBtn.setAttribute('aria-label', L(stopped ? 'Включить смену слайдов' : 'Остановить смену слайдов'));
             start();
         });
         root.addEventListener('mouseenter', function () { hovering = true; stop(); });

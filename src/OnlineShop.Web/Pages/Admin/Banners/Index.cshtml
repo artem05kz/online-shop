@@ -63,6 +63,7 @@
             var product = sc.Product;
             var index = Model.Slides.IndexOf(sc);
             var (icon, state) = !slide.IsActive ? ("eye-off", "Выключен")
+                : slide.IsLinkSlide ? (sc.Position is null ? ("alert", "Нет ссылки, слайд не показывается") : ("check", $"На сайте · {sc.Position}-й · ссылка {slide.LinkUrl}"))
                 : product is null ? ("alert", "Товар скрыт, слайд не показывается")
                 : ("check", $"На сайте · {sc.Position}-й");
             <li class="ps-card@(sc.Position is null ? " is-off" : "")">

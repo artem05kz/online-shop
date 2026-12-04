@@ -114,6 +114,21 @@ public class StorefrontTests : IClassFixture<StorefrontTests.ShopFactory>
         return client;
     }
 
+    [Fact]
+    public async Task Link_preview_card_on_pages_and_product_keeps_its_own()
+    {
+        // Ссылка на главную в мессенджере: карточка сайта og.jpg 1200×630.
+        var html = await Page(Client(), "/");
+        Assert.Contains("<meta property=\"og:image\" content=\"http://localhost/img/og.jpg\">", html);
+        Assert.Contains("<meta property=\"og:type\" content=\"website\">", html);
+
+        // Ссылка на товар: его название и фото, общей карточки и второго og:image нет.
+        html = await Page(Client(), "/product/шампунь-тест");
+        Assert.Contains("<meta property=\"og:type\" content=\"product\">", html);
+        Assert.Equal(1, html.Split("property=\"og:image\"").Length - 1);
+        Assert.DoesNotContain("og:type\" content=\"website", html);
+    }
+
     [Theory]
     [InlineData("/")]
     [InlineData("/search?q=шампунь")]
@@ -449,6 +464,78 @@ public class StorefrontTests : IClassFixture<StorefrontTests.ShopFactory>
 
     [Fact]
     public async Task Hero_shows_only_slides_whose_product_is_on_sale()
+    {
+        // Слайд мойки (без товара) добавляет миграция WashSlideRow; в этом тесте он выключен, чтобы проверить слайды с товаром.
+        SetLinkSlidesActive(false);
+        try
+        {
+            await Hero_product_slides();
+        }
+        finally
+        {
+            SetLinkSlidesActive(true);
+        }
+    }
+
+    [Fact]
+    public async Task Hero_link_slide_without_product_leads_to_its_page()
+    {
+        // Слайд записи на мойку есть сразу после миграции: без цены, кнопка «Записаться» ведёт на /wash.
+        var html = await Page(Client(), "/");
+        Assert.Contains("hero-slide--link", html);
+        Assert.Contains("img/hero/wash.webp", html);
+        Assert.Contains("href=\"/wash\">Записаться</a>", html);
+
+        // Небезопасная ссылка — слайда на сайте нет.
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ShopDbContext>();
+            db.ProductSlides.Single(s => s.ProductId == null).LinkUrl = "javascript:alert(1)";
+            db.SaveChanges();
+        }
+        try
+        {
+            html = await Page(Client(), "/");
+            Assert.DoesNotContain("hero-slide--link", html);
+            Assert.DoesNotContain("javascript:", html);
+        }
+        finally
+        {
+            using var scope = _factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<ShopDbContext>();
+            db.ProductSlides.Single(s => s.ProductId == null).LinkUrl = "/wash";
+            db.SaveChanges();
+        }
+    }
+
+    [Fact]
+    public async Task Cookie_bar_shows_until_visitor_agrees()
+    {
+        // Плашка внизу со ссылкой на раздел о куки в политике; после «Понятно» браузер хранит cookie-ok и плашки нет.
+        var html = await Page(Client(), "/");
+        Assert.Contains("class=\"cookie-bar\"", html);
+        Assert.Contains("href=\"/privacy#p8\"", html);
+        Assert.Contains("js/cookie_bar.js", html);
+
+        var agreed = Client();
+        agreed.DefaultRequestHeaders.Add("Cookie", "cookie-ok=1");
+        html = await Page(agreed, "/");
+        Assert.DoesNotContain("cookie-bar", html);
+        Assert.DoesNotContain("cookie_bar.js", html);
+    }
+
+    private void SetLinkSlidesActive(bool active)
+    {
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ShopDbContext>();
+        foreach (var slide in db.ProductSlides.Where(s => s.ProductId == null))
+        {
+            slide.IsActive = active;
+        }
+        db.SaveChanges();
+    }
+
+    private async Task Hero_product_slides()
     {
         // Слайдов нет: первого экрана нет, страница открывается как раньше.
         Assert.DoesNotContain("class=\"hero\"", await Page(Client(), "/"));

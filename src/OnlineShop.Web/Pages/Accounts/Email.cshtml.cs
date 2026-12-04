@@ -44,7 +44,7 @@ public class EmailModel(UserManager<ApplicationUser> users, SignInManager<Applic
         ModelState.Remove(nameof(Code));
         if (ModelState.IsValid && await mail.IsTakenAsync(NewEmail!, user.Id))
         {
-            ModelState.AddModelError(nameof(NewEmail), "Эта почта уже привязана к другому аккаунту.");
+            ModelState.AddModelError(nameof(NewEmail), Texts.Tr("Эта почта уже привязана к другому аккаунту."));
         }
         if (!ModelState.IsValid)
         {
@@ -58,7 +58,7 @@ public class EmailModel(UserManager<ApplicationUser> users, SignInManager<Applic
             // проверка отметки выкинула бы покупателя из аккаунта.
             await signIn.RefreshSignInAsync(user);
             await mail.SendConfirmationCodeAsync(user);
-            TempData.Flash($"Отправили код на {user.Email}. Письмо приходит за минуту, проверьте и папку «Спам».", FlashLevel.Info);
+            TempData.Flash(Texts.Tr("Отправили код на {0}. Письмо приходит за минуту, проверьте и папку «Спам».", user.Email), FlashLevel.Info);
         }
         return RedirectToPage(new { ReturnUrl });
     }
@@ -69,7 +69,7 @@ public class EmailModel(UserManager<ApplicationUser> users, SignInManager<Applic
         if (user.Email is not null && !user.EmailConfirmed)
         {
             await mail.SendConfirmationCodeAsync(user);
-            TempData.Flash($"Отправили новый код на {user.Email}.", FlashLevel.Info);
+            TempData.Flash(Texts.Tr("Отправили новый код на {0}.", user.Email), FlashLevel.Info);
         }
         return RedirectToPage(new { ReturnUrl });
     }
@@ -81,7 +81,7 @@ public class EmailModel(UserManager<ApplicationUser> users, SignInManager<Applic
         var code = new string((Code ?? "").Where(char.IsAsciiDigit).ToArray());
         if (user.Email is null || code.Length == 0 || !(await users.ConfirmEmailAsync(user, code)).Succeeded)
         {
-            ModelState.AddModelError(nameof(Code), $"Код не подошёл. Проверьте цифры или отправьте новый код: каждый действует {MailTemplates.CodeLifetime}.");
+            ModelState.AddModelError(nameof(Code), Texts.Tr("Код не подошёл. Проверьте цифры или отправьте новый код: каждый действует {0}.", Texts.Tr(MailTemplates.CodeLifetime)));
             return Page();
         }
         TempData.Flash("Почта подтверждена. Сюда будут приходить статусы заказов.");

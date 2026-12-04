@@ -1,3 +1,4 @@
+using OnlineShop.Web.Infrastructure;
 using OnlineShop.Web.Services;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Identity;
@@ -47,12 +48,12 @@ public class LoginModel(SignInManager<ApplicationUser> signInManager, Favorites 
             Input.UserName.Trim(), Input.Password, isPersistent: true, lockoutOnFailure: true);
         if (result.IsLockedOut)
         {
-            Error = "Слишком много неверных паролей подряд. Вход в этот аккаунт закрыт на 15 минут.";
+            Error = Texts.Tr("Слишком много неверных паролей подряд. Вход в этот аккаунт закрыт на 15 минут.");
             return Page();
         }
         if (!result.Succeeded)
         {
-            Error = "Неверный логин или пароль.";
+            Error = Texts.Tr("Неверный логин или пароль.");
             return Page();
         }
         if (await signInManager.UserManager.FindByNameAsync(Input.UserName.Trim()) is { } user)

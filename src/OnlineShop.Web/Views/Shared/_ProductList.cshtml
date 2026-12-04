@@ -3,8 +3,8 @@
 @{
     var pager = Model.Page;
     var emptyHint = Model.Query is null
-        ? "Попробуйте изменить фильтры или сбросить их."
-        : "Попробуйте другое название или артикул.";
+        ? Tr("Попробуйте изменить фильтры или сбросить их.")
+        : Tr("Попробуйте другое название или артикул.");
 }
 @* На страницах раздела и поиска все фильтры — кнопками над товарами (_CategoryNav), и боковая панель не нужна.
    Старая панель слева (_Filters) осталась на случай других списков. *@
@@ -25,15 +25,15 @@
             @if (Model.Category is null)
             {
                 <button type="button" class="btn btn-ghost btn-sm filters-toggle" id="filters-toggle"
-                        aria-expanded="false" aria-controls="filters">Фильтры</button>
+                        aria-expanded="false" aria-controls="filters">@Tr("Фильтры")</button>
             }
-            <span class="count">Найдено: @pager.TotalCount</span>
+            <span class="count">@Tr("Найдено: {0}", pager.TotalCount)</span>
             <form class="sort" method="get">
                 @foreach (var (name, value) in QueryStrings.Except(Context.Request.Query, "sort", "page"))
                 {
                     <input type="hidden" name="@name" value="@value">
                 }
-                <label for="sort-select">Сортировка</label>
+                <label for="sort-select">@Tr("Сортировка")</label>
                 <select class="select" name="sort" id="sort-select">
                     @foreach (var option in CatalogFilter.SortOptions)
                     {
@@ -55,15 +55,15 @@
 
             @if (pager.PageCount > 1)
             {
-                <nav class="form-actions" style="justify-content:center; margin-top:28px;" aria-label="Постраничная навигация">
+                <nav class="form-actions" style="justify-content:center; margin-top:28px;" aria-label="@Tr("Постраничная навигация")">
                     @if (pager.HasPrevious)
                     {
-                        <a class="btn btn-ghost" href="@QueryStrings.With(Context.Request.Query, "page", (pager.Page - 1).ToString())">Назад</a>
+                        <a class="btn btn-ghost" href="@QueryStrings.With(Context.Request.Query, "page", (pager.Page - 1).ToString())">@Tr("Назад")</a>
                     }
-                    <span class="muted" style="align-self:center;">Страница @pager.Page из @pager.PageCount</span>
+                    <span class="muted" style="align-self:center;">@Tr("Страница {0} из {1}", pager.Page, pager.PageCount)</span>
                     @if (pager.HasNext)
                     {
-                        <a class="btn btn-ghost" href="@QueryStrings.With(Context.Request.Query, "page", (pager.Page + 1).ToString())">Вперёд</a>
+                        <a class="btn btn-ghost" href="@QueryStrings.With(Context.Request.Query, "page", (pager.Page + 1).ToString())">@Tr("Вперёд")</a>
                     }
                 </nav>
             }
@@ -74,11 +74,11 @@
             <section class="co-card search-empty">
                 <span class="search-empty-ico">@Icons.Get("search", 26)</span>
                 <div>
-                    <h2>Ничего не нашлось</h2>
+                    <h2>@Tr("Ничего не нашлось")</h2>
                     <p>@emptyHint</p>
                     @if (Model.Filter.HasActiveFilters)
                     {
-                        <div class="search-empty-actions"><a class="btn" href="@reset">Сбросить фильтры</a></div>
+                        <div class="search-empty-actions"><a class="btn" href="@reset">@Tr("Сбросить фильтры")</a></div>
                     }
                 </div>
             </section>
