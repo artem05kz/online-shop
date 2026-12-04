@@ -444,10 +444,19 @@ namespace OnlineShop.Web.Data.Migrations
                     b.Property<TimeOnly>("Closes")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("DaysAhead")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Key")
                         .IsRequired()
                         .HasMaxLength(40)
                         .HasColumnType("TEXT");
+
+                    b.Property<int>("LateMinutes")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("LeadHours")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("MapUrl")
                         .IsRequired()
@@ -481,7 +490,10 @@ namespace OnlineShop.Web.Data.Migrations
                             Address = "10-й микрорайон, 3/1",
                             Boxes = 4,
                             Closes = new TimeOnly(21, 0, 0),
+                            DaysAhead = 5,
                             Key = "wash-1",
+                            LateMinutes = 15,
+                            LeadHours = 2,
                             MapUrl = "https://2gis.kz/aktau/firm/70000001109684189",
                             Name = "Автомойка Grass",
                             Opens = new TimeOnly(9, 0, 0),

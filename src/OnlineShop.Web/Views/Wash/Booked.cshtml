@@ -63,7 +63,7 @@
         }
         @if (active)
         {
-            <p class="placed-call">@Tr("Приезжайте ко времени: если опоздаете больше чем на {0} минут, место может занять другой клиент.", CarWashes.LateMinutes)</p>
+            <p class="placed-call">@Tr("Приезжайте ко времени: если опоздаете больше чем на {0}, место может занять другой клиент.", Plural.MinutesAfterOn(Model.Wash?.LateMinutes ?? 15))</p>
         }
     </div>
     <dl class="wash-ticket">

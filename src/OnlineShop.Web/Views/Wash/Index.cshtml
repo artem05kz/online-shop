@@ -9,6 +9,7 @@
     // Мойка одна — шаг «Мойка» не нужен: она выбрана скрытым полем, адрес и часы в шапке. Номера шагов идут подряд.
     var choosePlace = Model.Washes.Count > 1;
     var place = Model.Wash ?? Model.Washes[0];
+    var rules = place; // правила записи из панели (05.12.2026)
     var step = 0;
 }
 @*
@@ -131,7 +132,7 @@
                    data-default="@Tr("На этот день свободного времени нет. Выберите другой день.")">
                     @(chosenClosed is null ? Tr("На этот день свободного времени нет. Выберите другой день.") : Tr("В этот день мойка не работает: {0}. Выберите другой день.", chosenClosed))
                 </p>
-                <p class="wash-legend"><span class="wash-legend-busy"></span> @Tr("занято · записаться можно на {0} дней вперёд, не позже чем за {1} часа", CarWashes.DaysAhead, CarWashes.MinLeadMinutes / 60)</p>
+                <p class="wash-legend"><span class="wash-legend-busy"></span> @(rules.LeadHours > 0 ? Tr("занято · записаться можно на {0} вперёд, не позже чем за {1}", Plural.Days(rules.DaysAhead), Plural.Hours(rules.LeadHours)) : Tr("занято · записаться можно на {0} вперёд", Plural.Days(rules.DaysAhead)))</p>
                 <span class="errorlist" asp-validation-for="Form.Time"></span>
             </section>
 
@@ -176,7 +177,7 @@
                 <ul class="co-notes">
                     <li>@Icons.Get("phone", 16) @Tr("Администратор позвонит, только если нужно что-то уточнить")</li>
                     <li>@Icons.Get("check", 16) @Tr("Отменить можно по ссылке после записи")</li>
-                    <li>@Icons.Get("clock", 16) @Tr("При опоздании больше {0} минут место может занять другой клиент", CarWashes.LateMinutes)</li>
+                    <li>@Icons.Get("clock", 16) @Tr("При опоздании больше чем на {0} место может занять другой клиент", Plural.MinutesAfterOn(rules.LateMinutes))</li>
                 </ul>
                 @if (place.Phone.Length > 0)
                 {

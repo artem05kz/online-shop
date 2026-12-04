@@ -110,10 +110,53 @@ public class WashSettingsTests
         Assert.Equal("Экспресс-мойка", Db(site, db => db.WashServices.Single(s => s.Id == ids[0]).Name));
     }
 
-    private static Task<HttpResponseMessage> SaveWash(HttpClient client, string token, string opens, string closes, string boxes) =>
+    private static Task<HttpResponseMessage> SaveWash(HttpClient client, string token, string opens, string closes, string boxes,
+        string days = "5", string lead = "2", string late = "15") =>
         Post(client, "/admin/wash-settings?handler=Wash", token,
             ("Wash.Name", "Автомойка Grass"), ("Wash.Address", "11-й микрорайон, 5"), ("Wash.Opens", opens),
-            ("Wash.Closes", closes), ("Wash.Boxes", boxes), ("Wash.Phone", "+7 775 700-08-88"), ("Wash.MapUrl", ""));
+            ("Wash.Closes", closes), ("Wash.Boxes", boxes), ("Wash.Phone", "+7 775 700-08-88"), ("Wash.MapUrl", ""),
+            ("Wash.DaysAhead", days), ("Wash.LeadHours", lead), ("Wash.LateMinutes", late));
+
+    [Fact]
+    public async Task Booking_rules_from_panel_change_days_lead_time_and_late_text()
+    {
+        using var site = new TempShopFactory();
+        var before = Plain(await Page(site.Browser(), "/wash"));
+        Assert.Contains("записаться можно на 5 дней вперёд, не позже чем за 2 часа", before);
+        Assert.Contains("При опоздании больше чем на 15 минут", before);
+
+        var client = await Manager(site);
+        var token = await TokenFrom(client, "/admin/wash-settings");
+        Assert.Equal(HttpStatusCode.Redirect, (await SaveWash(client, token, "9:00", "21:00", "4", days: "3", lead: "1", late: "21")).StatusCode);
+        var rules = Db(site, db => db.CarWashes.Single());
+        Assert.Equal((3, 1, 21), (rules.DaysAhead, rules.LeadHours, rules.LateMinutes));
+
+        var after = Plain(await Page(site.Browser(), "/wash"));
+        Assert.Contains("записаться можно на 3 дня вперёд, не позже чем за 1 час", after);
+        Assert.Contains("При опоздании больше чем на 21 минуту", after);
+
+        // Дальше трёх дней записаться нельзя, а за час до начала уже можно.
+        using (var scope = site.Services.CreateScope())
+        {
+            var slots = scope.ServiceProvider.GetRequiredService<WashSlots>();
+            var catalog = scope.ServiceProvider.GetRequiredService<WashCatalog>();
+            var service = catalog.Services[0];
+            var now = new DateTime(2026, 12, 7, 8, 0, 0);
+            Assert.Equal(3, WashSlots.Days(now, catalog.Main.DaysAhead).Count);
+            Assert.False(await slots.IsFreeAsync(catalog.Main, service, now.Date.AddDays(3).AddHours(12), now));
+            Assert.True(await slots.IsFreeAsync(catalog.Main, service, now.Date.AddDays(2).AddHours(12), now));
+            var today = await slots.ForDayAsync(catalog.Main, service, DateOnly.FromDateTime(now), now);
+            Assert.True(today.Single(x => x.Time == new TimeOnly(9, 0)).Free);
+        }
+
+        // 0 часов: подпись без «не позже чем за»; неверное число не сохраняется.
+        await SaveWash(client, token, "9:00", "21:00", "4", days: "1", lead: "0", late: "15");
+        Assert.Contains("записаться можно на 1 день вперёд", Plain(await Page(site.Browser(), "/wash")));
+        Assert.Contains("От 1 до 30", await Text(await SaveWash(client, token, "9:00", "21:00", "4", days: "0")));
+        Assert.Equal(1, Db(site, db => db.CarWashes.Single().DaysAhead));
+    }
+
+    private static string Plain(string text) => text.Replace(' ', ' ');
 
     [Fact]
     public async Task Wash_hours_and_places_change_but_not_under_future_bookings()
