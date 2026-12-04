@@ -4149,3 +4149,31 @@ html:has(body.storefront) { scroll-behavior: smooth; }
     .storefront .cat-hero--img { padding-right: 16px; min-height: 0; }
     .storefront .cat-hero-img { display: none; }
 }
+
+/* ---------- Плашка о куки (04.12.2026, Views/Shared/_CookieBar.cshtml) ---------- */
+/* Тёмная полоса внизу экрана поверх страницы, не всплывающее окно: текст слева, «Понятно» справа.
+   Кнопка белая на чёрном, при наведении красная, как главные кнопки витрины. */
+.storefront .cookie-bar {
+    position: fixed; left: 50%; bottom: 18px; z-index: 60; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 20px;
+    width: min(760px, calc(100% - 32px)); padding: 14px 14px 14px 24px;
+    border-radius: 999px; background: var(--ink); color: #fff;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .22);
+}
+.storefront .cookie-text { flex: 1; margin: 0; font-size: .92rem; line-height: 1.4; }
+.storefront .cookie-text a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.storefront .cookie-text a:hover { color: var(--accent-strong); }
+.storefront .cookie-ok { flex: none; min-height: 44px; padding: 0 26px; background: #fff; border-color: #fff; color: var(--ink); }
+.storefront .cookie-ok:hover { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
+/* Телефон: карточка у нижнего края, кнопка во всю ширину под текстом. */
+@media (max-width: 760px) {
+    .storefront .cookie-bar {
+        left: 10px; right: 10px; bottom: 10px; width: auto; transform: none;
+        flex-direction: column; align-items: stretch; gap: 12px; padding: 16px; border-radius: 20px;
+    }
+    .storefront .cookie-ok { width: 100%; min-height: 48px; justify-content: center; }
+    .storefront .cookie-bar { bottom: calc(10px + env(safe-area-inset-bottom)); }
+    /* На странице товара внизу панель «В корзину»: плашка встаёт над ней, а не закрывает кнопку. */
+    .storefront:has(.pp-sticky:not([hidden])) .cookie-bar { bottom: calc(82px + env(safe-area-inset-bottom)); }
+}
+@media print { .storefront .cookie-bar { display: none; } }

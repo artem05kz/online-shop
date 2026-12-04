@@ -1,0 +1,19 @@
+@*
+    Плашка о куки внизу экрана (04.12.2026, утвердил дизайнер: полоса снизу, не всплывающее окно).
+    Сайт сейчас хранит только нужные для работы куки (вход, корзина, избранное, защита форм), поэтому согласия
+    не спрашиваем, а сообщаем: кнопка одна, «Понятно». После нажатия браузер запоминает это на год (куку CookieName),
+    и сервер плашку больше не выводит, без мигания при загрузке. Когда подключим Яндекс Метрику,
+    поправить текст здесь и раздел 8 политики (Views/Info/Privacy.cshtml).
+*@
+@{
+    const string CookieName = "cookie-ok";
+}
+@if (!Context.Request.Cookies.ContainsKey(CookieName))
+{
+    <div class="cookie-bar" role="region" aria-label="Куки" data-cookie-bar="@CookieName">
+        <p class="cookie-text">Сайт сохраняет куки: без них не работают вход, корзина и избранное.
+            <a href="@(OnlineShop.Web.Controllers.InfoController.PrivacyUrl)#p8">Подробнее</a></p>
+        <button type="button" class="btn cookie-ok" data-cookie-ok>Понятно</button>
+    </div>
+    <script src="~/js/cookie_bar.js" asp-append-version="true"></script>
+}
