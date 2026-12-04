@@ -23,7 +23,7 @@
                 <a class="hs-tile" style="--hs-bg: @hs.Color" href="@Url.Category(target.Category)">
                     <span class="hs-name">@hs.Title</span>
                     <span class="hs-count">@count @Plural.Products(count)</span>
-                    @if (image is not null) { <img class="hs-img" src="@image" alt="" loading="lazy"> }
+                    @if (image is not null) { <img class="hs-img" src="@image" alt="" loading="lazy" asp-append-version="true"> }
                 </a>
             }
             else
@@ -31,7 +31,7 @@
                 <div class="hs-tile is-soon" style="--hs-bg: @hs.Color">
                     <span class="hs-name">@hs.Title</span>
                     <span class="hs-count">Скоро в каталоге</span>
-                    @if (image is not null) { <img class="hs-img" src="@image" alt="" loading="lazy"> }
+                    @if (image is not null) { <img class="hs-img" src="@image" alt="" loading="lazy" asp-append-version="true"> }
                 </div>
             }
         }

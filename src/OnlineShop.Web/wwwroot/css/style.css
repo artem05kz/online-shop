@@ -4112,3 +4112,40 @@ html:has(body.storefront) { scroll-behavior: smooth; }
 @media (max-width: 374px) {
     .storefront .hero-slide--link .hero-title { font-size: 1.25rem; }
 }
+
+/* ---------- Картинки разделов (04.12.2026, утвердил дизайнер) ---------- */
+/* Плитки разделов главной, по образцу grass.su: пара товаров (маленький слева, канистра справа) крупно и чуть уходит
+   за нижний край плитки, пустой полосы снизу нет. Картинки обрезаны по товарам (wwwroot/img/sections), поэтому все
+   одной высоты по центру; широкая пара сжимается до 92% ширины, а не режется краем. Тень на цвет плитки:
+   без неё белые канистры выглядят наклейкой. */
+.storefront .hs-img {
+    left: 50%; right: auto; width: auto; max-width: 92%; height: 80%; bottom: -6%; transform: translateX(-50%);
+    filter: drop-shadow(0 10px 16px rgba(0, 0, 0, .2));
+}
+/* Светлый круг под товарами: у круга и картинки был один слой (-1), круг рисовался поверх. На компьютере он крупнее. */
+.storefront .hs-tile::after { z-index: -2; }
+@media (min-width: 761px) {
+    .storefront .hs-tile::after { width: 125%; right: -42%; bottom: -34%; }
+}
+@media (max-width: 760px) {
+    .storefront .hs-img { left: auto; right: 6px; height: 74%; bottom: -8%; transform: none; }
+}
+
+/* Шапка раздела: справа та же картинка, что на плитке главной, по центру по высоте с полями сверху и снизу.
+   Кнопки категорий переносятся до картинки. Круги шапки под товарами. На телефоне картинку прячем:
+   шапка там короткая, товары должны начинаться выше. */
+.storefront .cat-hero--img { padding-right: 330px; min-height: 236px; }
+.storefront .cat-hero-img {
+    position: absolute; right: 34px; top: 14px; z-index: -1;
+    width: 300px; height: calc(100% - 28px);
+    object-fit: contain; object-position: center; pointer-events: none;
+}
+.storefront .cat-hero::before, .storefront .cat-hero::after { z-index: -2; }
+@media (max-width: 1000px) {
+    .storefront .cat-hero--img { padding-right: 230px; }
+    .storefront .cat-hero-img { width: 190px; right: 20px; }
+}
+@media (max-width: 760px) {
+    .storefront .cat-hero--img { padding-right: 16px; min-height: 0; }
+    .storefront .cat-hero-img { display: none; }
+}
