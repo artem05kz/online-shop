@@ -15,7 +15,7 @@ namespace OnlineShop.Web.Controllers;
 /// время (второй человек его уже не выберет) и уходит администратору в Telegram. Клиент видит свою запись
 /// по ссылке и может её отменить.
 /// </summary>
-public class WashController(ShopDbContext db, WashSlots slots, OrderAlerts alerts, WashCatalog catalog) : Controller
+public class WashController(ShopDbContext db, WashSlots slots, OrderAlerts alerts, WashCatalog catalog, HomeSectionCatalog sections) : Controller
 {
     public const string PageUrl = "/wash";
     private const int ProductsShown = 5;
@@ -176,9 +176,9 @@ public class WashController(ShopDbContext db, WashSlots slots, OrderAlerts alert
         }
 
         // Пока человек здесь — средства для машины из раздела «Для авто», что есть в наличии.
-        var car = HomeSections.All.First(s => s.Key == "car");
-        var products = (await db.Products.ForListing().AsNoTracking().ToListAsync())
-            .Where(p => p.InStock && HomeSections.Contains(car, p.Category.Name))
+        var car = sections.Find("car");
+        var products = car is null ? new List<Product>() : (await db.Products.ForListing().AsNoTracking().ToListAsync())
+            .Where(p => p.InStock && sections.Contains(car, p.Category))
             .OrderBy(p => p.Name)
             .Take(ProductsShown)
             .ToList();

@@ -662,6 +662,124 @@ namespace OnlineShop.Web.Data.PostgresMigrations
                     b.ToTable("Favorites");
                 });
 
+            modelBuilder.Entity("OnlineShop.Web.Models.HomeSection", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Color")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .HasColumnType("character varying(7)");
+
+                    b.Property<string>("Image")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Key")
+                        .IsUnique();
+
+                    b.ToTable("HomeSections");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Color = "#2E9BE0",
+                            Image = "laundry.webp",
+                            IsActive = true,
+                            Key = "laundry",
+                            SortOrder = 1,
+                            Title = "Для стирки"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Color = "#36B37E",
+                            Image = "cleaning.webp",
+                            IsActive = true,
+                            Key = "cleaning",
+                            SortOrder = 2,
+                            Title = "Для уборки"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Color = "#F08A24",
+                            Image = "home.webp",
+                            IsActive = true,
+                            Key = "home",
+                            SortOrder = 3,
+                            Title = "Для дома"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Color = "#E8579E",
+                            Image = "hygiene.webp",
+                            IsActive = true,
+                            Key = "hygiene",
+                            SortOrder = 4,
+                            Title = "Для гигиены"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Color = "#33332F",
+                            Image = "car.webp",
+                            IsActive = true,
+                            Key = "car",
+                            SortOrder = 5,
+                            Title = "Для авто"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Color = "#7B61E8",
+                            Image = "pro.webp",
+                            IsActive = true,
+                            Key = "pro",
+                            SortOrder = 6,
+                            Title = "Для бизнеса"
+                        });
+                });
+
+            modelBuilder.Entity("OnlineShop.Web.Models.HomeSectionCategory", b =>
+                {
+                    b.Property<int>("HomeSectionId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("HomeSectionId", "CategoryId");
+
+                    b.HasIndex("CategoryId");
+
+                    b.ToTable("HomeSectionCategories");
+                });
+
             modelBuilder.Entity("OnlineShop.Web.Models.Order", b =>
                 {
                     b.Property<int>("Id")
@@ -1577,6 +1695,25 @@ namespace OnlineShop.Web.Data.PostgresMigrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("OnlineShop.Web.Models.HomeSectionCategory", b =>
+                {
+                    b.HasOne("OnlineShop.Web.Models.Category", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("OnlineShop.Web.Models.HomeSection", "HomeSection")
+                        .WithMany("Categories")
+                        .HasForeignKey("HomeSectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+
+                    b.Navigation("HomeSection");
+                });
+
             modelBuilder.Entity("OnlineShop.Web.Models.Order", b =>
                 {
                     b.HasOne("OnlineShop.Web.Models.Store", "PickupStore")
@@ -1692,6 +1829,11 @@ namespace OnlineShop.Web.Data.PostgresMigrations
                     b.Navigation("Children");
 
                     b.Navigation("Products");
+                });
+
+            modelBuilder.Entity("OnlineShop.Web.Models.HomeSection", b =>
+                {
+                    b.Navigation("Categories");
                 });
 
             modelBuilder.Entity("OnlineShop.Web.Models.Order", b =>

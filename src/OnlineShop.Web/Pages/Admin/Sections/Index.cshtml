@@ -1,0 +1,44 @@
+@page "/admin/sections"
+@model OnlineShop.Web.Pages.Admin.Sections.IndexModel
+@{
+    ViewData["Title"] = "Разделы главной";
+    ViewData["AdminSection"] = "sections";
+}
+<div class="admin-head">
+    <h1>Разделы главной</h1>
+    <a class="btn btn-ghost" href="/" target="_blank" rel="noopener">@Icons.Get("external", 18) Главная сайта</a>
+</div>
+<p class="admin-count">Цветные плитки на главной («Для стирки», «Для авто») и группы в меню каталога. В раздел входят категории,
+    которые вы отметили галочками. Одна категория может быть в нескольких разделах. Изменения сразу видны на сайте.</p>
+
+@if (Model.Unassigned.Count > 0)
+{
+    <div class="admin-box sc-loose">
+        <h3>@Icons.Get("alert", 18) Категории без раздела: @Model.Unassigned.Count</h3>
+        <p class="hint">У этих категорий есть товары, но на главной их не видно, а в меню каталога они в группе «Другое».
+            Откройте нужный раздел и отметьте их галочкой. Так бывает, когда из прайса пришла новая категория.</p>
+        <ul class="sc-loose-list">
+            @foreach (var c in Model.Unassigned)
+            {
+                <li><b>@c.Name</b> <small>@c.Brand, @c.Products @Plural.Products(c.Products)</small></li>
+            }
+        </ul>
+    </div>
+}
+
+<ul class="o-list fe-form">
+    @foreach (var row in Model.Rows)
+    {
+        var s = row.Section;
+        <li class="ad-row ws-row@(s.IsActive ? "" : " is-off")">
+            <span class="sc-swatch" style="background:@s.Color" aria-hidden="true"></span>
+            <div class="ct-main">
+                <a class="ct-title" href="/admin/sections/edit/@s.Id">@s.Title</a>
+                <small>@row.Categories @Plural.Choose(row.Categories, "категория", "категории", "категорий"), @row.Products @Plural.Products(row.Products)</small>
+            </div>
+            <span class="ws-num">@(row.Products == 0 ? "на главной «Скоро в каталоге»" : "")</span>
+            <span class="tg-state@(s.IsActive ? " is-on" : "")">@(s.IsActive ? "на сайте" : "скрыт")</span>
+        </li>
+    }
+</ul>
+<p style="margin:14px 0 28px;"><a class="btn" href="/admin/sections/edit">@Icons.Get("plus", 18) Добавить раздел</a></p>

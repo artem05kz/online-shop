@@ -1,0 +1,114 @@
+@page "/admin/sections/edit/{id:int?}"
+@model OnlineShop.Web.Pages.Admin.Sections.EditModel
+@{
+    ViewData["Title"] = Model.IsNew ? "Новый раздел" : Model.Input.Title;
+    ViewData["AdminSection"] = "sections";
+    var chosen = Model.Input.CategoryIds.ToHashSet();
+}
+<div class="admin-head">
+    <h1>@(Model.IsNew ? "Новый раздел" : Model.Input.Title)</h1>
+    <a class="btn btn-ghost" href="/admin/sections">@Icons.Get("arrow-left", 18) Все разделы</a>
+</div>
+
+<form method="post" class="fe-form sc-form">
+    <div class="sc-grid">
+        <section class="admin-box">
+            <h3>Плитка</h3>
+            <div class="form-row">
+                <label asp-for="Input.Title"></label>
+                <input class="field" asp-for="Input.Title" placeholder="Для дома">
+                <span class="help">Название в меню каталога и над цветной шапкой категорий раздела. По схеме «Для …».</span>
+                <span class="errorlist" asp-validation-for="Input.Title"></span>
+            </div>
+            <div class="sl-colors sc-colors">
+                <label class="sl-color">
+                    <input type="color" asp-for="Input.Color" id="sc-color">
+                    <span><b>Цвет плитки</b><small id="sc-color-note">@Model.Input.Color</small></span>
+                </label>
+            </div>
+            <span class="errorlist" asp-validation-for="Input.Color"></span>
+            <div class="form-row">
+                <label asp-for="Input.Image"></label>
+                <select class="field" asp-for="Input.Image" id="sc-image">
+                    <option value="">Без картинки</option>
+                    @foreach (var img in Model.Images)
+                    {
+                        <option value="@img">@img</option>
+                    }
+                </select>
+                <span class="help">Новую картинку для плитки делает дизайнер и добавляет при обновлении сайта.</span>
+                <span class="errorlist" asp-validation-for="Input.Image"></span>
+            </div>
+            <div class="form-row">
+                <label asp-for="Input.SortOrder"></label>
+                <input class="field" asp-for="Input.SortOrder" type="number" min="0" max="999" inputmode="numeric">
+                <span class="help">Меньше число, раньше плитка.</span>
+                <span class="errorlist" asp-validation-for="Input.SortOrder"></span>
+            </div>
+            <label class="pe-switch-row fe-switch">
+                <span class="vl-switch"><input asp-for="Input.IsActive"><span aria-hidden="true"></span></span>
+                <span>Показывать на сайте<small class="pe-switch-help">Скрытого раздела нет на главной и в меню; его категории попадут в «Другое», если не входят в другой раздел.</small></span>
+            </label>
+
+            <p class="sc-preview-label">Так выглядит на главной</p>
+            <div class="sc-preview" id="sc-preview" style="--hs-bg:@Model.Input.Color">
+                <span class="sc-preview-name" id="sc-preview-name">@(Model.Input.Title.Length > 0 ? Model.Input.Title : "Название")</span>
+                <span class="sc-preview-count">@chosen.Count @Plural.Choose(chosen.Count, "категория", "категории", "категорий")</span>
+                <img id="sc-preview-img" src="@(Model.Input.Image is { Length: > 0 } i ? Url.Content($"~/img/sections/{i}") : "")" alt="" @(Model.Input.Image is { Length: > 0 } ? "" : "hidden")>
+            </div>
+        </section>
+
+        <section class="admin-box">
+            <h3>Категории раздела</h3>
+            <p class="hint">Отметьте категории, товары которых должны быть в этом разделе. Серым: категория скрыта в каталоге.
+                Под названием видно, в каком ещё разделе есть категория.</p>
+            @{
+                var inside = Model.Brands.SelectMany(b => b.Categories).Where(c => chosen.Contains(c.Id)).ToList();
+            }
+            <h4 class="sc-brand">В разделе: @inside.Count</h4>
+            @if (inside.Count == 0)
+            {
+                <p class="hint">Пока ни одной. Отметьте категории ниже.</p>
+            }
+            <ul class="sc-cats">
+                @foreach (var c in inside)
+                {
+                    <partial name="_CategoryOption" model="(c, true)" />
+                }
+            </ul>
+            @foreach (var brand in Model.Brands)
+            {
+                var rest = brand.Categories.Where(c => !chosen.Contains(c.Id)).ToList();
+                if (rest.Count == 0) { continue; }
+                <h4 class="sc-brand">Можно добавить@(Model.Brands.Count > 1 ? ": " + brand.Brand : "")</h4>
+                <ul class="sc-cats">
+                    @foreach (var c in rest)
+                    {
+                        <partial name="_CategoryOption" model="(c, false)" />
+                    }
+                </ul>
+            }
+        </section>
+    </div>
+    <div class="savebar">
+        <button class="btn" type="submit">@Icons.Get("check") Сохранить раздел</button>
+    </div>
+</form>
+
+@section Scripts {
+    <script nonce="@HttpContext.CspNonce()">
+        // Предпросмотр плитки: цвет, название и картинка меняются сразу, до сохранения.
+        (function () {
+            var color = document.getElementById('sc-color'), note = document.getElementById('sc-color-note');
+            var title = document.getElementById('Input_Title'), image = document.getElementById('sc-image');
+            var box = document.getElementById('sc-preview'), name = document.getElementById('sc-preview-name');
+            var img = document.getElementById('sc-preview-img');
+            color.addEventListener('input', function () { box.style.setProperty('--hs-bg', color.value); note.textContent = color.value.toUpperCase(); });
+            title.addEventListener('input', function () { name.textContent = title.value || 'Название'; });
+            image.addEventListener('change', function () {
+                img.hidden = !image.value;
+                if (image.value) img.src = '@Url.Content("~/img/sections/")' + image.value;
+            });
+        })();
+    </script>
+}

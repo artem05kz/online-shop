@@ -8,7 +8,7 @@ using OnlineShop.Web.ViewModels;
 
 namespace OnlineShop.Web.Controllers;
 
-public class CatalogController(ShopDbContext db, SearchSpelling spelling, IConfiguration config) : Controller
+public class CatalogController(ShopDbContext db, SearchSpelling spelling, IConfiguration config, HomeSectionCatalog sections) : Controller
 {
     private const int FeaturedCount = 8;
     private const int RelatedCount = 4;
@@ -130,9 +130,9 @@ public class CatalogController(ShopDbContext db, SearchSpelling spelling, IConfi
             .ToListAsync();
         // 28.11.2026: остальные категории того же раздела главной («Для стирки»: пятновыводитель, серия Soft) идут ниже
         // на этой же странице, чтобы было видно весь раздел. Кнопки в шапке прокручивают к ним.
-        var section = HomeSections.All.FirstOrDefault(s => HomeSections.Contains(s, category.Name));
+        var section = sections.Of(category);
         var more = section is null ? [] : siblings
-            .Where(x => x.Count > 0 && x.Category.Id != category.Id && HomeSections.Contains(section, x.Category.Name))
+            .Where(x => x.Count > 0 && x.Category.Id != category.Id && sections.Contains(section, x.Category))
             .Select(x => x.Category)
             .ToList();
         var pageIds = more.Select(c => c.Id).Append(category.Id).ToList();

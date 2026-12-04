@@ -1,10 +1,11 @@
 namespace OnlineShop.Web.Infrastructure;
 
 /// <summary>
-/// Крупные разделы на главной (как на grass.su): «Средства для стирки», «…для уборки» и т. д. Это витрина, а не
-/// категории каталога: в раздел входят категории, в названии которых есть одно из слов <see cref="Section.Match"/>.
-/// Пока в каталоге только автохимия Ifoam, поэтому у стирки, уборки и дома список пуст — на плитке «Скоро».
-/// Когда появятся товары, достаточно дописать слова сюда (или перенести разделы в админку — это к Артёму).
+/// Разделы главной при первом заполнении базы (миграция HomeSectionsInDatabase, 05.12.2026). Дальше разделы и их
+/// категории живут в базе и правятся в панели (<see cref="Services.HomeSectionCatalog"/>, раздел «Разделы главной»).
+/// Слова <see cref="Section.Match"/> нужны только миграции: по ним она один раз разложила категории по разделам,
+/// как это делал сайт до 05.12. Новые категории из прайсов сами в раздел не попадают: панель показывает их
+/// в списке «Категории без раздела», а в меню каталога они видны в «Другое».
 /// </summary>
 public static class HomeSections
 {
@@ -31,6 +32,10 @@ public static class HomeSections
             "Индустриальн", "после ремонта", "ковровых покрытий", "Универсальные средства", "мытья пола"], "pro.webp"),
     ];
 
-    public static bool Contains(Section section, string categoryName) =>
-        section.Match.Any(word => categoryName.Contains(word, StringComparison.OrdinalIgnoreCase));
+    /// <summary>Строки для базы: Id по порядку, начиная с 1.</summary>
+    public static Models.HomeSection[] FirstSections() =>
+        All.Select((s, i) => new Models.HomeSection
+        {
+            Id = i + 1, Key = s.Key, Title = s.Title, Color = s.Color, Image = s.Image, SortOrder = i + 1, IsActive = true,
+        }).ToArray();
 }

@@ -80,6 +80,11 @@ public static class DatabaseCopier
         // Суммы доставки так же: новая база получает их из миграции, а в старой их могли поменять в панели.
         await target.DeliverySettings.ExecuteDeleteAsync();
         await Copy<DeliverySettings>("");
+        // Разделы главной так же: берём их и их категории из старой базы целиком.
+        await target.HomeSectionCategories.ExecuteDeleteAsync();
+        await target.HomeSections.ExecuteDeleteAsync();
+        await Copy<HomeSection>("разделов главной");
+        await Copy<HomeSectionCategory>("");
         // Ключи входа: после переноса покупатели и менеджеры остаются в аккаунтах.
         await Copy<DataProtectionKey>("");
 

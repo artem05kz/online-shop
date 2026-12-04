@@ -47,6 +47,8 @@ public class ShopDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int
     public DbSet<CarWash> CarWashes => Set<CarWash>();
     public DbSet<WashService> WashServices => Set<WashService>();
     public DbSet<DeliverySettings> DeliverySettings => Set<DeliverySettings>();
+    public DbSet<HomeSection> HomeSections => Set<HomeSection>();
+    public DbSet<HomeSectionCategory> HomeSectionCategories => Set<HomeSectionCategory>();
 
     // Ключи, которыми подписаны куки входа. В базе, а не в памяти: иначе после перезапуска сайта
     // всех покупателей и менеджеров выкидывало бы из аккаунта.
@@ -94,6 +96,19 @@ public class ShopDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int
 
         // Суммы доставки в базе с 05.12.2026; заполняются правилом заказчицы от 28.11.2026.
         builder.Entity<DeliverySettings>().HasData(Models.DeliverySettings.First());
+
+        // Разделы главной в базе с 05.12.2026; категории в них миграция разложила по прежним словам (HomeSections.cs).
+        builder.Entity<HomeSection>(e =>
+        {
+            e.HasIndex(s => s.Key).IsUnique();
+            e.HasData(Infrastructure.HomeSections.FirstSections());
+        });
+        builder.Entity<HomeSectionCategory>(e =>
+        {
+            e.HasKey(x => new { x.HomeSectionId, x.CategoryId });
+            e.HasOne(x => x.HomeSection).WithMany(s => s.Categories).HasForeignKey(x => x.HomeSectionId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Category).WithMany().HasForeignKey(x => x.CategoryId).OnDelete(DeleteBehavior.Cascade);
+        });
 
         builder.Entity<Brand>(e =>
         {
