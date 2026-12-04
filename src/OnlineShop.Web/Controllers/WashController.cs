@@ -47,7 +47,48 @@ public class WashController(ShopDbContext db, WashSlots slots, OrderAlerts alert
             }
         }
         form.Date = day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        await FillContactAsync(form);
         return View(await Page(form, now));
+    }
+
+    /// <summary>
+    /// Вошедшему покупателю имя и телефон подставляются сами, как при оформлении заказа (04.12.2026).
+    /// Откуда: прошлая запись на мойку (с машиной), иначе адрес по умолчанию, иначе последний заказ, иначе имя из профиля.
+    /// </summary>
+    private async Task FillContactAsync(WashForm form)
+    {
+        if (User.Identity?.IsAuthenticated != true)
+        {
+            return;
+        }
+        var userId = User.ShopUserId();
+        var last = await db.WashBookings.Where(b => b.UserId == userId)
+            .OrderByDescending(b => b.CreatedAt).AsNoTracking().FirstOrDefaultAsync();
+        if (last is not null)
+        {
+            form.Name = last.Name;
+            form.Phone = last.Phone.Length > 0 ? PhoneNumbers.Display(last.Phone) : "";
+            form.Car = last.Car.Length > 0 ? last.Car : null;
+            return;
+        }
+        var address = await db.Addresses.Where(a => a.UserId == userId).Ordered().AsNoTracking().FirstOrDefaultAsync();
+        if (address is not null)
+        {
+            form.Name = address.FullName;
+            form.Phone = address.Phone;
+            return;
+        }
+        var order = await db.Orders.Where(o => o.UserId == userId)
+            .OrderByDescending(o => o.CreatedAt).AsNoTracking().FirstOrDefaultAsync();
+        if (order is not null)
+        {
+            form.Name = order.ContactName;
+            form.Phone = order.ContactPhone;
+            return;
+        }
+        var user = await db.Users.FindAsync(userId);
+        form.Name = user?.FullName ?? "";
+        form.Phone = user?.PhoneNumber ?? "";
     }
 
     /// <summary>Свободное время на день: для страницы, когда меняют мойку, услугу или день.</summary>
